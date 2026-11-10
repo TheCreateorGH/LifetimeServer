@@ -1,0 +1,7 @@
+command /yeet <player>:
+    executable by: players
+    usage: /yeet <player>
+    trigger:
+        set {_direction} to vector in direction of player
+        set vector length of {_direction} to 2.5
+        set velocity of argument 1 to {_direction}

@@ -1,0 +1,275 @@
+# ========================================================
+# Personal PvP Choice
+# PvP damage is only allowed when both players opt in.
+# Players can use /pvp on, /pvp off, or /pvp status.
+# ========================================================
+
+options:
+    prefix: &8[&bPvP&8]
+    admin_permission: pvp-choice.admin
+    cooldown: 30 seconds
+    combat_time: 30 seconds
+
+function pvp_log(entry: text):
+    add "%now% &8- &f%{_entry}%" to {pvp_admin_log::*}
+    if size of {pvp_admin_log::*} is greater than 100:
+        remove {pvp_admin_log::1} from {pvp_admin_log::*}
+
+function pvp_is_combat(player: player) :: boolean:
+    if {pvp_combat_started::%uuid of {_player}%} is set:
+        if difference between now and {pvp_combat_started::%uuid of {_player}%} is less than {@combat_time}:
+            return true
+        delete {pvp_combat_started::%uuid of {_player}%}
+    return false
+
+command /pvp [<text>] [<text>]:
+    suggestions:
+        if arg-1 is not set:
+            set arg-1's suggestions to "on", "off", "status", "request", "accept", "deny", and "time"
+        if arg-1 is "request":
+            if arg-2 is not set:
+                loop all players:
+                    add name of loop-player to arg-2's suggestions
+    trigger:
+        if arg-1 is "on":
+            if pvp_is_combat(player) is true:
+                send action bar "&cYou cannot change PvP while you are in combat." to player
+                stop
+            if {pvp_cooldown::%uuid of player%} is set:
+                if difference between now and {pvp_cooldown::%uuid of player%} is less than {@cooldown}:
+                    send "{@prefix} &cPlease wait before changing your PvP status again." to player
+                    stop
+            set {pvp_choice::%uuid of player%} to true
+            delete {pvp_temporary_until::%uuid of player%}
+            if arg-2 is set:
+                set {_duration} to arg-2 parsed as timespan
+                if {_duration} is set:
+                    set {pvp_temporary_until::%uuid of player%} to now + {_duration}
+                    set {_temporary-token} to now
+                    set {pvp_temporary_token::%uuid of player%} to {_temporary-token}
+                    send "{@prefix} &aPvP enabled for %arg-2%. &7Both players must opt in." to player
+                    wait {_duration}
+                    if {pvp_temporary_token::%uuid of player%} is {_temporary-token}:
+                        if pvp_is_combat(player) is false:
+                            set {pvp_choice::%uuid of player%} to false
+                            delete {pvp_temporary_until::%uuid of player%}
+                            send "{@prefix} &7Your temporary PvP period has ended." to player
+                else:
+                    send "{@prefix} &cInvalid duration. Use examples such as &e10m&c or &e1h&c." to player
+                    stop
+            else:
+                send "{@prefix} &aPvP is now enabled for you. &7Both players must opt in." to player
+            set {pvp_cooldown::%uuid of player%} to now
+        else if arg-1 is "off":
+            if pvp_is_combat(player) is true:
+                send action bar "&cYou cannot disable PvP while you are in combat." to player
+                stop
+            if {pvp_cooldown::%uuid of player%} is set:
+                if difference between now and {pvp_cooldown::%uuid of player%} is less than {@cooldown}:
+                    send "{@prefix} &cPlease wait before changing your PvP status again." to player
+                    stop
+            set {pvp_choice::%uuid of player%} to false
+            delete {pvp_temporary_until::%uuid of player%}
+            set {pvp_cooldown::%uuid of player%} to now
+            send "{@prefix} &cPvP is now disabled for you. &7Other players cannot deal PvP damage to you." to player
+        else if arg-1 is "request":
+            if arg-2 is not set:
+                send "{@prefix} &cUsage: &e/pvp request <player>" to player
+                stop
+            set {_target} to none
+            loop all players:
+                if name of loop-player is arg-2:
+                    set {_target} to loop-player
+            if {_target} is none:
+                send "{@prefix} &cPlayer not found or not online." to player
+                stop
+            if {_target} is player:
+                send "{@prefix} &cYou cannot send a PvP request to yourself." to player
+                stop
+            set {pvp_request::%uuid of {_target}%} to uuid of player
+            send "{@prefix} &aPvP request sent to &e%name of {_target}%&a." to player
+            send "{@prefix} &e%player% &7wants to PvP with you. Use &e/pvp accept &7or &e/pvp deny&7." to {_target}
+        else if arg-1 is "accept":
+            if {pvp_request::%uuid of player%} is not set:
+                send "{@prefix} &cYou have no pending PvP request." to player
+                stop
+            set {_requester} to {pvp_request::%uuid of player%} parsed as offline player
+            delete {pvp_request::%uuid of player%}
+            set {pvp_choice::%uuid of player%} to true
+            if {_requester} is online:
+                set {pvp_choice::%uuid of {_requester}%} to true
+                send "{@prefix} &a%player% accepted your PvP request." to {_requester}
+            send "{@prefix} &aPvP request accepted. Both players are opted in." to player
+        else if arg-1 is "deny":
+            if {pvp_request::%uuid of player%} is not set:
+                send "{@prefix} &cYou have no pending PvP request." to player
+                stop
+            set {_requester} to {pvp_request::%uuid of player%} parsed as offline player
+            delete {pvp_request::%uuid of player%}
+            send "{@prefix} &7PvP request declined." to player
+            if {_requester} is online:
+                send "{@prefix} &c%player% declined your PvP request." to {_requester}
+        else if arg-1 is "time":
+            if {pvp_temporary_until::%uuid of player%} is set:
+                send "{@prefix} &7Temporary PvP expires in &e%difference between {pvp_temporary_until::%uuid of player%} and now%&7." to player
+            else:
+                send "{@prefix} &7Your PvP does not have a temporary expiry." to player
+        else if arg-1 is "status":
+            if arg-2 is set:
+                set {_status-target} to none
+                loop all players:
+                    if name of loop-player is arg-2:
+                        set {_status-target} to loop-player
+                if {_status-target} is none:
+                    send "{@prefix} &cPlayer not found or not online." to player
+                    stop
+                if {pvp_choice::%uuid of {_status-target}%} is true:
+                    send "{@prefix} &7PvP status of &e%name of {_status-target}%&7: &aenabled&7." to player
+                else:
+                    send "{@prefix} &7PvP status of &e%name of {_status-target}%&7: &cdisabled&7." to player
+                stop
+            if {pvp_choice::%uuid of player%} is true:
+                send "{@prefix} &7Your PvP: &aenabled&7. Server protection: &e%{pvp_restrict_mode}%&7." to player
+            else:
+                send "{@prefix} &7Your PvP status: &cdisabled&7. Enable PvP with &e/pvp on&7." to player
+        else if arg-1 is not set:
+            if {pvp_choice::%uuid of player%} is true:
+                send "{@prefix} &7Your PvP status: &aenabled&7. PvP is only possible when the other player has also opted in." to player
+            else:
+                send "{@prefix} &7Your PvP status: &cdisabled&7. Enable PvP with &e/pvp on&7." to player
+        else:
+            send "{@prefix} &cUnknown option. Use &e/pvp on [duration]&c, &e/pvp off&c, &e/pvp status&c, or &e/pvp request <player>&c." to player
+
+command /pvp-admin [<text>] [<text>] [<text>] [<text>]:
+    suggestions:
+        if argument 1 is not set:
+            set argument 1's suggestions to "list", "set", "status", and "log"
+        if argument 1 is "set":
+            if argument 2 is not set:
+                loop all players:
+                    add name of loop-player to argument 2's suggestions
+            if argument 2 is set:
+                if argument 3 is not set:
+                    set argument 3's suggestions to "on" and "off"
+                else if argument 4 is not set:
+                    set argument 4's suggestions to "--silent"
+        if argument 1 is "on":
+            if argument 2 is set:
+                if argument 3 is not set:
+                    set argument 3's suggestions to "--silent"
+        if argument 1 is "off":
+            if argument 2 is set:
+                if argument 3 is not set:
+                    set argument 3's suggestions to "--silent"
+    trigger:
+        if executor does not have permission "{@admin_permission}":
+            send "{@prefix} &cYou do not have permission to do that." to player
+            stop
+        if argument 2 is "--silent":
+            set {_silent} to true
+        if argument 3 is "--silent":
+            set {_silent} to true
+        if argument 4 is "--silent":
+            set {_silent} to true
+        if argument 1 is "log":
+            send "{@prefix} &7Recent admin PvP changes:" to player
+            loop {pvp_admin_log::*}:
+                send "&8- &f%loop-value%" to player
+            stop
+        if argument 1 is not set:
+            send "{@prefix} &7PvP status of currently online players:" to player
+            loop all players:
+                if {pvp_choice::%uuid of loop-player%} is true:
+                    send "&8- &f%loop-player%&7: &aenabled" to player
+                else:
+                    send "&8- &f%loop-player%&7: &cdisabled" to player
+            stop
+        if argument 1 is "list":
+            send "{@prefix} &7PvP status of currently online players:" to player
+            loop all players:
+                if {pvp_choice::%uuid of loop-player%} is true:
+                    send "&8- &f%loop-player%&7: &aenabled" to player
+                else:
+                    send "&8- &f%loop-player%&7: &cdisabled" to player
+            stop
+        if argument 1 is "status":
+            send "{@prefix} &7PvP status of currently online players:" to player
+            loop all players:
+                if {pvp_choice::%uuid of loop-player%} is true:
+                    send "&8- &f%loop-player%&7: &aenabled" to player
+                else:
+                    send "&8- &f%loop-player%&7: &cdisabled" to player
+            stop
+        if argument 1 is "on":
+            if argument 2 is not set:
+                send "{@prefix} &cUsage: &e/pvp-admin <on|off> <player> [--silent]" to player
+                stop
+            set {_mode} to "on"
+            set {_target-name} to argument 2
+        if argument 1 is "off":
+            if argument 2 is not set:
+                send "{@prefix} &cUsage: &e/pvp-admin <on|off> <player> [--silent]" to player
+                stop
+            set {_mode} to "off"
+            set {_target-name} to argument 2
+        if argument 1 is "set":
+            if argument 2 is not set:
+                send "{@prefix} &cUsage: &e/pvp-admin set <player> <on|off> [--silent]" to player
+                stop
+            if argument 3 is not set:
+                send "{@prefix} &cUsage: &e/pvp-admin set <player> <on|off> [--silent]" to player
+                stop
+            set {_mode} to argument 3
+            set {_target-name} to argument 2
+        if {_mode} is not set:
+            send "{@prefix} &cUsage: &e/pvp-admin list &cor &e/pvp-admin set <player> <on|off> [--silent]" to player
+            stop
+        set {_target} to none
+        loop all players:
+            if name of loop-player is {_target-name}:
+                set {_target} to loop-player
+        if {_target} is none:
+            send "{@prefix} &cPlayer &e%{_target-name}% &cwas not found. The player must be online." to player
+            stop
+        if {_mode} is "on":
+            set {pvp_choice::%uuid of {_target}%} to true
+            pvp_log("%name of player% enabled PvP for %name of {_target}%")
+            send "{@prefix} &aPvP for &e%name of {_target}% &awas enabled." to player
+            if {_silent} is not true:
+                send "{@prefix} &eAn administrator set your PvP status to &aenabled&e." to {_target}
+        else if {_mode} is "off":
+            set {pvp_choice::%uuid of {_target}%} to false
+            pvp_log("%name of player% disabled PvP for %name of {_target}%")
+            send "{@prefix} &cPvP for &e%name of {_target}% &cwas disabled." to player
+            if {_silent} is not true:
+                send "{@prefix} &eAn administrator set your PvP status to &cdisabled&e." to {_target}
+        else:
+            send "{@prefix} &cThe status must be &eon &cor &eoff&c." to player
+
+on join:
+    wait 5 ticks
+    if {pvp_choice::%uuid of player%} is true:
+        send "{@prefix} &7Your PvP status is still: &aenabled&7. Use &e/pvp off &7to disable it." to player
+    else:
+        send "{@prefix} &7Your PvP status is: &cdisabled&7. Use &e/pvp on &7to opt in to PvP." to player
+    if {pvp_restrict_mode} is not "unrestricted":
+        send action bar "&ePvP: &f%{pvp_choice::%uuid of player%}% &8| &eServer protection: &cACTIVE" to player
+    else:
+        send action bar "&ePvP: &f%{pvp_choice::%uuid of player%}% &8| &eServer protection: &aINACTIVE" to player
+
+on damage of player:
+    if attacker is a player:
+        if {pvp_restrict_mode} is not "unrestricted":
+            send action bar "&cPvP is currently disabled by server protection." to attacker
+            stop
+        if {pvp_choice::%uuid of attacker%} is not true:
+            cancel event
+            send action bar "&cPvP is disabled for you. Use &e/pvp on &cto opt in." to attacker
+        else if {pvp_choice::%uuid of victim%} is not true:
+            cancel event
+            send action bar "&cPvP cannot start because your opponent has not opted in." to attacker
+        else:
+            set {pvp_combat_started::%uuid of attacker%} to now
+            set {pvp_combat_started::%uuid of victim%} to now
+            send action bar "&cCombat tag active for 30 seconds. PvP cannot be disabled." to attacker
+            send action bar "&cCombat tag active for 30 seconds. PvP cannot be disabled." to victim

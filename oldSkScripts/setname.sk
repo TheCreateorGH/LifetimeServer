@@ -1,0 +1,23 @@
+command /setname <player> <text>:
+    executable by: players
+    permission: setname.admin
+    usage: /setname <player> <name|reset>
+    trigger:
+        if argument 2 is "reset":
+            delete {setname::%uuid of argument 1%}
+            set display name of argument 1 to name of argument 1
+            set argument 1's tab list name to name of argument 1
+            send "&aThe display name of &e%name of argument 1% &awas reset." to player
+            send "&aYour display name was reset by an admin." to argument 1
+            stop
+        set {setname::%uuid of argument 1%} to argument 2
+        set display name of argument 1 to argument 2
+        set argument 1's tab list name to argument 2
+        send "&aThe display name of &e%name of argument 1% &awas changed to &e%argument 2%&a." to player
+        send "&aYour display name was changed to &e%argument 2%&a by an admin." to argument 1
+
+on join:
+    if {setname::%uuid of player%} is set:
+        wait 10 ticks
+        set display name of player to {setname::%uuid of player%}
+        set player's tab list name to {setname::%uuid of player%}

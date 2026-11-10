@@ -1,0 +1,120 @@
+# ========================================================
+# Personal Name Colors
+# The selected color is restored when the player joins or changes it.
+# ========================================================
+
+options:
+    prefix: &8[&dName&8]
+
+function name_color_team(viewer: player) :: text:
+    return "pvpname_%uuid of {_viewer}%"
+
+function apply_name_color(viewer: player):
+    set {_team} to name_color_team({_viewer})
+    set {_color} to {pvp_name_color::%uuid of {_viewer}%}
+    execute console command "team add %{_team}%"
+    execute console command "team modify %{_team}% color %{_color}%"
+    execute console command "team join %{_team}% %name of {_viewer}%"
+
+function open_name_color_menu(viewer: player):
+    set {_menu} to a new chest inventory with 6 rows named "&8Name Colors"
+    set slot 4 of {_menu} to name tag named "&d&lYour Name Color"
+    set slot 10 of {_menu} to black wool named "&0Black"
+    set slot 11 of {_menu} to blue wool named "&1Dark Blue"
+    set slot 12 of {_menu} to green wool named "&2Dark Green"
+    set slot 13 of {_menu} to cyan wool named "&3Dark Aqua"
+    set slot 14 of {_menu} to red wool named "&4Dark Red"
+    set slot 15 of {_menu} to purple wool named "&5Dark Purple"
+    set slot 16 of {_menu} to orange wool named "&6Gold"
+    set slot 19 of {_menu} to gray wool named "&7Gray"
+    set slot 20 of {_menu} to gray wool named "&8Dark Gray"
+    set slot 21 of {_menu} to blue wool named "&9Blue"
+    set slot 22 of {_menu} to green wool named "&aGreen"
+    set slot 23 of {_menu} to cyan wool named "&bAqua"
+    set slot 24 of {_menu} to red wool named "&cRed"
+    set slot 25 of {_menu} to purple wool named "&dLight Purple"
+    set slot 28 of {_menu} to yellow wool named "&eYellow"
+    set slot 29 of {_menu} to white wool named "&fWhite"
+    set slot 49 of {_menu} to arrow named "&eBack"
+    set slot 53 of {_menu} to barrier named "&cClose"
+    set {_filler} to gray stained glass pane named " "
+    loop 54 times:
+        if slot (loop-number - 1) of {_menu} is air:
+            set slot (loop-number - 1) of {_menu} to {_filler}
+    open {_menu} to {_viewer}
+
+on join:
+    wait 5 ticks
+    if {pvp_name_color::%uuid of player%} is not set:
+        set {pvp_name_color::%uuid of player%} to "white"
+    apply_name_color(player)
+
+command /namecolor:
+    aliases: /namecolour
+    trigger:
+        open_name_color_menu(player)
+
+on inventory click:
+    if name of event-inventory is "&8Name Colors":
+        cancel event
+        if index of event-slot is 10:
+            set {pvp_name_color::%uuid of player%} to "black"
+            set {_changed} to true
+        if index of event-slot is 11:
+            set {pvp_name_color::%uuid of player%} to "dark_blue"
+            set {_changed} to true
+        if index of event-slot is 12:
+            set {pvp_name_color::%uuid of player%} to "dark_green"
+            set {_changed} to true
+        if index of event-slot is 13:
+            set {pvp_name_color::%uuid of player%} to "dark_aqua"
+            set {_changed} to true
+        if index of event-slot is 14:
+            set {pvp_name_color::%uuid of player%} to "dark_red"
+            set {_changed} to true
+        if index of event-slot is 15:
+            set {pvp_name_color::%uuid of player%} to "dark_purple"
+            set {_changed} to true
+        if index of event-slot is 16:
+            set {pvp_name_color::%uuid of player%} to "gold"
+            set {_changed} to true
+        if index of event-slot is 19:
+            set {pvp_name_color::%uuid of player%} to "gray"
+            set {_changed} to true
+        if index of event-slot is 20:
+            set {pvp_name_color::%uuid of player%} to "dark_gray"
+            set {_changed} to true
+        if index of event-slot is 21:
+            set {pvp_name_color::%uuid of player%} to "blue"
+            set {_changed} to true
+        if index of event-slot is 22:
+            set {pvp_name_color::%uuid of player%} to "green"
+            set {_changed} to true
+        if index of event-slot is 23:
+            set {pvp_name_color::%uuid of player%} to "aqua"
+            set {_changed} to true
+        if index of event-slot is 24:
+            set {pvp_name_color::%uuid of player%} to "red"
+            set {_changed} to true
+        if index of event-slot is 25:
+            set {pvp_name_color::%uuid of player%} to "light_purple"
+            set {_changed} to true
+        if index of event-slot is 28:
+            set {pvp_name_color::%uuid of player%} to "yellow"
+            set {_changed} to true
+        if index of event-slot is 29:
+            set {pvp_name_color::%uuid of player%} to "white"
+            set {_changed} to true
+        if {_changed} is true:
+            apply_name_color(player)
+            update_group_tab(player)
+            send "{@prefix} &aYour name color has been updated." to player
+            open_name_color_menu(player)
+        if index of event-slot is 49:
+            open_settings_menu(player)
+        if index of event-slot is 53:
+            close player's inventory
+
+on inventory drag:
+    if name of event-inventory is "&8Name Colors":
+        cancel event

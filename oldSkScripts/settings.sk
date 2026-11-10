@@ -1,0 +1,250 @@
+# ========================================================
+# Global Settings GUI
+# Open with /settings.
+# All menus use double chests and are organized by category.
+# ========================================================
+
+options:
+    title: &8Settings
+    pvp_title: &8PvP & Safety
+    identity_title: &8Profile & Appearance
+    admin_title: &8Admin & Server Protection
+    dnd_title: &8DND Settings
+    magnet_title: &8Magnet Settings
+    prefix: &8[&bSettings&8]
+    admin_permission: settings.admin
+
+function fill_menu(menu: inventory, size: number):
+    set {_filler} to gray stained glass pane named " "
+    loop {_size} times:
+        if slot (loop-number - 1) of {_menu} is air:
+            set slot (loop-number - 1) of {_menu} to {_filler}
+
+function open_settings_menu(viewer: player):
+    set {_menu} to a new chest inventory with 6 rows named "{@title}"
+    set slot 4 of {_menu} to nether star named "&b&lSettings"
+    set slot 10 of {_menu} to diamond sword named "&bPvP & Safety" with lore "&7Personal PvP, requests, and combat status"
+    set slot 12 of {_menu} to name tag named "&dProfile & Appearance" with lore "&7Name color and TAB appearance"
+    set slot 14 of {_menu} to purple banner named "&5Groups" with lore "&7View your group status"
+    if {_viewer} has permission "{@admin_permission}":
+        set slot 16 of {_menu} to shield named "&cAdmin & Server Protection" with lore "&7Global protection, lock, and logs"
+        set slot 20 of {_menu} to lodestone named "&5Magnet Settings" with lore "&7Configure the item-pull range"
+    set slot 22 of {_menu} to paper named "&6DND Warning Distance" with lore "&7Choose how close DND players must be" and "&7before they appear in your action bar"
+    set slot 49 of {_menu} to barrier named "&cClose"
+    fill_menu({_menu}, 54)
+    open {_menu} to {_viewer}
+
+function open_pvp_settings_menu(viewer: player):
+    set {_menu} to a new chest inventory with 6 rows named "{@pvp_title}"
+    set slot 4 of {_menu} to diamond sword named "&b&lPvP & Safety"
+    if {pvp_choice::%uuid of {_viewer}%} is true:
+        set slot 10 of {_menu} to diamond sword named "&aPvP: ENABLED" with lore "&7Click to disable"
+    else:
+        set slot 10 of {_menu} to wooden sword named "&cPvP: DISABLED" with lore "&7Click to enable"
+    set slot 12 of {_menu} to paper named "&eView my PvP status" with lore "&7Shows your setting and server protection"
+    set slot 14 of {_menu} to compass named "&bCheck another player" with lore "&7Use: /pvp status <player>"
+    set slot 16 of {_menu} to book named "&dPvP requests" with lore "&7Use: /pvp request <player>" and "&7/pvp accept or /pvp deny"
+    set slot 28 of {_menu} to clock named "&6Temporary PvP" with lore "&7Use: /pvp on <duration>" and "&7Example: /pvp on 10m" and "&7Check with /pvp time"
+    if pvp_is_combat({_viewer}) is true:
+        set slot 30 of {_menu} to iron bars named "&cCombat tag active" with lore "&730 seconds; PvP cannot be disabled"
+    else:
+        set slot 30 of {_menu} to iron bars named "&aCombat tag inactive"
+    set slot 32 of {_menu} to redstone named "&ePvP cooldown" with lore "&7Cooldown: 30 seconds after changing PvP"
+    set slot 49 of {_menu} to arrow named "&eBack"
+    set slot 53 of {_menu} to barrier named "&cClose"
+    fill_menu({_menu}, 54)
+    open {_menu} to {_viewer}
+
+function open_dnd_settings_menu(viewer: player):
+    set {_menu} to a new chest inventory with 3 rows named "{@dnd_title}"
+    set slot 4 of {_menu} to paper named "&6&lDND Warning Distance"
+    set slot 10 of {_menu} to red concrete named "&cDecrease by 1 block"
+    set slot 13 of {_menu} to compass named "&eCurrent distance: &f%dnd_warning_distance({_viewer})% blocks"
+    set slot 16 of {_menu} to lime concrete named "&aIncrease by 1 block"
+    set slot 22 of {_menu} to arrow named "&eBack"
+    set slot 26 of {_menu} to barrier named "&cClose"
+    fill_menu({_menu}, 27)
+    open {_menu} to {_viewer}
+
+function open_admin_settings_menu(viewer: player):
+    set {_menu} to a new chest inventory with 6 rows named "{@admin_title}"
+    set slot 4 of {_menu} to shield named "&c&lAdmin & Server Protection"
+    set slot 10 of {_menu} to emerald named "&aUnrestricted" with lore "&7Normal gameplay"
+    set slot 11 of {_menu} to golden apple named "&epvp-disabled" with lore "&7Player damage disabled"
+    set slot 12 of {_menu} to tnt named "&6grief-restricted" with lore "&7PvP, TNT, and explosions restricted"
+    set slot 13 of {_menu} to lava bucket named "&chazard-restricted" with lore "&7PvP and hazards restricted"
+    set slot 14 of {_menu} to iron bars named "&4damage-isolated" with lore "&7All player damage disabled"
+    set slot 15 of {_menu} to barrier named "&4no-player-contact" with lore "&710-block emergency barrier"
+    set slot 19 of {_menu} to player head named "&bView player PvP statuses"
+    if {server_lock_enabled} is true:
+        set slot 21 of {_menu} to redstone torch named "&cServer Lock: ENABLED" with lore "&7Only operators may join" and "&7Click to disable"
+    else:
+        set slot 21 of {_menu} to torch named "&aServer Lock: DISABLED" with lore "&7All players may join" and "&7Click to enable"
+    set slot 23 of {_menu} to writable book named "&eAdmin PvP log" with lore "&7Click to show the latest changes"
+    set slot 25 of {_menu} to lodestone named "&5Magnet Settings" with lore "&7Configure the item-pull range"
+    set slot 27 of {_menu} to amethyst shard named "&5Waystone Settings" with lore "&7Configure range, XP pricing, and dimensions"
+    set slot 49 of {_menu} to arrow named "&eBack"
+    set slot 53 of {_menu} to barrier named "&cClose"
+    fill_menu({_menu}, 54)
+    open {_menu} to {_viewer}
+
+command /settings:
+    trigger:
+        open_settings_menu(player)
+
+on inventory click:
+    if name of event-inventory is "{@title}":
+        cancel event
+        if index of event-slot is 10:
+            open_pvp_settings_menu(player)
+        if index of event-slot is 12:
+            open_name_color_menu(player)
+        if index of event-slot is 14:
+            if {group_of::%uuid of player%} is set:
+                send "{@prefix} &7Your group: &d%{group_of::%uuid of player%}%" to player
+                send "{@prefix} &7Use &e/group info &7for the member list." to player
+            else:
+                send "{@prefix} &7You are not in a group. Use &e/group create <name> &7or ask to be invited." to player
+        if index of event-slot is 16:
+            if player has permission "{@admin_permission}":
+                open_admin_settings_menu(player)
+        if index of event-slot is 20:
+            if player has permission "{@admin_permission}":
+                open_magnet_settings_menu(player)
+        if index of event-slot is 22:
+            open_dnd_settings_menu(player)
+        if index of event-slot is 49:
+            close player's inventory
+
+on inventory click:
+    if name of event-inventory is "{@pvp_title}":
+        cancel event
+        if index of event-slot is 10:
+            if pvp_is_combat(player) is true:
+                send "{@prefix} &cYou cannot change PvP while you are in combat." to player
+                stop
+            if {pvp_cooldown::%uuid of player%} is set:
+                if difference between now and {pvp_cooldown::%uuid of player%} is less than 30 seconds:
+                    send "{@prefix} &cPlease wait before changing your PvP status again." to player
+                    stop
+            if {pvp_choice::%uuid of player%} is true:
+                set {pvp_choice::%uuid of player%} to false
+                send "{@prefix} &cYour personal PvP has been disabled." to player
+            else:
+                set {pvp_choice::%uuid of player%} to true
+                send "{@prefix} &aYour personal PvP has been enabled." to player
+            set {pvp_cooldown::%uuid of player%} to now
+            open_pvp_settings_menu(player)
+        if index of event-slot is 12:
+            if {pvp_choice::%uuid of player%} is true:
+                send "{@prefix} &7Your PvP: &aenabled&7. Server protection: &e%{pvp_restrict_mode}%&7." to player
+            else:
+                send "{@prefix} &7Your PvP: &cdisabled&7. Use &e/pvp on &7to opt in." to player
+            if pvp_is_combat(player) is true:
+                send action bar "&cCombat tag active. PvP cannot be disabled." to player
+            else if {pvp_restrict_mode} is not "unrestricted":
+                send action bar "&ePvP status saved | &cServer protection active" to player
+            else:
+                send action bar "&ePvP status saved | &aServer protection inactive" to player
+        if index of event-slot is 14:
+            send "{@prefix} &7Use &e/pvp status <player> &7to check another player's opt-in status." to player
+        if index of event-slot is 16:
+            send "{@prefix} &7Use &e/pvp request <player>&7, &e/pvp accept&7, or &e/pvp deny&7." to player
+        if index of event-slot is 28:
+            send "{@prefix} &7Use &e/pvp on 10m &7for temporary PvP, then &e/pvp time&7 to check it." to player
+        if index of event-slot is 30:
+            if pvp_is_combat(player) is true:
+                send "{@prefix} &cYou are currently combat tagged. PvP cannot be disabled." to player
+            else:
+                send "{@prefix} &aYou are not combat tagged." to player
+        if index of event-slot is 32:
+            send "{@prefix} &7PvP changes have a 30-second cooldown." to player
+        if index of event-slot is 49:
+            open_settings_menu(player)
+        if index of event-slot is 53:
+            close player's inventory
+
+on inventory click:
+    if name of event-inventory is "{@dnd_title}":
+        cancel event
+        if index of event-slot is 10:
+            if dnd_warning_distance(player) is greater than 1:
+                remove 1 from {dnd::warning-distance::%uuid of player%}
+            open_dnd_settings_menu(player)
+        if index of event-slot is 16:
+            if dnd_warning_distance(player) is less than 100:
+                add 1 to {dnd::warning-distance::%uuid of player%}
+            open_dnd_settings_menu(player)
+        if index of event-slot is 22:
+            open_settings_menu(player)
+        if index of event-slot is 26:
+            close player's inventory
+
+on inventory click:
+    if name of event-inventory is "{@admin_title}":
+        cancel event
+        if player does not have permission "{@admin_permission}":
+            close player's inventory
+            send "{@prefix} &cYou do not have permission to do that." to player
+            stop
+        if index of event-slot is 10:
+            set {pvp_restrict_mode} to "unrestricted"
+            broadcast "{@prefix} &aPvP protection is now unrestricted. &7All actions are allowed."
+            set {_reopen} to true
+        if index of event-slot is 11:
+            set {pvp_restrict_mode} to "pvp-disabled"
+            broadcast "{@prefix} &ePvP protection active. &7Player damage is disabled."
+            set {_reopen} to true
+        if index of event-slot is 12:
+            set {pvp_restrict_mode} to "grief-restricted"
+            broadcast "{@prefix} &6PvP protection active. &7PvP, TNT, and explosions are disabled."
+            set {_reopen} to true
+        if index of event-slot is 13:
+            set {pvp_restrict_mode} to "hazard-restricted"
+            broadcast "{@prefix} &cPvP protection active. &7PvP and dangerous actions are disabled."
+            set {_reopen} to true
+        if index of event-slot is 14:
+            set {pvp_restrict_mode} to "damage-isolated"
+            broadcast "{@prefix} &4Damage isolation active. &7All player damage is disabled."
+            set {_reopen} to true
+        if index of event-slot is 15:
+            set {pvp_restrict_mode} to "no-player-contact"
+            broadcast "{@prefix} &4EMERGENCY protection active. &7Damage is disabled; keep 10 blocks apart."
+            set {_reopen} to true
+        if index of event-slot is 19:
+            send "{@prefix} &7PvP status of online players:" to player
+            loop all players:
+                if {pvp_choice::%uuid of loop-player%} is true:
+                    send "&8- &f%loop-player%&7: &aenabled" to player
+                else:
+                    send "&8- &f%loop-player%&7: &cdisabled" to player
+        if index of event-slot is 21:
+            if {server_lock_enabled} is true:
+                set {server_lock_enabled} to false
+                send "{@prefix} &aServer lock disabled. &7All players may join again." to player
+            else:
+                set {server_lock_enabled} to true
+                send "{@prefix} &cServer lock enabled. &7Only operators may join." to player
+            set {_reopen} to true
+        if index of event-slot is 23:
+            execute player command "/pvp-admin log"
+        if index of event-slot is 25:
+            open_magnet_settings_menu(player)
+        if index of event-slot is 27:
+            open_waystone_settings_menu(player)
+        if index of event-slot is 49:
+            open_settings_menu(player)
+        if index of event-slot is 53:
+            close player's inventory
+        if {_reopen} is true:
+            open_admin_settings_menu(player)
+
+on inventory drag:
+    if name of event-inventory is "{@title}":
+        cancel event
+    if name of event-inventory is "{@pvp_title}":
+        cancel event
+    if name of event-inventory is "{@dnd_title}":
+        cancel event
+    if name of event-inventory is "{@admin_title}":
+        cancel event

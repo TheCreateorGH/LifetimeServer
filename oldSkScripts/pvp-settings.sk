@@ -1,0 +1,153 @@
+# ========================================================
+# PvP Restrict Script
+# Restriction Levels:
+# unrestricted      = Normal gameplay rules
+# pvp-disabled      = PvP damage is disabled
+# grief-restricted  = PvP & TNT/explosions disabled
+# hazard-restricted = PvP, TNT & hazard items restricted
+# damage-isolated   = PvP, TNT, items & all player damage disabled
+# no-player-contact = EMERGENCY: 10-block contact barrier & full restrictions
+# ========================================================
+
+options:
+    permission: pvp-settings.admin
+    no_perm: &cYou do not have permission to use this command.
+    prefix: &8[&cPvP-Protect&8]
+
+on load:
+    if {pvp_restrict_mode} is not set:
+        set {pvp_restrict_mode} to "unrestricted"
+
+on join:
+    loop 10 times:
+        send " " to player
+    wait 2 ticks
+    if {pvp_restrict_mode} is "unrestricted":
+        send "{@prefix} &aWelcome! &7Global PvP protection is &einactive&7. All actions are allowed." to player
+    else if {pvp_restrict_mode} is "pvp-disabled":
+        send "{@prefix} &eWelcome! &7Global PvP protection is active: player damage is disabled." to player
+    else if {pvp_restrict_mode} is "grief-restricted":
+        send "{@prefix} &6Welcome! &7Active restrictions: PvP damage, TNT, and explosions are disabled." to player
+    else if {pvp_restrict_mode} is "hazard-restricted":
+        send "{@prefix} &cWelcome! &7Active restrictions: PvP, explosions, TNT, fire, lava, end crystals, wind charges, and other hazards are restricted." to player
+    else if {pvp_restrict_mode} is "damage-isolated":
+        send "{@prefix} &4Welcome! &7Active restrictions: all player damage, PvP, explosions, TNT, and hazards are disabled." to player
+    else if {pvp_restrict_mode} is "no-player-contact":
+        send "{@prefix} &4Welcome! &7EMERGENCY protection is active: all damage and hazards are disabled. Keep at least 10 blocks away from other players." to player
+
+# --- COMMANDS ---
+
+command /pvp-restrict [<text>] [<text>]:
+    suggestions:
+        if arg-1 is not set:
+            set arg-1's suggestions to "unrestricted", "pvp-disabled", "grief-restricted", "hazard-restricted", "damage-isolated", and "no-player-contact"
+        else if arg-2 is not set:
+            set arg-2's suggestions to "--silent"
+    trigger:
+        if executor has permission "{@permission}":
+            if arg-1 is not set:
+                send "{@prefix} &7Current mode: &e%{pvp_restrict_mode}%" to player
+                send "&8- &aunrestricted&7: Normal gameplay" to player
+                send "&8- &epvp-disabled&7: PvP disabled" to player
+                send "&8- &egrief-restricted&7: PvP & TNT disabled" to player
+                send "&8- &chazard-restricted&7: PvP, TNT & hazard items restricted" to player
+                send "&8- &cdamage-isolated&7: All player damage & hazards disabled" to player
+                send "&8- &4no-player-contact&7: EMERGENCY (10-block distance barrier)" to player
+                stop
+                
+            if arg-1 is "unrestricted" or "pvp-disabled" or "grief-restricted" or "hazard-restricted" or "damage-isolated" or "no-player-contact":
+                set {pvp_restrict_mode} to arg-1
+                if arg-2 is not "silent":
+                    if arg-2 is not "--silent":
+                        if {pvp_restrict_mode} is "unrestricted":
+                            broadcast "{@prefix} &aPvP protection is now unrestricted. &7All gameplay actions are enabled."
+                        else if {pvp_restrict_mode} is "pvp-disabled":
+                            broadcast "{@prefix} &ePvP protection is now active. &7Player-versus-player damage is disabled."
+                        else if {pvp_restrict_mode} is "grief-restricted":
+                            broadcast "{@prefix} &6PvP protection is now active. &7PvP damage, TNT, and explosions are disabled."
+                        else if {pvp_restrict_mode} is "hazard-restricted":
+                            broadcast "{@prefix} &cPvP protection is now active. &7PvP, explosions, TNT, fire, lava, end crystals, wind charges, and other hazards are restricted."
+                        else if {pvp_restrict_mode} is "damage-isolated":
+                            broadcast "{@prefix} &4Damage isolation is now active. &7All player damage, PvP, explosions, TNT, and hazards are disabled."
+                        else if {pvp_restrict_mode} is "no-player-contact":
+                            broadcast "{@prefix} &4Emergency protection is now active. &7All damage and hazards are disabled, and players must keep 10 blocks apart."
+            else:
+                send "{@prefix} &cInvalid mode! Usage: /pvp-restrict <unrestricted|pvp-disabled|grief-restricted|hazard-restricted|damage-isolated|no-player-contact> [--silent]" to player
+        else:
+            send "{@no_perm}" to player
+
+# --- PVP RESTRICTION ---
+
+on damage of player:
+    if {pvp_restrict_mode} is "grief-restricted" or "hazard-restricted" or "damage-isolated" or "no-player-contact":
+        if damage was caused by entity explosion or block explosion:
+            cancel event
+            send action bar "&cSorry! Explosion damage is disabled while the &e%{pvp_restrict_mode}% &cPvP restrictions mode is active." to victim
+            stop
+        if {pvp_restrict_mode} is "damage-isolated" or "no-player-contact":
+            if attacker is not a player:
+                cancel event
+                send action bar "&cSorry! Taking damage is disabled while the &e%{pvp_restrict_mode}% &cPvP restrictions mode is active." to victim
+                stop
+    if attacker is a player:
+        if {pvp_restrict_mode} is "pvp-disabled" or "grief-restricted" or "hazard-restricted" or "damage-isolated" or "no-player-contact":
+            cancel event
+            send action bar "&cSorry! You can't attack other players while the &e%{pvp_restrict_mode}% &cPvP restrictions mode is active." to attacker
+
+# --- TNT & EXPLOSIONS ---
+
+on explode:
+    if {pvp_restrict_mode} is "grief-restricted" or "hazard-restricted" or "damage-isolated" or "no-player-contact":
+        cancel event
+
+on ignition:
+    if {pvp_restrict_mode} is "grief-restricted" or "hazard-restricted" or "damage-isolated" or "no-player-contact":
+        cancel event
+
+# --- HAZARD ITEMS RESTRICTION ---
+
+on rightclick:
+    if {pvp_restrict_mode} is "hazard-restricted" or "damage-isolated" or "no-player-contact":
+        set {_tool} to type of player's tool
+        if {_tool} is lava bucket:
+            cancel event
+            send action bar "&cSorry! Lava placement is disabled while the &e%{pvp_restrict_mode}% &cPvP restrictions mode is active." to player
+        else if {_tool} is end crystal:
+            cancel event
+            send action bar "&cSorry! End crystals are disabled while the &e%{pvp_restrict_mode}% &cPvP restrictions mode is active." to player
+        else if {_tool} is powder snow bucket:
+            cancel event
+            send action bar "&cSorry! Powder snow placement is disabled while the &e%{pvp_restrict_mode}% &cPvP restrictions mode is active." to player
+        else if name of player's tool contains "Flint and Steel":
+            cancel event
+            send action bar "&cSorry! Fire and flint are disabled while the &e%{pvp_restrict_mode}% &cPvP restrictions mode is active." to player
+        else if name of player's tool contains "Wind Charge":
+            cancel event
+            send action bar "&cSorry! Wind charges are disabled while the &e%{pvp_restrict_mode}% &cPvP restrictions mode is active." to player
+
+on place:
+    if {pvp_restrict_mode} is "hazard-restricted" or "damage-isolated" or "no-player-contact":
+        if event-block is tnt:
+            cancel event
+            send action bar "&cSorry! TNT placement is disabled while the &e%{pvp_restrict_mode}% &cPvP restrictions mode is active." to player
+        if event-block is powder snow:
+            cancel event
+            send action bar "&cSorry! Powder snow placement is disabled while the &e%{pvp_restrict_mode}% &cPvP restrictions mode is active." to player
+        if event-block is fire:
+            cancel event
+            send action bar "&cSorry! Fire placement is disabled while the &e%{pvp_restrict_mode}% &cPvP restrictions mode is active." to player
+
+# --- EMERGENCY: NO PLAYER CONTACT (10-BLOCK DISTANCE) ---
+
+every 5 ticks:
+    if {pvp_restrict_mode} is "no-player-contact":
+        loop all players:
+            set {_p1} to loop-player-1
+            loop all players in radius 10 around {_p1}:
+                set {_p2} to loop-player-2
+                if {_p1} is not {_p2}:
+                    set {_dir} to vector from location of {_p2} to location of {_p1}
+                    set vector length of {_dir} to 1.5
+                    set y of {_dir} to 0.2
+                    push {_p1} {_dir}
+                    ab_show({_p1}, "&4Sorry! Please keep at least 10 blocks away from other players while emergency protection is active.", 30, 1 second)
