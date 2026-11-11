@@ -9,8 +9,12 @@ import com.tyct.lifetimeserverplugin.commands.CustomChatCommand;
 import com.tyct.lifetimeserverplugin.commands.RestartInCommand;
 import com.tyct.lifetimeserverplugin.commands.SilentJoinCommand;
 import com.tyct.lifetimeserverplugin.commands.SaferoomCommand;
+import com.tyct.lifetimeserverplugin.commands.ScaleCommand;
+import com.tyct.lifetimeserverplugin.commands.YeetCommand;
+import com.tyct.lifetimeserverplugin.manager.AnvilRepairManager;
 import com.tyct.lifetimeserverplugin.manager.FreezeManager;
 import com.tyct.lifetimeserverplugin.manager.ServerLockManager;
+import com.tyct.lifetimeserverplugin.manager.ScaleManager;
 import com.tyct.lifetimeserverplugin.utils.ActionbarHandler;
 import com.tyct.lifetimeserverplugin.utils.PlayerJLLogger;
 import com.tyct.lifetimeserverplugin.manager.CustomChatManager;
@@ -45,6 +49,8 @@ public final class LifetimeServer extends JavaPlugin {
         customChatManager = new CustomChatManager(this, actionbarHandler);
         FreezeManager freezeManager = new FreezeManager();
         ServerLockManager lockManager = new ServerLockManager();
+        ScaleManager scaleManager = new ScaleManager(this);
+        AnvilRepairManager anvilRepairManager = new AnvilRepairManager(this);
         PlayerJLLogger jlLogger = new PlayerJLLogger();
         SaferoomManager saferoomManager = new SaferoomManager(this);
         composterNuuhManager = new ComposterNuuhManager(this);
@@ -88,8 +94,17 @@ public final class LifetimeServer extends JavaPlugin {
             getCommand("saferoomlist").setTabCompleter(cmd);
             getCommand("saferoomlistview").setExecutor(cmd);
         }
-        getServer().getPluginManager().registerEvents(new EventHandlerLTS(freezeManager, lockManager, jlLogger), this);
-        getServer().getPluginManager().registerEvents(composterNuuhManager, this);
+        if (getCommand("yeet") != null) {
+            YeetCommand cmd = new YeetCommand();
+            getCommand("yeet").setExecutor(cmd);
+            getCommand("yeet").setTabCompleter(cmd);
+        }
+        if (getCommand("scale") != null) {
+            getCommand("scale").setExecutor(new ScaleCommand(scaleManager));
+        }
+        getServer().getPluginManager().registerEvents(new EventHandlerLTS(
+                this, freezeManager, lockManager, jlLogger, scaleManager, anvilRepairManager,
+                customChatManager, composterNuuhManager, actionbarHandler), this);
 
         getLogger().info("LifetimeServer has been enabled successfully!");
     }

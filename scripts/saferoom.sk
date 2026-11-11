@@ -1,0 +1,35 @@
+command /saferoom:
+    trigger:
+        if player has permission "saferoom.admin":
+            teleport player to location(92.99, -60.00, 249.41, "minigames", -180.00, 0.90)
+        else if {erlaubte_namen::*} contains player's name:
+            teleport player to location(92.99, -60.00, 249.41, "minigames", -180.00, 0.90)
+
+# Befehle zur Verwaltung der Erlaubnis-Liste im Spiel
+command /saferoomlist <text> <offline player>:
+    permission: saferoom.admin
+    trigger:
+        if arg-1 is "add":
+            if {erlaubte_namen::*} contains arg-2's name:
+                send "&c%arg-2% steht bereits auf der Liste." to player
+            else:
+                add arg-2's name to {erlaubte_namen::*}
+                send "&a%arg-2% wurde zur Saferoom-Liste hinzugefügt." to player
+        else if arg-1 is "remove":
+            if {erlaubte_namen::*} contains arg-2's name:
+                remove arg-2's name from {erlaubte_namen::*}
+                send "&c%arg-2% wurde von der Saferoom-Liste entfernt." to player
+            else:
+                send "&c%arg-2% steht nicht auf der Liste." to player
+        else:
+            send "&7Verwendung: /saferoomlist <add|remove> <spieler>" to player
+
+command /saferoomlistview:
+    permission: saferoom.admin
+    trigger:
+        send "&6Erlaubte Spieler für /saferoom:" to player
+        if {erlaubte_namen::*} is empty:
+            send "&7Keine Spieler erlaubt." to player
+        else:
+            loop {erlaubte_namen::*}:
+                send "&e- %loop-value%" to player

@@ -1,0 +1,58 @@
+# ========================================================
+# Scheduled Server Restart
+# Announces a countdown, then stops the server.
+# ========================================================
+
+options:
+    prefix: &8[&cServer&8]
+    admin_permission: restart-server.admin
+
+command /restart-server [<text>]:
+    permission: {@admin_permission}
+    usage: /restart-server <time|cancel> (for example: 1 minute)
+    trigger:
+        if argument 1 is "cancel":
+            if {restart_server::end} is set:
+                delete {restart_server::end}
+                send "{@prefix} &aThe scheduled server restart was cancelled." to player
+            else:
+                send "{@prefix} &7There is no scheduled server restart." to player
+            stop
+
+        if argument 1 is not set:
+            send "{@prefix} &cUsage: /restart-server <time|cancel> &7(for example: 1 minute)" to player
+            stop
+
+        set {_duration} to argument 1 parsed as timespan
+        if {_duration} is not set:
+            send "{@prefix} &cUse a valid timespan, for example: &f1 minute &cor &f60 seconds&c." to player
+            stop
+        if {_duration} is less than or equal to 1 second:
+            send "{@prefix} &cThe restart time must be greater than one second." to player
+            stop
+        if {restart_server::end} is set:
+            if difference between {restart_server::end} and now is greater than 1 second:
+                send "{@prefix} &cA server restart is already scheduled." to player
+                stop
+
+        set {restart_server::end} to now + {_duration}
+        broadcast "{@prefix} &eServer restart scheduled in &c%{_duration}%&e."
+        loop all players:
+            send action bar "&cServer restart in &e%{_duration}%" to loop-player
+
+        while {restart_server::end} is set:
+            if difference between {restart_server::end} and now is less than or equal to 1 second:
+                stop loop
+            wait 1 second
+            if {restart_server::end} is set:
+                set {_remaining} to difference between {restart_server::end} and now
+                if {_remaining} is greater than 1 second:
+                    loop all players:
+                        send action bar "&cServer restart in &e%{_remaining}%" to loop-player
+
+        if {restart_server::end} is not set:
+            stop
+
+        delete {restart_server::end}
+        broadcast "{@prefix} &cThe server is restarting now."
+        execute console command "stop"

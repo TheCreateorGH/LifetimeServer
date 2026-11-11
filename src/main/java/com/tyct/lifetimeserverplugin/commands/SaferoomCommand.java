@@ -1,8 +1,6 @@
 package com.tyct.lifetimeserverplugin.commands;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 import org.bukkit.Bukkit;
@@ -16,6 +14,7 @@ import org.bukkit.entity.Player;
 
 import com.tyct.lifetimeserverplugin.manager.SaferoomManager;
 import com.tyct.lifetimeserverplugin.utils.MessageSender;
+import com.tyct.lifetimeserverplugin.utils.TabPresets;
 
 public final class SaferoomCommand implements CommandExecutor, TabCompleter {
     private static final String ADMIN_PERMISSION = "lts.saferoom.admin";
@@ -108,18 +107,11 @@ public final class SaferoomCommand implements CommandExecutor, TabCompleter {
             return List.of();
         }
         if (args.length == 1) {
-            return List.of("add", "remove").stream()
-                    .filter(value -> value.startsWith(args[0].toLowerCase(Locale.ROOT)))
-                    .toList();
+            return TabPresets.options(args[0], "add", "remove");
         }
         if (args.length == 2 && (args[0].equalsIgnoreCase("add")
                 || args[0].equalsIgnoreCase("remove"))) {
-            List<String> names = new ArrayList<>();
-            Bukkit.getOnlinePlayers().forEach(player -> names.add(player.getName()));
-            return names.stream()
-                    .filter(value -> value.toLowerCase(Locale.ROOT)
-                            .startsWith(args[1].toLowerCase(Locale.ROOT)))
-                    .toList();
+            return TabPresets.onlinePlayers(args[1]);
         }
         return List.of();
     }

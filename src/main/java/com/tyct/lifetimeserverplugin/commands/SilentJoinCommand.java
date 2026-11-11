@@ -1,6 +1,5 @@
 package com.tyct.lifetimeserverplugin.commands;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -11,11 +10,11 @@ import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.ConsoleCommandSender;
 import org.bukkit.command.TabCompleter;
-import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jetbrains.annotations.Nullable;
 
 import com.tyct.lifetimeserverplugin.utils.MessageSender;
+import com.tyct.lifetimeserverplugin.utils.TabPresets;
 
 public class SilentJoinCommand implements CommandExecutor, TabCompleter {
 
@@ -52,11 +51,7 @@ public class SilentJoinCommand implements CommandExecutor, TabCompleter {
             return List.of();
         }
 
-        List<String> completions = new ArrayList<>();
-        for (Player player : Bukkit.getOnlinePlayers()) {
-            completions.add(player.getName());
-        }
-        return completions;
+        return TabPresets.onlinePlayers(args[0]);
     }
     
 }

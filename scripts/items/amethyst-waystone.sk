@@ -1,0 +1,420 @@
+# ========================================================
+# Amethyst Waystone
+# Bind an amethyst shard to a budding amethyst and teleport
+# back to it for an XP-based cost.
+# ========================================================
+
+options:
+    prefix: &8[&5Waystone&8]
+    admin_permission: waystone.admin
+    cooldown: 30 seconds
+    max_range: 500
+    blocks_per_xp: 25
+    minimum_xp: 5
+    maximum_xp: 40
+    cross_dimension_fee: 10
+    waystone_settings_title: &8Amethyst Waystone Settings
+
+function amethyst_waystone_defaults():
+    if {waystone::max_range} is not set:
+        set {waystone::max_range} to {@max_range}
+    if {waystone::blocks_per_xp} is not set:
+        set {waystone::blocks_per_xp} to {@blocks_per_xp}
+    if {waystone::minimum_xp} is not set:
+        set {waystone::minimum_xp} to {@minimum_xp}
+    if {waystone::maximum_xp} is not set:
+        set {waystone::maximum_xp} to {@maximum_xp}
+    if {waystone::cross_dimension_fee} is not set:
+        set {waystone::cross_dimension_fee} to {@cross_dimension_fee}
+    if {waystone::cross_dimension_enabled} is not set:
+        set {waystone::cross_dimension_enabled} to true
+
+function amethyst_waystone_item() :: item:
+    set {_item} to an amethyst shard named "&5&lAmethyst Waystone"
+    set {_id} to random uuid
+    set lore of {_item} to "&7Right-click a block to bind it." and "&7Right-click again to teleport there." and "&8Cooldown: {@cooldown} | XP cost by distance" and "&8ID: %{_id}%"
+    force {_item} to glint
+    return {_item}
+
+function is_amethyst_waystone(item: item) :: boolean:
+    if {_item} is an amethyst shard:
+        set {_first_description} to true
+        loop lore of {_item}:
+            if {_first_description} is true:
+                set {_description} to loop-value
+                replace all "&7" with "" in {_description}
+                replace all "§7" with "" in {_description}
+                set {_description} to lowercase {_description}
+                if {_description} starts with "right-click a block to bind it":
+                    return true
+                set {_first_description} to false
+    return false
+
+function waystone_item_id(item: item) :: text:
+    loop lore of {_item}:
+        if loop-value contains "ID: ":
+            set {_id} to loop-value
+            replace all "&8" with "" in {_id}
+            replace all "§8" with "" in {_id}
+            replace all "ID: " with "" in {_id}
+            return {_id}
+    return ""
+
+function waystone_player_has_item(viewer: player) :: boolean:
+    if is_amethyst_waystone({_viewer}'s tool) is true:
+        return true
+    if is_amethyst_waystone(off hand item of {_viewer}) is true:
+        return true
+    return false
+
+function waystone_xp_cost(distance: number, cross_dimension: boolean) :: number:
+    amethyst_waystone_defaults()
+    set {_cost} to ceil({_distance} / {waystone::blocks_per_xp})
+    if {_cost} is less than {waystone::minimum_xp}:
+        set {_cost} to {waystone::minimum_xp}
+    if {_cost} is greater than {waystone::maximum_xp}:
+        set {_cost} to {waystone::maximum_xp}
+    if {_cross_dimension} is true:
+        add {waystone::cross_dimension_fee} to {_cost}
+    return {_cost}
+
+function waystone_total_xp(viewer: player) :: number:
+    return {_viewer}'s total experience
+
+function damage_waystone_ingredients(first_entity: entity, second_entity: entity, third_entity: entity):
+    kill {_first_entity}
+    kill {_second_entity}
+    kill {_third_entity}
+
+function craft_amethyst_waystone(first_entity: entity, second_entity: entity, third_entity: entity):
+    set {_location} to location of {_first_entity}
+    damage_waystone_ingredients({_first_entity}, {_second_entity}, {_third_entity})
+    drop amethyst_waystone_item() at {_location}
+    draw an enchanted hit particle at {_location}
+    play sound "block.enchantment_table.use" with volume 1 and pitch 1.2 at {_location}
+
+function waystone_safe_destination(destination: location) :: boolean:
+    set {_feet} to block at {_destination}
+    set {_head} to block above {_destination}
+    if {_feet} is not air:
+        if {_feet} is not structure void:
+            return false
+    if {_head} is not air:
+        if {_head} is not structure void:
+            return false
+    return true
+
+on load:
+    amethyst_waystone_defaults()
+
+every 2 ticks:
+    loop all dropped items:
+        set {_first} to loop-entity
+        set {_first_item} to item of {_first}
+        if {_first_item} is an amethyst shard:
+            if is_amethyst_waystone({_first_item}) is false:
+                if item amount of {_first_item} is 1:
+                    loop blocks in radius 1 of {_first}:
+                        if loop-block is an enchanting table:
+                            loop dropped items in radius 1.5 around {_first}:
+                                if loop-entity-2 is not {_first}:
+                                    set {_second_item} to item of loop-entity-2
+                                    if {_second_item} is an ender pearl:
+                                        if item amount of {_second_item} is 1:
+                                            loop dropped items in radius 1.5 around {_first}:
+                                                if loop-entity-3 is not {_first}:
+                                                    if loop-entity-3 is not loop-entity-2:
+                                                        set {_third_item} to item of loop-entity-3
+                                                        if {_third_item} is a chorus fruit:
+                                                            if item amount of {_third_item} is 1:
+                                                                craft_amethyst_waystone({_first}, loop-entity-2, loop-entity-3)
+                                                                stop loop
+
+on right click:
+    if waystone_player_has_item(player) is false:
+        stop
+    cancel event
+    amethyst_waystone_defaults()
+    set {_held} to player's tool
+    set {_main_hand} to true
+    if is_amethyst_waystone({_held}) is false:
+        set {_held} to off hand item of player
+        set {_main_hand} to false
+    set {_key} to waystone_item_id({_held})
+    if {_key} is "":
+        set {_key} to random uuid
+        add "&8ID: %{_key}%" to lore of {_held}
+        if {_main_hand} is true:
+            set player's tool to {_held}
+        else:
+            set off hand item of player to {_held}
+    set {waystone::item_id::%{_key}%} to true
+    if event-block is set:
+        if {waystone::destination::%{_key}%} is not set:
+            set {_destination} to location of event-block
+            set block at {_destination} to budding amethyst
+            set {_void_location} to {_destination}
+            add 1 to y-coordinate of {_void_location}
+            set block at {_void_location} to structure void
+            set {waystone::destination::%{_key}%} to location of event-block
+            send "{@prefix} &aWaystone bound to the new budding amethyst." to player
+            play sound "block.amethyst_block.place" with volume 1 and pitch 1.2 at event-block
+            stop
+        execute player command "/waystone teleport"
+        stop
+    if {waystone::cooldown::%{_key}%} is set:
+        if difference between now and {waystone::cooldown::%{_key}%} is less than {@cooldown}:
+            send action bar "{@prefix} &7Waystone is on cooldown." to player
+            stop
+    execute player command "/waystone teleport"
+
+command /waystone [<text>] [<text>] [<text>]:
+    suggestions:
+        if arg-1 is not set:
+            set arg-1's suggestions to "teleport", "reset", and "settings"
+        if arg-1 is "settings":
+            if arg-2 is not set:
+                set arg-2's suggestions to "status", "range", "blocks-per-xp", "minimum-xp", "maximum-xp", "cross-fee", and "dimensions"
+            if arg-2 is "dimensions":
+                if arg-3 is not set:
+                    set arg-3's suggestions to "on" and "off"
+    trigger:
+        if arg-1 is "settings":
+            if player does not have permission "{@admin_permission}":
+                send "{@prefix} &cYou do not have permission to change waystone settings." to player
+                stop
+            amethyst_waystone_defaults()
+            if arg-2 is not set:
+                send "{@prefix} &7Range: &e%{waystone::max_range}% blocks" to player
+                send "{@prefix} &7XP price: &e%{waystone::blocks_per_xp}% blocks/XP" to player
+                send "{@prefix} &7Minimum XP: &e%{waystone::minimum_xp}%" to player
+                send "{@prefix} &7Maximum XP: &e%{waystone::maximum_xp}%" to player
+                send "{@prefix} &7Cross-dimensional fee: &e%{waystone::cross_dimension_fee}% XP" to player
+                if {waystone::cross_dimension_enabled} is true:
+                    send "{@prefix} &7Cross-dimensional travel: &aenabled" to player
+                else:
+                    send "{@prefix} &7Cross-dimensional travel: &cdisabled" to player
+                stop
+            if arg-2 is "status":
+                send "{@prefix} &7Range: &e%{waystone::max_range}% blocks" to player
+                send "{@prefix} &7XP price: &e%{waystone::blocks_per_xp}% blocks/XP" to player
+                send "{@prefix} &7Minimum XP: &e%{waystone::minimum_xp}%" to player
+                send "{@prefix} &7Maximum XP: &e%{waystone::maximum_xp}%" to player
+                send "{@prefix} &7Cross-dimensional fee: &e%{waystone::cross_dimension_fee}% XP" to player
+                if {waystone::cross_dimension_enabled} is true:
+                    send "{@prefix} &7Cross-dimensional travel: &aenabled" to player
+                else:
+                    send "{@prefix} &7Cross-dimensional travel: &cdisabled" to player
+                stop
+            if arg-3 is not set:
+                send "{@prefix} &cUsage: &e/waystone settings <range|blocks-per-xp|minimum-xp|maximum-xp|cross-fee|dimensions> <value>" to player
+                stop
+            if arg-2 is "dimensions":
+                if arg-3 is "on":
+                    set {waystone::cross_dimension_enabled} to true
+                    send "{@prefix} &aCross-dimensional travel enabled." to player
+                else if arg-3 is "off":
+                    set {waystone::cross_dimension_enabled} to false
+                    send "{@prefix} &cCross-dimensional travel disabled." to player
+                else:
+                    send "{@prefix} &cUse &eon &cor &eoff&c for dimensions." to player
+                stop
+            set {_value} to arg-3 parsed as number
+            if {_value} is not set:
+                send "{@prefix} &cThe value must be a number." to player
+                stop
+            if arg-2 is "range":
+                if {_value} is less than or equal to 0:
+                    send "{@prefix} &cRange must be greater than 0." to player
+                    stop
+                set {waystone::max_range} to {_value}
+                send "{@prefix} &aRange set to &e%{_value}% blocks&a. GUI limits are bypassed." to player
+                stop
+            if arg-2 is "blocks-per-xp":
+                if {_value} is less than or equal to 0:
+                    send "{@prefix} &cBlocks per XP must be greater than 0." to player
+                    stop
+                set {waystone::blocks_per_xp} to {_value}
+                send "{@prefix} &aXP price set to &e%{_value}% blocks/XP&a. GUI limits are bypassed." to player
+                stop
+            if arg-2 is "minimum-xp":
+                if {_value} is less than 0:
+                    send "{@prefix} &cMinimum XP cannot be negative." to player
+                    stop
+                if {_value} is greater than {waystone::maximum_xp}:
+                    send "{@prefix} &cMinimum XP cannot be greater than maximum XP (&e%{waystone::maximum_xp}%&c)." to player
+                    stop
+                set {waystone::minimum_xp} to {_value}
+                send "{@prefix} &aMinimum XP set to &e%{_value}%&a. GUI limits are bypassed." to player
+                stop
+            if arg-2 is "maximum-xp":
+                if {_value} is less than 0:
+                    send "{@prefix} &cMaximum XP cannot be negative." to player
+                    stop
+                if {_value} is less than {waystone::minimum_xp}:
+                    send "{@prefix} &cMaximum XP cannot be lower than minimum XP (&e%{waystone::minimum_xp}%&c)." to player
+                    stop
+                set {waystone::maximum_xp} to {_value}
+                send "{@prefix} &aMaximum XP set to &e%{_value}%&a. GUI limits are bypassed." to player
+                stop
+            if arg-2 is "cross-fee":
+                if {_value} is less than 0:
+                    send "{@prefix} &cCross-dimensional fee cannot be negative." to player
+                    stop
+                set {waystone::cross_dimension_fee} to {_value}
+                send "{@prefix} &aCross-dimensional fee set to &e%{_value}% XP&a. GUI limits are bypassed." to player
+                stop
+            send "{@prefix} &cUnknown setting. Use &e/waystone settings status&c for the available settings." to player
+            stop
+        if arg-1 is "reset":
+            if player does not have permission "{@admin_permission}":
+                send "{@prefix} &cYou do not have permission to reset waypoints." to player
+                stop
+            if arg-2 is not set:
+                send "{@prefix} &cUsage: &e/waystone reset <waystone UUID>" to player
+                stop
+            delete {waystone::destination::%arg-2%}
+            delete {waystone::cooldown::%arg-2%}
+            send "{@prefix} &aReset the waypoint with ID &e%arg-2%&a. Its holder must bind a new destination." to player
+            stop
+        if arg-1 is "teleport":
+            if waystone_player_has_item(player) is false:
+                send "{@prefix} &cYou must hold an Amethyst Waystone." to player
+                stop
+            set {_held} to player's tool
+            if is_amethyst_waystone({_held}) is false:
+                set {_held} to off hand item of player
+            set {_key} to waystone_item_id({_held})
+            if {_key} is "":
+                send "{@prefix} &cThis waystone has no valid item ID. Craft a new one." to player
+                stop
+            if {waystone::destination::%{_key}%} is not set:
+                send "{@prefix} &eRight-click a block first to bind your waystone." to player
+                stop
+            set {_destination} to {waystone::destination::%{_key}%}
+            if block at {_destination} is not a budding amethyst:
+                send "{@prefix} &cYour budding amethyst is missing. Bind a new destination by clearing the old one with an admin." to player
+                stop
+            set {_target} to {_destination}
+            add 1 to y-coordinate of {_target}
+            if waystone_safe_destination({_target}) is false:
+                send "{@prefix} &cThe destination is obstructed." to player
+                stop
+            if {waystone::cooldown::%{_key}%} is set:
+                if difference between now and {waystone::cooldown::%{_key}%} is less than {@cooldown}:
+                    send action bar "{@prefix} &7Waystone is on cooldown." to player
+                    stop
+            set {_cross_dimension} to false
+            if world of player is not world of {_target}:
+                set {_cross_dimension} to true
+                if {waystone::cross_dimension_enabled} is not true:
+                    send "{@prefix} &cCross-dimensional travel is disabled." to player
+                    stop
+            if {_cross_dimension} is true:
+                set {_distance} to 0
+            else:
+                set {_distance} to distance between location of player and {_target}
+            if {_cross_dimension} is false:
+                if {_distance} is greater than {waystone::max_range}:
+                    set {_max_distance} to {waystone::max_range}
+                    set {_max_cost} to waystone_xp_cost({_max_distance}, {_cross_dimension})
+                    send "{@prefix} &cThat destination is %{_distance}% blocks away, beyond the &e%{waystone::max_range}% block &crange limit." to player
+                    send "{@prefix} &7At most, you could teleport %{_max_distance}% blocks for &e%{_max_cost}% XP&7." to player
+                    stop
+            set {_cost} to waystone_xp_cost({_distance}, {_cross_dimension})
+            set {_available} to waystone_total_xp(player)
+            if {_available} is less than {_cost}:
+                if {_cross_dimension} is true:
+                    set {_max_distance} to 0
+                else:
+                    set {_max_distance} to ({_available} - {waystone::minimum_xp}) * {waystone::blocks_per_xp}
+                if {_max_distance} is less than 0:
+                    set {_max_distance} to 0
+                if {_max_distance} is greater than {waystone::max_range}:
+                    set {_max_distance} to {waystone::max_range}
+                send "{@prefix} &cYou need &e%{_cost}% XP &cto travel %round({_distance})% blocks, but only have &e%round({_available})% XP&c." to player
+                send "{@prefix} &7With your XP, you could travel about &e%round({_max_distance})% blocks &7at most." to player
+                stop
+            execute console command "experience add %player% -%{_cost}% points"
+            teleport player to {_target}
+            set {waystone::cooldown::%{_key}%} to now
+            play sound "block.amethyst_block.chime" with volume 1 and pitch 1.1 at player
+            send "{@prefix} &aTeleported for &e%{_cost}% XP&a." to player
+            stop
+        send "{@prefix} &7Right-click a block while holding the waystone to bind it, then right-click again to teleport."
+
+function open_waystone_settings_menu(viewer: player):
+    amethyst_waystone_defaults()
+    set {_menu} to a new chest inventory with 3 rows named "{@waystone_settings_title}"
+    if {waystone::cross_dimension_enabled} is true:
+        set {_dimension_status} to "&aENABLED"
+    else:
+        set {_dimension_status} to "&cDISABLED"
+    set slot 4 of {_menu} to amethyst shard named "&5&lWaystone Settings"
+    set slot 10 of {_menu} to compass named "&bRange: &f%{waystone::max_range}% blocks" with lore "&7Left-click: &a+25" and "&7Right-click: &c-25" and "&7Allowed range: 100-1000"
+    set slot 12 of {_menu} to experience bottle named "&eXP price: &f%{waystone::blocks_per_xp}% blocks/XP" with lore "&7Left-click: &a+5 blocks/XP" and "&7Right-click: &c-5 blocks/XP"
+    set slot 14 of {_menu} to gold nugget named "&6Minimum XP: &f%{waystone::minimum_xp}%" with lore "&7Left-click: &a+1" and "&7Right-click: &c-1"
+    set slot 18 of {_menu} to emerald named "&aMaximum XP: &f%{waystone::maximum_xp}%" with lore "&7Left-click: &a+1" and "&7Right-click: &c-1"
+    set slot 16 of {_menu} to redstone named "&cCross-dimensional travel: %{_dimension_status}%" with lore "&7Extra fee: &e%{waystone::cross_dimension_fee}% XP"
+    set slot 22 of {_menu} to arrow named "&eBack"
+    set {_filler} to gray stained glass pane named " "
+    loop 27 times:
+        if slot (loop-number - 1) of {_menu} is air:
+            set slot (loop-number - 1) of {_menu} to {_filler}
+    open {_menu} to {_viewer}
+
+on inventory click:
+    if name of event-inventory is "{@waystone_settings_title}":
+        cancel event
+        if player does not have permission "{@admin_permission}":
+            close player's inventory
+            send "{@prefix} &cYou do not have permission to change waystone settings." to player
+            stop
+        if index of event-slot is 10:
+            if click type is left mouse button:
+                add 25 to {waystone::max_range}
+            else if click type is right mouse button:
+                remove 25 from {waystone::max_range}
+            if {waystone::max_range} is less than 100:
+                set {waystone::max_range} to 100
+            if {waystone::max_range} is greater than 1000:
+                set {waystone::max_range} to 1000
+            open_waystone_settings_menu(player)
+        if index of event-slot is 12:
+            if click type is left mouse button:
+                add 5 to {waystone::blocks_per_xp}
+            else if click type is right mouse button:
+                remove 5 from {waystone::blocks_per_xp}
+            if {waystone::blocks_per_xp} is less than 5:
+                set {waystone::blocks_per_xp} to 5
+            open_waystone_settings_menu(player)
+        if index of event-slot is 14:
+            if click type is left mouse button:
+                add 1 to {waystone::minimum_xp}
+            else if click type is right mouse button:
+                remove 1 from {waystone::minimum_xp}
+            if {waystone::minimum_xp} is less than 1:
+                set {waystone::minimum_xp} to 1
+            if {waystone::minimum_xp} is greater than {waystone::maximum_xp}:
+                set {waystone::maximum_xp} to {waystone::minimum_xp}
+            open_waystone_settings_menu(player)
+        if index of event-slot is 18:
+            if click type is left mouse button:
+                add 1 to {waystone::maximum_xp}
+            else if click type is right mouse button:
+                remove 1 from {waystone::maximum_xp}
+            if {waystone::maximum_xp} is less than {waystone::minimum_xp}:
+                set {waystone::maximum_xp} to {waystone::minimum_xp}
+            open_waystone_settings_menu(player)
+        if index of event-slot is 16:
+            if {waystone::cross_dimension_enabled} is true:
+                set {waystone::cross_dimension_enabled} to false
+            else:
+                set {waystone::cross_dimension_enabled} to true
+            open_waystone_settings_menu(player)
+        if index of event-slot is 22:
+            open_admin_settings_menu(player)
+
+on inventory drag:
+    if name of event-inventory is "{@waystone_settings_title}":
+        cancel event

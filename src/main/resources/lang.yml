@@ -19,6 +19,19 @@ messages:
   silent-join:
     console-only: "&cThis command can only be used from the console."
     success: "&aThe next join message for &f{player} &awill be suppressed."
+  anvil-repair:
+    already-undamaged: "&8[&6Anvil Repair&8] &7This anvil is already undamaged."
+    success: "&8[&6Anvil Repair&8] &aAnvil repaired by one level."
+  yeet:
+    player-only: "&cOnly players can use this command."
+    usage: "&7Usage: /yeet <player>"
+    not-found: "&cThat player is not online."
+  scale:
+    player-only: "&cOnly players can use this command."
+    current: "&8[&dScale&8] &7Your current scale is &e{scale}&7."
+    usage: "&8[&dScale&8] &7Usage: &e/scale <0.1-16>"
+    invalid: "&8[&dScale&8] &cScale must be between &e0.1 &cand &e16&c."
+    success: "&8[&dScale&8] &aYour size is now &e{scale}&a. &7Walk speed and jump height were scaled proportionally."
 saferoom:
   usage: "&7Usage: /saferoomlist <add|remove> <player>"
   added: "&a{name} was added to the saferoom list."

@@ -1,0 +1,110 @@
+# ========================================================
+# Marionette control
+# The controller becomes invisible, moves to the target, and
+# continuously teleports the target to the controller's position
+# and facing direction.
+# ========================================================
+
+options:
+    prefix: &8[&dMarionette&8]
+    permission: marionette.admin
+
+function marionette_stop(controller: player):
+    if {marionette::target::%uuid of {_controller}%} is set:
+        set {_target} to {marionette::target::%uuid of {_controller}%} parsed as player
+        delete {marionette::target::%uuid of {_controller}%}
+        if {_target} is online:
+            delete {marionette::controller::%uuid of {_target}%}
+            send "{@prefix} &eMarionette control ended." to {_target}
+    if {marionette::original-location::%uuid of {_controller}%} is set:
+        teleport {_controller} to {marionette::original-location::%uuid of {_controller}%}
+        delete {marionette::original-location::%uuid of {_controller}%}
+    if {marionette::original-gamemode::%uuid of {_controller}%} is set:
+        set gamemode of {_controller} to {marionette::original-gamemode::%uuid of {_controller}%}
+        delete {marionette::original-gamemode::%uuid of {_controller}%}
+    if {marionette::original-helmet::%uuid of {_controller}%} is set:
+        set helmet of {_controller} to {marionette::original-helmet::%uuid of {_controller}%}
+        set chestplate of {_controller} to {marionette::original-chestplate::%uuid of {_controller}%}
+        set leggings of {_controller} to {marionette::original-leggings::%uuid of {_controller}%}
+        set boots of {_controller} to {marionette::original-boots::%uuid of {_controller}%}
+        delete {marionette::original-helmet::%uuid of {_controller}%}
+        delete {marionette::original-chestplate::%uuid of {_controller}%}
+        delete {marionette::original-leggings::%uuid of {_controller}%}
+        delete {marionette::original-boots::%uuid of {_controller}%}
+    remove invisibility from {_controller}
+
+command /marionette [<text>]:
+    executable by: players
+    suggestions:
+        if argument 1 is not set:
+            set argument 1's suggestions to "stop"
+            loop all players:
+                add name of loop-player to argument 1's suggestions
+    trigger:
+        if player does not have permission "{@permission}":
+            send "{@prefix} &cYou do not have permission to use this command." to player
+            stop
+        if argument 1 is "stop":
+            if {marionette::target::%uuid of player%} is not set:
+                send "{@prefix} &7You are not controlling a player." to player
+                stop
+            marionette_stop(player)
+            send "{@prefix} &aMarionette control stopped and your original position was restored." to player
+            stop
+        if argument 1 is not set:
+            send "{@prefix} &7Usage: &e/marionette <player> &7or &e/marionette stop" to player
+            stop
+        set {_target} to argument 1 parsed as player
+        if {_target} is not online:
+            send "{@prefix} &cThat player is not online." to player
+            stop
+        if {_target} is player:
+            send "{@prefix} &cYou cannot control yourself." to player
+            stop
+        if {marionette::controller::%uuid of {_target}%} is set:
+            send "{@prefix} &cThat player is already being controlled." to player
+            stop
+        if {marionette::target::%uuid of player%} is set:
+            marionette_stop(player)
+        set {marionette::original-location::%uuid of player%} to location of player
+        set {marionette::original-gamemode::%uuid of player%} to gamemode of player
+        set {marionette::original-helmet::%uuid of player%} to helmet of player
+        set {marionette::original-chestplate::%uuid of player%} to chestplate of player
+        set {marionette::original-leggings::%uuid of player%} to leggings of player
+        set {marionette::original-boots::%uuid of player%} to boots of player
+        set helmet of player to air
+        set chestplate of player to air
+        set leggings of player to air
+        set boots of player to air
+        apply invisibility to player for 999 days
+        teleport player to location of {_target}
+        set {marionette::target::%uuid of player%} to uuid of {_target}
+        set {marionette::controller::%uuid of {_target}%} to uuid of player
+        send "{@prefix} &aYou are now controlling &e%{_target}%&a. Their position and facing follow you. Use &e/marionette stop &ato release control." to player
+        send "{@prefix} &eYou are being controlled by &a%player%&e." to {_target}
+
+every 1 tick:
+    loop all players:
+        if {marionette::target::%uuid of loop-player%} is set:
+            set {_target} to {marionette::target::%uuid of loop-player%} parsed as player
+            if {_target} is online:
+                set {_destination} to location of loop-player
+                set yaw of {_destination} to yaw of loop-player
+                set pitch of {_destination} to pitch of loop-player
+                teleport {_target} to {_destination}
+            else:
+                marionette_stop(loop-player)
+                send "{@prefix} &cMarionette control ended because the target disconnected." to loop-player
+
+on quit:
+    if {marionette::target::%uuid of player%} is set:
+        set {_target} to {marionette::target::%uuid of player%} parsed as player
+        delete {marionette::target::%uuid of player%}
+        if {_target} is online:
+            delete {marionette::controller::%uuid of {_target}%}
+    if {marionette::controller::%uuid of player%} is set:
+        set {_controller} to {marionette::controller::%uuid of player%} parsed as player
+        delete {marionette::controller::%uuid of player%}
+        if {_controller} is online:
+            marionette_stop({_controller})
+            send "{@prefix} &cMarionette control ended because the target disconnected." to {_controller}

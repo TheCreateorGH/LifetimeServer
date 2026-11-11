@@ -1,0 +1,274 @@
+# ========================================================
+# Player Groups
+# Commands: /group create|invite|accept|leave|info|kick|disband
+# Group names contain one word and are stored independently of players.
+# ========================================================
+
+options:
+    prefix: &8[&5Groups&8]
+    admin_permission: groups.admin
+
+function group_of(viewer: player) :: text:
+    return {group_of::%uuid of {_viewer}%}
+
+function group_member_count(group: text) :: number:
+    return size of {group::%{_group}%::members::*}
+
+function update_group_tab(viewer: player):
+    set {_group} to group_of({_viewer})
+    set {_name-color} to "&f"
+    if {pvp_name_color::%uuid of {_viewer}%} is "black":
+        set {_name-color} to "&0"
+    if {pvp_name_color::%uuid of {_viewer}%} is "dark_blue":
+        set {_name-color} to "&1"
+    if {pvp_name_color::%uuid of {_viewer}%} is "dark_green":
+        set {_name-color} to "&2"
+    if {pvp_name_color::%uuid of {_viewer}%} is "dark_aqua":
+        set {_name-color} to "&3"
+    if {pvp_name_color::%uuid of {_viewer}%} is "dark_red":
+        set {_name-color} to "&4"
+    if {pvp_name_color::%uuid of {_viewer}%} is "dark_purple":
+        set {_name-color} to "&5"
+    if {pvp_name_color::%uuid of {_viewer}%} is "gold":
+        set {_name-color} to "&6"
+    if {pvp_name_color::%uuid of {_viewer}%} is "gray":
+        set {_name-color} to "&7"
+    if {pvp_name_color::%uuid of {_viewer}%} is "dark_gray":
+        set {_name-color} to "&8"
+    if {pvp_name_color::%uuid of {_viewer}%} is "blue":
+        set {_name-color} to "&9"
+    if {pvp_name_color::%uuid of {_viewer}%} is "green":
+        set {_name-color} to "&a"
+    if {pvp_name_color::%uuid of {_viewer}%} is "aqua":
+        set {_name-color} to "&b"
+    if {pvp_name_color::%uuid of {_viewer}%} is "red":
+        set {_name-color} to "&c"
+    if {pvp_name_color::%uuid of {_viewer}%} is "light_purple":
+        set {_name-color} to "&d"
+    if {pvp_name_color::%uuid of {_viewer}%} is "yellow":
+        set {_name-color} to "&e"
+    if {_group} is set:
+        set {_viewer}'s tab list name to "&d[%{_group}%] %{_name-color}%%name of {_viewer}%"
+    else:
+        set {_viewer}'s tab list name to "%{_name-color}%%name of {_viewer}%"
+
+on join:
+    wait 2 ticks
+    update_group_tab(player)
+
+function send_group_info(viewer: player, group: text):
+    send "{@prefix} &7Group: &d%{_group}%" to {_viewer}
+    send "&8- &7Owner: &f%{group::%{_group}%::owner_name}%" to {_viewer}
+    send "&8- &7Members: &f%group_member_count({_group})%" to {_viewer}
+    loop {group::%{_group}%::members::*}:
+        set {_member} to loop-value parsed as offline player
+        send "&8  • &f%name of {_member}%" to {_viewer}
+
+command /group-admin [<text>] [<text>]:
+    aliases: /gadmin
+    suggestions:
+        if argument 1 is not set:
+            set argument 1's suggestions to "list", "info", "remove", and "disband"
+        if argument 1 is "info":
+            if argument 2 is not set:
+                loop {groups::*}:
+                    add loop-value to argument 2's suggestions
+        if argument 1 is "disband":
+            if argument 2 is not set:
+                loop {groups::*}:
+                    add loop-value to argument 2's suggestions
+    trigger:
+        if executor does not have permission "{@admin_permission}":
+            send "{@prefix} &cYou do not have permission to do that." to player
+            stop
+        if argument 1 is not set:
+            send "{@prefix} &7Existing groups:" to player
+            loop {groups::*}:
+                set {_group} to loop-value
+                send "&8- &d%{_group}% &7(%group_member_count({_group})% members, owner: %{group::%{_group}%::owner_name}%)" to player
+            stop
+        if argument 1 is "list":
+            send "{@prefix} &7Existing groups:" to player
+            loop {groups::*}:
+                set {_group} to loop-value
+                send "&8- &d%{_group}% &7(%group_member_count({_group})% members, owner: %{group::%{_group}%::owner_name}%)" to player
+            stop
+        if argument 1 is "info":
+            if argument 2 is not set:
+                send "{@prefix} &cUsage: &e/group-admin info <group>" to player
+                stop
+            if {group::%argument 2%::owner} is not set:
+                send "{@prefix} &cThat group does not exist." to player
+                stop
+            send_group_info(player, argument 2)
+            stop
+        if argument 1 is "remove":
+            if argument 2 is not set:
+                send "{@prefix} &cUsage: &e/group-admin remove <player>" to player
+                stop
+            set {_target} to none
+            loop all players:
+                if name of loop-player is argument 2:
+                    set {_target} to loop-player
+            if {_target} is none:
+                send "{@prefix} &cPlayer not found or not online." to player
+                stop
+            set {_group} to group_of({_target})
+            if {_group} is not set:
+                send "{@prefix} &cThat player is not in a group." to player
+                stop
+            remove uuid of {_target} from {group::%{_group}%::members::*}
+            delete {group_of::%uuid of {_target}%}
+            send "{@prefix} &c%name of {_target}% was removed from &d%{_group}% &cby an administrator." to player
+            send "{@prefix} &cYou were removed from group &d%{_group}% &cby an administrator." to {_target}
+            stop
+        if argument 1 is "disband":
+            if argument 2 is not set:
+                send "{@prefix} &cUsage: &e/group-admin disband <group>" to player
+                stop
+            if {group::%argument 2%::owner} is not set:
+                send "{@prefix} &cThat group does not exist." to player
+                stop
+            loop {group::%argument 2%::members::*}:
+                delete {group_of::%loop-value%}
+            delete {group::%argument 2%::*}
+            remove argument 2 from {groups::*}
+            broadcast "{@prefix} &cGroup &d%argument 2% &cwas disbanded by an administrator."
+            stop
+        send "{@prefix} &7/group-admin list | info <group> | remove <player> | disband <group>" to player
+
+command /group [<text>] [<text>]:
+    aliases: /groups, /g
+    suggestions:
+        if argument 1 is not set:
+            set argument 1's suggestions to "create", "invite", "accept", "leave", "info", "kick", and "disband"
+        if argument 1 is "invite":
+            if argument 2 is not set:
+                loop all players:
+                    add name of loop-player to argument 2's suggestions
+        if argument 1 is "kick":
+            if argument 2 is not set:
+                loop all players:
+                    add name of loop-player to argument 2's suggestions
+    trigger:
+        if argument 1 is "create":
+            if argument 2 is not set:
+                send "{@prefix} &cUsage: &e/group create <name>" to player
+                stop
+            if {group_of::%uuid of player%} is set:
+                send "{@prefix} &cYou are already in a group." to player
+                stop
+            if {group::%argument 2%::owner} is set:
+                send "{@prefix} &cThat group already exists." to player
+                stop
+            set {group::%argument 2%::owner} to uuid of player
+            set {group::%argument 2%::owner_name} to name of player
+            add argument 2 to {groups::*}
+            add uuid of player to {group::%argument 2%::members::*}
+            set {group_of::%uuid of player%} to argument 2
+            update_group_tab(player)
+            broadcast "{@prefix} &d%name of player% &7created group &d%argument 2%&7."
+            stop
+        if argument 1 is "invite":
+            if argument 2 is not set:
+                send "{@prefix} &cUsage: &e/group invite <player>" to player
+                stop
+            set {_group} to group_of(player)
+            if {_group} is not set:
+                send "{@prefix} &cYou are not in a group." to player
+                stop
+            if {group::%{_group}%::owner} is not uuid of player:
+                send "{@prefix} &cOnly the group owner can send invitations." to player
+                stop
+            set {_target} to none
+            loop all players:
+                if name of loop-player is argument 2:
+                    set {_target} to loop-player
+            if {_target} is none:
+                send "{@prefix} &cPlayer not found or not online." to player
+                stop
+            if {group_of::%uuid of {_target}%} is set:
+                send "{@prefix} &cThat player is already in a group." to player
+                stop
+            set {group_invite::%uuid of {_target}%} to {_group}
+            send "{@prefix} &7You were invited to group &d%{_group}%&7. Use &e/group accept&7." to {_target}
+            send "{@prefix} &aInvitation sent to &e%name of {_target}%&a." to player
+            stop
+        if argument 1 is "accept":
+            if {group_invite::%uuid of player%} is not set:
+                send "{@prefix} &cYou have no pending group invitation." to player
+                stop
+            if {group_of::%uuid of player%} is set:
+                send "{@prefix} &cYou are already in a group." to player
+                stop
+            set {_group} to {group_invite::%uuid of player%}
+            add uuid of player to {group::%{_group}%::members::*}
+            set {group_of::%uuid of player%} to {_group}
+            delete {group_invite::%uuid of player%}
+            update_group_tab(player)
+            broadcast "{@prefix} &d%name of player% &7joined group &d%{_group}%&7."
+            stop
+        if argument 1 is "leave":
+            set {_group} to group_of(player)
+            if {_group} is not set:
+                send "{@prefix} &cYou are not in a group." to player
+                stop
+            if {group::%{_group}%::owner} is uuid of player:
+                send "{@prefix} &cAs the owner, you must disband the group with &e/group disband&c." to player
+                stop
+            remove uuid of player from {group::%{_group}%::members::*}
+            delete {group_of::%uuid of player%}
+            update_group_tab(player)
+            send "{@prefix} &7You left group &d%{_group}%&7." to player
+            stop
+        if argument 1 is not set:
+            set {_group} to group_of(player)
+            if {_group} is not set:
+                send "{@prefix} &7You are not currently in a group." to player
+                stop
+            send_group_info(player, {_group})
+            stop
+        if argument 1 is "info":
+            set {_group} to group_of(player)
+            if {_group} is not set:
+                send "{@prefix} &7You are not currently in a group." to player
+                stop
+            send_group_info(player, {_group})
+            stop
+        if argument 1 is "kick":
+            if argument 2 is not set:
+                send "{@prefix} &cUsage: &e/group kick <player>" to player
+                stop
+            set {_group} to group_of(player)
+            if {group::%{_group}%::owner} is not uuid of player:
+                send "{@prefix} &cOnly the group owner can remove members." to player
+                stop
+            set {_target} to none
+            loop all players:
+                if name of loop-player is argument 2:
+                    set {_target} to loop-player
+            if {_target} is none:
+                send "{@prefix} &cPlayer not found or not online." to player
+                stop
+            remove uuid of {_target} from {group::%{_group}%::members::*}
+            delete {group_of::%uuid of {_target}%}
+            update_group_tab({_target})
+            send "{@prefix} &c%name of {_target}% was removed from the group." to player
+            send "{@prefix} &cYou were removed from group &d%{_group}%&c." to {_target}
+            stop
+        if argument 1 is "disband":
+            set {_group} to group_of(player)
+            if {group::%{_group}%::owner} is not uuid of player:
+                send "{@prefix} &cOnly the group owner can disband the group." to player
+                stop
+            loop {group::%{_group}%::members::*}:
+                set {_member-uuid} to loop-value
+                delete {group_of::%{_member-uuid}%}
+                loop all players:
+                    if uuid of loop-player is {_member-uuid}:
+                        update_group_tab(loop-player)
+            delete {group::%{_group}%::*}
+            remove {_group} from {groups::*}
+            broadcast "{@prefix} &7Group &d%{_group}% &7was disbanded."
+            stop
+        send "{@prefix} &7/group create <name> | invite <spieler> | accept | leave | info | kick <spieler> | disband" to player

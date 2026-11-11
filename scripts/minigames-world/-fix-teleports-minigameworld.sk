@@ -1,0 +1,24 @@
+# Konfiguration der Weltnamen
+options:
+    main_world: "mainworld"
+    minigame_world: "minigames"
+
+on teleport:
+    set {_fromWorld} to world of player's location
+    set {_toWorld} to world of event-location
+    
+    # 1. Wenn der Spieler die Hauptwelt verlässt: Position speichern
+    if {_fromWorld} is {@main_world}:
+        if {_toWorld} is not {@main_world}:
+            set {last_location::%uuid of player%} to player's location
+
+    # 2. Wenn der Spieler in die Minigame-Welt teleportiert: Erzwinge 0, 0, 0
+    if {_toWorld} is {@minigame_world}:
+        set {_targetWorld} to world({@minigame_world})
+        set event-location to location(0.5, 0, 0.5, {_targetWorld}, player's yaw, player's pitch)
+        stop
+
+    # 3. Wenn der Spieler zurück in die Hauptwelt teleportiert: Letzte Position wiederherstellen
+    if {_toWorld} is {@main_world}:
+        if {last_location::%uuid of player%} is set:
+            set event-location to {last_location::%uuid of player%}

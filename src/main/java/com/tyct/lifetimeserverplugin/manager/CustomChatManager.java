@@ -18,9 +18,6 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
-import org.bukkit.event.EventHandler;
-import org.bukkit.event.EventPriority;
-import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerCommandPreprocessEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
@@ -38,7 +35,7 @@ import io.papermc.paper.event.player.AsyncChatEvent;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 
-public final class CustomChatManager implements Listener {
+public final class CustomChatManager {
     private static final int ACTIONBAR_PRIORITY = 10;
     private static final String CUSTOM_CHAT_ADMIN_PERMISSION = "lts.customchat.admin";
     private static final String CUSTOM_CHAT_TOGGLE_PERMISSION = "lts.customchat.toggle";
@@ -58,7 +55,6 @@ public final class CustomChatManager implements Listener {
         this.actionbarHandler = actionbarHandler;
         migrateLegacyConfig();
         reloadConfiguration();
-        plugin.getServer().getPluginManager().registerEvents(this, plugin);
         refreshTask = Bukkit.getScheduler().runTaskTimer(plugin, () -> refreshAll(true), 2L, 5L);
         indicatorTask = Bukkit.getScheduler().runTaskTimer(plugin, this::updateIndicators, 20L, 20L);
     }
@@ -87,14 +83,12 @@ public final class CustomChatManager implements Listener {
         history.clear();
     }
 
-    @EventHandler
     public void onJoin(PlayerJoinEvent event) {
         globalVisibility.put(event.getPlayer().getUniqueId(),
                 booleanValue("default-global-visibility", true));
         Bukkit.getScheduler().runTaskLater(plugin, () -> refreshPlayer(event.getPlayer(), true), 2L);
     }
 
-    @EventHandler
     public void onQuit(PlayerQuitEvent event) {
         UUID id = event.getPlayer().getUniqueId();
         activeAreas.remove(id);
@@ -102,7 +96,6 @@ public final class CustomChatManager implements Listener {
         actionbarHandler.clear(event.getPlayer(), ACTIONBAR_PRIORITY);
     }
 
-    @EventHandler(priority = EventPriority.HIGHEST)
     public void onChat(AsyncChatEvent event) {
         Player player = event.getPlayer();
         String plainBody = PlainTextComponentSerializer.plainText().serialize(event.message());
@@ -137,7 +130,6 @@ public final class CustomChatManager implements Listener {
         }
     }
 
-    @EventHandler(priority = EventPriority.HIGHEST)
     public void onCommandPreprocess(PlayerCommandPreprocessEvent event) {
         String[] parts = tokenizeCommand(event.getMessage());
         if (parts.length < 2 || !interceptedCommands().contains(commandLabel(parts[0]))) {

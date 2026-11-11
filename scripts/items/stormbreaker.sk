@@ -1,0 +1,124 @@
+# ========================================================
+# Stormbreaker
+# A mace that launches a lightning projectile.
+# ========================================================
+
+options:
+    prefix: &8[&bStormbreaker&8]
+    admin_permission: stormbreaker.admin
+    cooldown: 8 seconds
+    blast_radius: 5
+    blast_damage: 14
+
+function stormbreaker_item() :: item:
+    set {_item} to a mace named "&b&lStormbreaker"
+    set lore of {_item} to "&7Launches lightning at a distance." and "&8Cooldown: {@cooldown}" and "&8Crafted at an anvil."
+    force {_item} to glint
+    return {_item}
+
+function is_stormbreaker(item: item) :: boolean:
+    if {_item} is a mace:
+        if name of {_item} is "&b&lStormbreaker":
+            if lore of {_item} contains "&7Launches lightning at a distance.":
+                return true
+    return false
+
+function damage_stormbreaker_anvil(anvil: block):
+    set {_location} to location of {_anvil}
+    if {_anvil} is an anvil:
+        set block at {_location} to chipped anvil
+    else if {_anvil} is a chipped anvil:
+        set block at {_location} to damaged anvil
+    else:
+        set block at {_location} to air
+
+function remove_stormbreaker_ingredient(entity: entity):
+    kill {_entity}
+
+function craft_stormbreaker(mace_entity: entity, star_entity: entity, rod_entity: entity):
+    set {_location} to location of {_mace_entity}
+    set {_anvil} to block below {_location}
+    remove_stormbreaker_ingredient({_mace_entity})
+    remove_stormbreaker_ingredient({_star_entity})
+    remove_stormbreaker_ingredient({_rod_entity})
+    damage_stormbreaker_anvil({_anvil})
+    drop stormbreaker_item() at {_location}
+    draw an electric spark particle at {_location}
+    draw an enchanted hit particle at {_location}
+    play sound "block.anvil.use" with volume 1 and pitch 1.2 at {_location}
+
+every 2 ticks:
+    loop all dropped items:
+        set {_mace_entity} to loop-entity
+        set {_mace_item} to item of {_mace_entity}
+        if {_mace_item} is a mace:
+            if is_stormbreaker({_mace_item}) is false:
+                if item amount of {_mace_item} is 1:
+                    loop dropped items in radius 1.5 around {_mace_entity}:
+                        if loop-entity-2 is not {_mace_entity}:
+                            set {_star_entity} to loop-entity-2
+                            set {_star_item} to item of {_star_entity}
+                            if {_star_item} is a nether star:
+                                if item amount of {_star_item} is 1:
+                                    loop dropped items in radius 1.5 around {_mace_entity}:
+                                        if loop-entity-3 is not {_mace_entity}:
+                                            if loop-entity-3 is not {_star_entity}:
+                                                set {_rod_entity} to loop-entity-3
+                                                set {_rod_item} to item of {_rod_entity}
+                                                if {_rod_item} is a lightning rod:
+                                                    if item amount of {_rod_item} is 4:
+                                                        loop blocks in radius 1 of {_mace_entity}:
+                                                            if loop-block is an anvil:
+                                                                craft_stormbreaker({_mace_entity}, {_star_entity}, {_rod_entity})
+                                                                stop loop
+
+on right click:
+    if is_stormbreaker(player's tool) is true:
+        set {_using-stormbreaker} to true
+    else if is_stormbreaker(off hand item of player) is true:
+        set {_using-stormbreaker} to true
+    if {_using-stormbreaker} is true:
+        cancel event
+        if {pvp_restrict_mode} is "hazard-restricted" or "damage-isolated" or "no-player-contact":
+            send action bar "&cStormbreaker is disabled while server protection is active." to player
+            stop
+        if {stormbreaker::last_used::%uuid of player%} is set:
+            if difference between now and {stormbreaker::last_used::%uuid of player%} is less than {@cooldown}:
+                send action bar "&bStormbreaker &7is on cooldown." to player
+                stop
+        set {_projectile-token} to now
+        set {stormbreaker::projectile::%uuid of player%} to {_projectile-token}
+        shoot a snowball from player at speed 2
+        set {stormbreaker::last_used::%uuid of player%} to now
+        play sound "entity.lightning_bolt.impact" with volume 0.8 and pitch 1.6 at player
+        send action bar "&bStormbreaker &7launched a lightning bolt." to player
+        wait 10 seconds
+        if {stormbreaker::projectile::%uuid of player%} is {_projectile-token}:
+            delete {stormbreaker::projectile::%uuid of player%}
+
+on projectile hit:
+    if event-projectile is a snowball:
+        if shooter of event-projectile is a player:
+            set {_shooter} to shooter of event-projectile
+            if {stormbreaker::projectile::%uuid of {_shooter}%} is set:
+                delete {stormbreaker::projectile::%uuid of {_shooter}%}
+                set {stormbreaker::blast::%uuid of {_shooter}%} to event-location
+                create a safe explosion of force 4 at event-location
+                loop living entities in radius {@blast_radius} around event-location:
+                    if loop-entity is not a player:
+                        damage loop-entity by {@blast_damage}
+                strike lightning effect at event-location
+                draw an electric spark particle at event-location
+                draw an enchanted hit particle at event-location
+                play sound "entity.lightning_bolt.thunder" with volume 1.5 and pitch 1 at event-location
+                play sound "entity.lightning_bolt.impact" with volume 1.2 and pitch 1.2 at event-location
+                wait 2 seconds
+                delete {stormbreaker::blast::%uuid of {_shooter}%}
+
+on damage of player:
+    if damage was caused by entity explosion:
+        loop {stormbreaker::blast::*}:
+            if world of loop-value is world of victim:
+                if distance between loop-value and location of victim is less than {@blast_radius} + 1:
+                    cancel event
+                    stop

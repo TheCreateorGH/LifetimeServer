@@ -17,7 +17,12 @@ especially details that are easy to miss or expensive to rediscover.
 Add current, actionable notes here. Prefer concise entries with a date or task
 reference when the information is temporary.
 
-- No active handoff notes.
+- 2026-11-10: All Bukkit event annotations and event registration belong in
+  `EventHandlerLTS` only. Managers and utilities expose delegated methods but
+  must not implement/register listeners themselves.
+- 2026-11-10: Use `utils.TabPresets` for repeated tab-completion patterns:
+  literal options via `options(...)`, prefix filtering via `matching(...)`, and
+  online player names via `onlinePlayers(...)`.
 
 ## Known pitfalls and decisions
 
@@ -34,7 +39,3 @@ Before handing work to another agent, update this file when applicable:
 - Record files changed and any behavior that needs special attention.
 - Include commands run, their results, and any known validation gaps.
 - Remove stale notes rather than allowing this file to become a changelog.
-
---------------------------------------------------------------------------------
-
-# START NOTES HERE

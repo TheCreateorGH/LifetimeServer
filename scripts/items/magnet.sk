@@ -1,0 +1,181 @@
+# ========================================================
+# Magnet
+# Throw the required materials onto an enchanting table or
+# anvil to craft the custom items.
+# ========================================================
+
+options:
+    prefix: &8[&bMagnet&8]
+    magnet_settings_title: &8Magnet Settings
+    admin_permission: magnet.admin
+
+function magnet_defaults():
+    if {magnet::range} is not set:
+        set {magnet::range} to 8
+
+function magnet_part_item() :: item:
+    set {_item} to an amethyst shard named "&bMagnet Part"
+    set lore of {_item} to "&7A charged piece of a magnet." and "&8Combine two parts on an anvil."
+    return {_item}
+
+function magnet_item() :: item:
+    set {_item} to a lodestone named "&5Magnet"
+    set lore of {_item} to "&7Pulls dropped items toward its holder." and "&7Range: &f%{magnet::range}% blocks"
+    force {_item} to glint
+    return {_item}
+
+function is_magnet_part(item: item) :: boolean:
+    if {_item} is an amethyst shard:
+        if name of {_item} is "&bMagnet Part":
+            return true
+    return false
+
+function is_magnet(item: item) :: boolean:
+    if {_item} is a lodestone:
+        if name of {_item} is "&5Magnet":
+            return true
+    return false
+
+function remove_dropped_item(entity: entity):
+    set {_entity} to {_entity}
+    kill {_entity}
+
+function damage_magnet_anvil(anvil: block):
+    set {_location} to location of {_anvil}
+    if {_anvil} is an anvil:
+        set block at {_location} to chipped anvil
+    else if {_anvil} is a chipped anvil:
+        set block at {_location} to damaged anvil
+    else:
+        set block at {_location} to air
+
+function craft_magnet_part(iron_entity: entity, copper_entity: entity):
+    set {_iron_location} to location of {_iron_entity}
+    remove_dropped_item({_iron_entity})
+    remove_dropped_item({_copper_entity})
+    drop magnet_part_item() at {_iron_location}
+    draw an enchanted hit particle at {_iron_location}
+    play sound "block.enchantment_table.use" with volume 1 and pitch 1.4 at {_iron_location}
+
+function craft_magnet(first_entity: entity, second_entity: entity):
+    set {_location} to location of {_first_entity}
+    set {_anvil} to block below {_location}
+    remove_dropped_item({_first_entity})
+    remove_dropped_item({_second_entity})
+    damage_magnet_anvil({_anvil})
+    drop magnet_item() at {_location}
+    draw an electric spark particle at {_location}
+    draw an enchanted hit particle at {_location}
+    play sound "block.anvil.use" with volume 1 and pitch 0.8 at {_location}
+
+function player_has_magnet(viewer: player) :: boolean:
+    if is_magnet({_viewer}'s tool) is true:
+        return true
+    if is_magnet(off hand item of {_viewer}) is true:
+        return true
+    return false
+
+function open_magnet_settings_menu(viewer: player):
+    magnet_defaults()
+    set {_menu} to a new chest inventory with 3 rows named "{@magnet_settings_title}"
+    set slot 4 of {_menu} to lodestone named "&5&lMagnet Settings"
+    set slot 11 of {_menu} to compass named "&bMagnet range: &f%{magnet::range}% blocks" with lore "&7Left-click: &a+1 block" and "&7Right-click: &c-1 block" and "&7Allowed range: 2-32 blocks"
+    set slot 15 of {_menu} to compass named "&eReset range" with lore "&7Reset to 8 blocks"
+    set slot 22 of {_menu} to arrow named "&eBack"
+    set {_filler} to gray stained glass pane named " "
+    loop 27 times:
+        if slot (loop-number - 1) of {_menu} is air:
+            set slot (loop-number - 1) of {_menu} to {_filler}
+    open {_menu} to {_viewer}
+
+on load:
+    magnet_defaults()
+
+every 2 ticks:
+    magnet_defaults()
+    loop all dropped items:
+        set {_first} to loop-entity
+        set {_item} to item of {_first}
+        if {_item} is an iron block:
+            if item amount of {_item} is 64:
+                loop blocks in radius 1 of {_first}:
+                    if loop-block is an enchanting table:
+                        loop dropped items in radius 1.5 around {_first}:
+                            if loop-entity-2 is not {_first}:
+                                set {_copper} to item of loop-entity-2
+                                if {_copper} is a copper ingot:
+                                    if item amount of {_copper} is 16:
+                                        craft_magnet_part({_first}, loop-entity-2)
+                                        stop loop
+
+    loop all dropped items:
+        set {_first} to loop-entity
+        set {_item} to item of {_first}
+        if is_magnet_part({_item}) is true:
+            set {_valid_anvil} to false
+            loop blocks in radius 1 of {_first}:
+                if loop-block is an anvil:
+                    set {_valid_anvil} to true
+                else if loop-block is a chipped anvil:
+                    set {_valid_anvil} to true
+                else if loop-block is a damaged anvil:
+                    set {_valid_anvil} to true
+            if {_valid_anvil} is true:
+                loop dropped items in radius 1.5 around {_first}:
+                    if loop-entity-2 is not {_first}:
+                        set {_second_part} to item of loop-entity-2
+                        if is_magnet_part({_second_part}) is true:
+                            craft_magnet({_first}, loop-entity-2)
+                            stop loop
+
+every 2 ticks:
+    magnet_defaults()
+    loop all players:
+        if player_has_magnet(loop-player) is true:
+            loop all dropped items:
+                if world of loop-entity-2 is world of loop-player:
+                    if distance between location of loop-entity-2 and location of loop-player is less than {magnet::range}:
+                        if distance between location of loop-entity-2 and location of loop-player is greater than 1:
+                            set {_pull} to vector from location of loop-entity-2 to location of loop-player
+                            set vector length of {_pull} to 0.45
+                            set velocity of loop-entity-2 to {_pull}
+
+on place:
+    if is_magnet(event-item) is true:
+        cancel event
+        send "{@prefix} &cThe Magnet cannot be placed." to player
+
+command /magnet-settings:
+    permission: {@admin_permission}
+    trigger:
+        open_magnet_settings_menu(player)
+
+on inventory click:
+    if name of event-inventory is "{@magnet_settings_title}":
+        cancel event
+        if player does not have permission "{@admin_permission}":
+            close player's inventory
+            send "{@prefix} &cYou do not have permission to change magnet settings." to player
+            stop
+        magnet_defaults()
+        if index of event-slot is 11:
+            if click type is left mouse button:
+                add 1 to {magnet::range}
+            else if click type is right mouse button:
+                remove 1 from {magnet::range}
+            if {magnet::range} is less than 2:
+                set {magnet::range} to 2
+            if {magnet::range} is greater than 32:
+                set {magnet::range} to 32
+            send "{@prefix} &7Range set to &e%{magnet::range}% blocks&7." to player
+            open_magnet_settings_menu(player)
+        if index of event-slot is 15:
+            set {magnet::range} to 8
+            send "{@prefix} &aMagnet range reset to 8 blocks." to player
+            open_magnet_settings_menu(player)
+        if index of event-slot is 22:
+            open_admin_settings_menu(player)
+
+on inventory drag:
+    if name of event-inventory is "{@magnet_settings_title}":
+        cancel event

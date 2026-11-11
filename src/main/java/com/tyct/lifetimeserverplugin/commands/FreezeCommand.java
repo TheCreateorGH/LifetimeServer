@@ -2,6 +2,7 @@ package com.tyct.lifetimeserverplugin.commands;
 
 import com.tyct.lifetimeserverplugin.manager.FreezeManager;
 import com.tyct.lifetimeserverplugin.utils.MessageSender;
+import com.tyct.lifetimeserverplugin.utils.TabPresets;
 
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
@@ -12,7 +13,6 @@ import org.bukkit.entity.Player;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -57,16 +57,9 @@ public class FreezeCommand implements CommandExecutor, TabCompleter {
 
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
-        List<String> completions = new ArrayList<>();
-
         if (args.length == 1) {
-            for (Player player : Bukkit.getOnlinePlayers()) {
-                if (player != null) {
-                    completions.add(player.getName());
-                }
-            }
+            return TabPresets.onlinePlayers(args[0]);
         }
-
-        return completions;
+        return List.of();
     }
 }

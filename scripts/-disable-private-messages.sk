@@ -1,0 +1,14 @@
+# Disables vanilla private-message commands independently of Custom Chat Areas.
+
+on command:
+    set {_command} to command
+    replace all "/" with "" in {_command}
+    loop "msg", "tell", "w", "whisper", "m", and "r":
+        if {_command} is loop-value:
+            cancel event
+            send "&cPrivate messaging commands are disabled." to player
+            stop
+        if {_command} is "minecraft:%loop-value%":
+            cancel event
+            send "&cPrivate messaging commands are disabled." to player
+            stop

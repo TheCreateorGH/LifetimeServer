@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.tyct.lifetimeserverplugin.manager.ChatVisibilityPolicyTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-10T13:58:14.369Z" hostname="06118-56292.pph-server.de" time="0.002">
+<testsuite name="com.tyct.lifetimeserverplugin.manager.ChatVisibilityPolicyTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-10T15:46:48.104Z" hostname="06118-56292.pph-server.de" time="0.002">
   <properties/>
   <testcase name="privateMessagesOnlyCrossMatchingAreas()" classname="com.tyct.lifetimeserverplugin.manager.ChatVisibilityPolicyTest" time="0.001"/>
-  <testcase name="globalMessagesAreHiddenOnlyForDisabledPrivateAreaViewers()" classname="com.tyct.lifetimeserverplugin.manager.ChatVisibilityPolicyTest" time="0.001"/>
+  <testcase name="globalMessagesAreHiddenOnlyForDisabledPrivateAreaViewers()" classname="com.tyct.lifetimeserverplugin.manager.ChatVisibilityPolicyTest" time="0.0"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

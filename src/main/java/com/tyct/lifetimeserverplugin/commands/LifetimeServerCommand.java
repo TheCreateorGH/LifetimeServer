@@ -9,6 +9,7 @@ import org.bukkit.command.TabCompleter;
 
 import com.tyct.lifetimeserverplugin.LifetimeServer;
 import com.tyct.lifetimeserverplugin.utils.MessageSender;
+import com.tyct.lifetimeserverplugin.utils.TabPresets;
 
 public final class LifetimeServerCommand implements CommandExecutor, TabCompleter {
     private static final String RELOAD_PERMISSION = "lts.reload";
@@ -47,9 +48,7 @@ public final class LifetimeServerCommand implements CommandExecutor, TabComplete
     public List<String> onTabComplete(
             CommandSender sender, Command command, String alias, String[] args) {
         if (args.length == 1) {
-            return List.of("help", "reload").stream()
-                    .filter(option -> option.startsWith(args[0].toLowerCase()))
-                    .toList();
+            return TabPresets.options(args[0], "help", "reload");
         }
         return List.of();
     }

@@ -1,0 +1,14 @@
+# Usage: /silent-join <player>
+# Suppresses the target player's join message once, on their next join.
+
+command /silent-join <offline player>:
+    executable by: console
+    usage: /silent-join <player>
+    trigger:
+        set {silent_join::%uuid of argument 1%} to true
+        send "&aThe next join message for &f%name of argument 1% &awill be suppressed." to sender
+
+on join:
+    if {silent_join::%uuid of player%} is set:
+        set the join message to ""
+        delete {silent_join::%uuid of player%}

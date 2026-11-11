@@ -15,9 +15,6 @@ import org.bukkit.World;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
-import org.bukkit.event.EventHandler;
-import org.bukkit.event.EventPriority;
-import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerItemConsumeEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -32,7 +29,7 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
 
-public final class ComposterNuuhManager implements Listener {
+public final class ComposterNuuhManager {
     private static final Set<Material> GRASS_ITEMS = EnumSet.of(
             Material.SHORT_GRASS, Material.TALL_GRASS, Material.FERN, Material.LARGE_FERN);
     private static final LegacyComponentSerializer LEGACY_SERIALIZER =
@@ -123,7 +120,6 @@ public final class ComposterNuuhManager implements Listener {
         applyFoodComponents(stack);
     }
 
-    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPlayerConsume(PlayerItemConsumeEvent event) {
         if (!enabled || !isWeed(event.getItem())) {
             return;

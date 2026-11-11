@@ -22,13 +22,13 @@ Original runtime: **Skript 2.17.1 + skript-yaml 1.7.2** on a Paper server (Minec
 
 | #   | Spec  | Path                                 | Module                         | Done  |
 | --- | ----- | ------------------------------------ | ------------------------------ | ----- |
-| 1   | 3.1   | scripts/scale.sk                     | Player scale                   | n     |
+| 1   | 3.1   | scripts/scale.sk                     | Player scale                   | **y** |
 | 2   | 3.2   | scripts/custom-chat.sk               | Chat areas                     | **y** |
 | 3   | 3.2   | config.yml (`customchat:` section)   | Chat areas config              | **y** |
 | 4   | 3.3   | scripts/marionette.sk                | Admin control                  | n     |
 | 5   | 3.4   | scripts/saferoom.sk                  | Saferoom TP + allowlist        | **y** |
 | 6   | 3.5   | scripts/help.sk                      | `/serverhelp`                  | **y** |
-| 7   | 3.6   | scripts/yeet.sk                      | `/yeet`                        | n     |
+| 7   | 3.6   | scripts/yeet.sk                      | `/yeet`                        | **y** |
 | 9   | 3.7   | scripts/item-wishes.sk               | Item wishes                    | n     |
 | 10  | 3.8   | scripts/custom-items.sk              | `/citems` catalog              | n     |
 | 11  | 3.9.3 | scripts/items/stormbreaker.sk        | Item                           | n     |
@@ -48,7 +48,7 @@ Original runtime: **Skript 2.17.1 + skript-yaml 1.7.2** on a Paper server (Minec
 | 28  | 3.21  | scripts/freeze.sk                    | `/freeze`                      | **y** |
 | 29  | 3.22  | scripts/findblock.sk                 | `/findblock`                   | n     |
 | 30  | 3.13  | scripts/pvp-choice.sk                | Personal PvP opt-in            | n     |
-| 31  | 3.23  | scripts/anvil-repair.sk              | Iron repairs anvil             | n     |
+| 31  | 3.23  | scripts/anvil-repair.sk              | Iron repairs anvil             | **y** |
 | 32  | 3.24  | scripts/groups.sk                    | Groups + tab names             | n     |
 | 33  | 3.25  | scripts/name-colors.sk               | Name colours                   | n     |
 | 34  | 3.26  | scripts/composter-nuuh.sk            | "Weed" item                    | **y** |
@@ -66,7 +66,7 @@ Original runtime: **Skript 2.17.1 + skript-yaml 1.7.2** on a Paper server (Minec
 - Players only. No permission.
 - No arg: `&8[&dScale&8] &7Your current scale is &e<scale>&7.` + `&8[&dScale&8] &7Usage: &e/scale <0.1-16>`. (Skript prints `{scale::uuid}` raw, which would be blank if unset → use 1.0.)
 - Range check 0.1 ≤ n ≤ 16, else `… &cScale must be between &e0.1 &cand &e16&c.`
-- Sets attributes: `scale = n`, `movement_speed = 0.1*n`, `jump_strength = 0.42*n` (base values).
+- Sets attributes: `scale = n`, `movement_speed = 0.1*n`, `jump_strength = 0.42*n`, `gravity = 0.08*n`, `step_height = 0.6*n`, `safe_fall_distance = 3*n`, and `fall_damage_multiplier = 1/n` (base values; no potion effects).
 - Stores `{scale::<uuid>}`; success: `… &aYour size is now &e<n>&a. &7Walk speed and jump height were scaled proportionally.`
 - **On join:** re-apply the three attributes if stored.
 - Prefix: `&8[&dScale&8]`.

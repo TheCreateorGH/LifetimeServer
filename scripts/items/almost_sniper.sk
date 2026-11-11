@@ -1,0 +1,154 @@
+# ========================================================
+# Almost Sniper
+# An arrow that travels in a straight line and gains damage
+# the farther it flies.
+# ========================================================
+
+options:
+    prefix: &8[&bAlmost Sniper&8]
+    cooldown: 1 second
+    arrow_speed: 3
+    damage_per_block: 0.25
+
+function almost_sniper_item() :: item:
+    set {_item} to a bow named "&b&lAlmost Sniper"
+    set lore of {_item} to "&7Fires an arrow in a straight line." and "&7Damage increases with flight distance." and "&7Ignores armor and never reduces a player below half a heart." and "&8Cooldown: {@cooldown} | Crafted at an anvil."
+    force {_item} to glint
+    return {_item}
+
+function is_almost_sniper(item: item) :: boolean:
+    if {_item} is a bow:
+        if name of {_item} is "&b&lAlmost Sniper":
+            if lore of {_item} contains "&7Fires an arrow in a straight line.":
+                return true
+    return false
+
+function almost_sniper_in_hand(viewer: player) :: boolean:
+    if is_almost_sniper({_viewer}'s tool) is true:
+        return true
+    if is_almost_sniper(off hand item of {_viewer}) is true:
+        return true
+    return false
+
+function damage_almost_sniper_anvil(anvil: block):
+    set {_location} to location of {_anvil}
+    if {_anvil} is an anvil:
+        set block at {_location} to chipped anvil
+    else if {_anvil} is a chipped anvil:
+        set block at {_location} to damaged anvil
+    else:
+        set block at {_location} to air
+
+function craft_almost_sniper(bow_entity: entity, shard_entity: entity, prismarine_shard_entity: entity, anvil: block):
+    set {_location} to location of {_bow_entity}
+    kill {_bow_entity}
+    kill {_shard_entity}
+    kill {_prismarine_shard_entity}
+    damage_almost_sniper_anvil({_anvil})
+    drop almost_sniper_item() at {_location}
+    draw an enchanted hit particle at {_location}
+    play sound "block.anvil.use" with volume 1 and pitch 1.4 at {_location}
+
+every 2 ticks:
+    loop all dropped items:
+        set {_bow_entity} to loop-entity
+        set {_bow_item} to item of {_bow_entity}
+        if {_bow_item} is a bow:
+            if is_almost_sniper({_bow_item}) is false:
+                if item amount of {_bow_item} is 1:
+                    loop dropped items in radius 2 around {_bow_entity}:
+                        if loop-entity-2 is not {_bow_entity}:
+                            set {_shard_entity} to loop-entity-2
+                            set {_shard_item} to item of {_shard_entity}
+                            if {_shard_item} is an echo shard:
+                                if item amount of {_shard_item} is 1:
+                                    loop dropped items in radius 2 around {_bow_entity}:
+                                        if loop-entity-3 is not {_bow_entity}:
+                                            if loop-entity-3 is not {_shard_entity}:
+                                                set {_prismarine_shard_entity} to loop-entity-3
+                                                set {_prismarine_shard_item} to item of {_prismarine_shard_entity}
+                                                if {_prismarine_shard_item} is a prismarine shard:
+                                                    if item amount of {_prismarine_shard_item} is 4:
+                                                        loop blocks in radius 2 around {_bow_entity}:
+                                                            if loop-block is an anvil:
+                                                                craft_almost_sniper({_bow_entity}, {_shard_entity}, {_prismarine_shard_entity}, loop-block)
+                                                                stop loop
+                                                            else if loop-block is a chipped anvil:
+                                                                craft_almost_sniper({_bow_entity}, {_shard_entity}, {_prismarine_shard_entity}, loop-block)
+                                                                stop loop
+                                                            else if loop-block is a damaged anvil:
+                                                                craft_almost_sniper({_bow_entity}, {_shard_entity}, {_prismarine_shard_entity}, loop-block)
+                                                                stop loop
+
+on right click:
+    if almost_sniper_in_hand(player) is true:
+        cancel event
+        if {pvp_restrict_mode} is "hazard-restricted" or "damage-isolated" or "no-player-contact":
+            send action bar "{@prefix} &cThis bow is disabled while server protection is active." to player
+            stop
+        if {almost_sniper::last_used::%uuid of player%} is set:
+            if difference between now and {almost_sniper::last_used::%uuid of player%} is less than {@cooldown}:
+                send action bar "{@prefix} &7The bow is on cooldown." to player
+                stop
+        set {almost_sniper::ready::%uuid of player%} to true
+        set {almost_sniper::last_used::%uuid of player%} to now
+        play sound "entity.arrow.shoot" with volume 0.8 and pitch 1.2 at player
+        shoot an arrow from player at speed {@arrow_speed}
+        if is_almost_sniper(player's tool) is true:
+            damage player's tool by 1
+        else:
+            damage off hand item of player by 1
+
+on projectile launch:
+    if event-projectile is an arrow:
+        if shooter of event-projectile is a player:
+            set {_shooter} to shooter of event-projectile
+            if {almost_sniper::ready::%uuid of {_shooter}%} is true:
+                delete {almost_sniper::ready::%uuid of {_shooter}%}
+                set gravity of event-projectile to false
+                set {almost_sniper::launch::%uuid of event-projectile%} to location of event-projectile
+                set {almost_sniper::shooter::%uuid of event-projectile%} to uuid of {_shooter}
+
+on damage:
+    if attacker is an arrow:
+        set {_launch} to {almost_sniper::launch::%uuid of attacker%}
+        if {_launch} is set:
+            cancel event
+            delete {almost_sniper::launch::%uuid of attacker%}
+            if uuid of victim is {almost_sniper::shooter::%uuid of attacker%}:
+                delete {almost_sniper::shooter::%uuid of attacker%}
+                stop
+            set {_shooter_uuid} to {almost_sniper::shooter::%uuid of attacker%}
+            delete {almost_sniper::shooter::%uuid of attacker%}
+            set {_distance} to distance between {_launch} and location of victim
+            set {_damage} to {_distance} * {@damage_per_block}
+            if {_damage} is less than 1:
+                set {_damage} to 1
+            if victim is a player:
+                if {pvp_restrict_mode} is "pvp-disabled" or "grief-restricted" or "hazard-restricted" or "damage-isolated" or "no-player-contact":
+                    send action bar "&cPlayer damage is disabled while protection is active." to victim
+                    stop
+                if {pvp_choice::%{_shooter_uuid}%} is not true:
+                    send action bar "&cPvP is disabled for the shooter." to victim
+                    stop
+                if {pvp_choice::%uuid of victim%} is not true:
+                    send action bar "&cPvP cannot start because you have not opted in." to victim
+                    stop
+                set {_remaining} to health of victim - {_damage}
+                if {_remaining} is less than 0.5:
+                    set {_remaining} to 0.5
+            else:
+                set {_remaining} to health of victim - {_damage}
+            set health of victim to {_remaining}
+            play sound "entity.arrow.hit_player" with volume 0.8 and pitch 1 at location of victim
+
+on projectile hit:
+    if event-projectile is an arrow:
+        if {almost_sniper::launch::%uuid of event-projectile%} is set:
+            wait 1 tick
+            delete {almost_sniper::launch::%uuid of event-projectile%}
+            delete {almost_sniper::shooter::%uuid of event-projectile%}
+
+on quit:
+    delete {almost_sniper::ready::%uuid of player%}
+    delete {almost_sniper::last_used::%uuid of player%}

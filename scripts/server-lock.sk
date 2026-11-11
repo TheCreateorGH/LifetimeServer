@@ -1,0 +1,39 @@
+# ========================================================
+# Server Lock
+# When enabled, only operators may join the server.
+# ========================================================
+
+options:
+    prefix: &8[&cServer Lock&8]
+    admin_permission: server-lock.admin
+
+on load:
+    if {server_lock_enabled} is not set:
+        set {server_lock_enabled} to false
+
+on join:
+    if {server_lock_enabled} is true:
+        if player is not op:
+            kick player due to "&cThe server is currently locked.&r%nl%&7Only operators may join right now."
+
+command /server-lock [<text>]:
+    permission: {@admin_permission}
+    suggestions:
+        if argument 1 is not set:
+            set argument 1's suggestions to "on", "off", and "status"
+    trigger:
+        if argument 1 is "on":
+            set {server_lock_enabled} to true
+            send "{@prefix} &cServer lock enabled. &7Only operators may join." to player
+            stop
+        if argument 1 is "off":
+            set {server_lock_enabled} to false
+            send "{@prefix} &aServer lock disabled. &7All players may join again." to player
+            stop
+        if argument 1 is "status":
+            if {server_lock_enabled} is true:
+                send "{@prefix} &7Status: &cenabled&7. Only operators may join." to player
+            else:
+                send "{@prefix} &7Status: &adisabled&7. All players may join." to player
+            stop
+        send "{@prefix} &7Usage: &e/server-lock <on|off|status>" to player

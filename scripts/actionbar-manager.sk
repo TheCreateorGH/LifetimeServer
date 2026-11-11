@@ -1,0 +1,32 @@
+# Shared action-bar coordinator.
+# Higher priority messages temporarily override lower priority status indicators.
+
+function ab_show(viewer: player, message: text, priority: number, duration: timespan):
+    set {_key} to uuid of {_viewer}
+    if {actionbar::until::%{_key}%} is set:
+        if {actionbar::until::%{_key}%} is greater than now:
+            if {actionbar::priority::%{_key}%} is greater than {_priority}:
+                stop
+    set {actionbar::message::%{_key}%} to {_message}
+    set {actionbar::priority::%{_key}%} to {_priority}
+    set {actionbar::until::%{_key}%} to now + {_duration}
+
+function ab_clear(viewer: player):
+    delete {actionbar::message::%uuid of {_viewer}%}
+    delete {actionbar::priority::%uuid of {_viewer}%}
+    delete {actionbar::until::%uuid of {_viewer}%}
+
+every 2 ticks:
+    loop all players:
+        set {_key} to uuid of loop-player
+        if {actionbar::message::%{_key}%} is set:
+            if {actionbar::until::%{_key}%} is set:
+                if {actionbar::until::%{_key}%} is less than or equal to now:
+                    ab_clear(loop-player)
+                else:
+                    send action bar {actionbar::message::%{_key}%} to loop-player
+            else:
+                ab_clear(loop-player)
+
+on quit:
+    ab_clear(player)

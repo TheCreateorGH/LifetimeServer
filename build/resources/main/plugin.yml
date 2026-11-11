@@ -42,6 +42,12 @@ commands:
   saferoomlistview:
     description: View the saferoom allowlist
     usage: /saferoomlistview
+  yeet:
+    description: Launch another player in the direction you are looking
+    usage: /yeet <player>
+  scale:
+    description: Change your player scale
+    usage: /scale <0.1-16>
 permissions:
   lts.reload:
     description: Reload LifetimeServer configuration

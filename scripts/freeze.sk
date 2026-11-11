@@ -1,0 +1,19 @@
+# Usage: /freeze <player>
+# Toggles movement freezing for an online player.
+
+command /freeze <player>:
+    permission: freeze.admin
+    usage: /freeze <player>
+    trigger:
+        if {frozen::%uuid of argument 1%} is set:
+            delete {frozen::%uuid of argument 1%}
+            send "&a%name of argument 1% &7can move again." to sender
+            send "&aYou have been unfrozen." to argument 1
+        else:
+            set {frozen::%uuid of argument 1%} to true
+            send "&c%name of argument 1% &7has been frozen." to sender
+            send "&cYou have been frozen." to argument 1
+
+on player move:
+    if {frozen::%uuid of player%} is set:
+        cancel event
