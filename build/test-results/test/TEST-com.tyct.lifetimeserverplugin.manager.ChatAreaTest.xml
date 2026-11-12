@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.tyct.lifetimeserverplugin.manager.ChatAreaTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-10T15:46:48.095Z" hostname="06118-56292.pph-server.de" time="0.005">
-  <properties/>
-  <testcase name="includesBoundsAndExcludesOtherWorlds()" classname="com.tyct.lifetimeserverplugin.manager.ChatAreaTest" time="0.002"/>
-  <testcase name="disabledAreaNeverMatches()" classname="com.tyct.lifetimeserverplugin.manager.ChatAreaTest" time="0.001"/>
-  <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
-</testsuite>
