@@ -10,7 +10,6 @@ import com.tyct.lifetimeserverplugin.utils.ActionbarHandler;
 import com.tyct.lifetimeserverplugin.utils.PlayerJLLogger;
 
 import org.bukkit.Bukkit;
-import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -24,12 +23,10 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
 import io.papermc.paper.event.player.AsyncChatEvent;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
 
 public class EventHandlerLTS implements Listener {
 
-    private final JavaPlugin plugin = JavaPlugin.getProvidingPlugin(getClass());
+    private final JavaPlugin plugin;
 
     private final FreezeManager freezeManager;
     private final ServerLockManager lockManager;
@@ -50,6 +47,7 @@ public class EventHandlerLTS implements Listener {
             CustomChatManager customChatManager,
             ComposterNuuhManager composterNuuhManager,
             ActionbarHandler actionbarHandler) {
+        this.plugin = plugin;
         this.freezeManager = freezeManager;
         this.lockManager = lockManager;
         this.jlLogger = jlLogger;
@@ -86,14 +84,7 @@ public class EventHandlerLTS implements Listener {
         
         // Handle Freeze Command movement restriction
         if (freezeManager.isFrozen(player.getUniqueId())) {
-            Location from = event.getFrom();
-            Location to = event.getTo();
-            
-            if (to != null && (from.getX() != to.getX() || from.getY() != to.getY() || from.getZ() != to.getZ())) {
-                from.setPitch(to.getPitch());
-                from.setYaw(to.getYaw());
-                event.setTo(from);
-            }
+            event.setCancelled(true);
         }
     }
         
@@ -120,10 +111,11 @@ public class EventHandlerLTS implements Listener {
 
             Bukkit.getScheduler().runTaskLater(plugin, () -> {
                 if (player.isOnline()) {
-                    player.kick(Component.text(
-                        "Server is currently locked by an Administrator. Try again later...",
-                        NamedTextColor.RED
-                    ));
+                    String message = ((LifetimeServer) plugin).getLanguage()
+                            .getString("messages.server-lock.join-kick",
+                                    "&cThe server is currently locked. Try again later.");
+                    player.kick(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer
+                            .legacyAmpersand().deserialize(message));
                 }
             }, 1L);
         }

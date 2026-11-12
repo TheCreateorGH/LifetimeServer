@@ -10,10 +10,8 @@ import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
-
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 public class FreezeCommand implements CommandExecutor, TabCompleter {
@@ -39,17 +37,21 @@ public class FreezeCommand implements CommandExecutor, TabCompleter {
 
         Player target = Bukkit.getPlayer(args[0]);
         if (target == null) {
-            ms.send(target, "messages.freeze.not-found", "(fb) &cPlayer not found or offline.");
+            ms.send(sender, "messages.freeze.not-found", "&cPlayer not found or offline.");
             return true;
         }
 
         UUID uuid = target.getUniqueId();
         if (freezeManager.isFrozen(uuid)) {
             freezeManager.unfreezePlayer(uuid);
-            sender.sendMessage(Component.text(target.getName() + " has been unfrozen.", NamedTextColor.GREEN));
+            ms.send(sender, "messages.freeze.sender-unfrozen",
+                    "&a{name} &7can move again.",
+                    Map.of("name", target.getName()));
         } else {
             freezeManager.freezePlayer(uuid);
-            sender.sendMessage(Component.text(target.getName() + " has been frozen.", NamedTextColor.YELLOW));
+            ms.send(sender, "messages.freeze.sender-frozen",
+                    "&c{name} &7has been frozen.",
+                    Map.of("name", target.getName()));
         }
 
         return true;

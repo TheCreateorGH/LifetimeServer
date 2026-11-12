@@ -16,16 +16,18 @@ commands:
     usage: /freeze <player>
   lockserver:
     description: Toggle server lockdown mode
+    aliases: [server-lock]
     permission: lts.lockserver
     usage: /lockserver
-  lts-help:
+  serverhelp:
     description: Shows the help
-    permission: lts.help
-    usage: /lts-help
-  restartin:
+    aliases: [shelp, hilfe, lts-help]
+    usage: /serverhelp [admin]
+  restart-server:
     description: Timed restart
     permission: lts.restart
-    usage: /restartin
+    aliases: [restartin]
+    usage: /restart-server <time|cancel>
   silent-join:
     description: Suppress the next join message for an offline player
     usage: /silent-join <offlineplayer>
@@ -49,6 +51,27 @@ commands:
     description: Change your player scale
     usage: /scale <0.1-16>
 permissions:
+  lts.customchat.admin:
+    description: Manage custom chat configuration
+    default: op
+  lts.customchat.toggle:
+    description: Toggle global custom chat visibility
+    default: true
+  lts.freeze:
+    description: Freeze players
+    default: op
+  lts.lockserver:
+    description: Toggle server lockdown
+    default: op
+  lts.lockserver.bypass:
+    description: Bypass server lockdown
+    default: op
   lts.reload:
     description: Reload LifetimeServer configuration
+    default: op
+  lts.restart:
+    description: Schedule server restarts
+    default: op
+  lts.saferoom.admin:
+    description: Manage saferoom access
     default: op

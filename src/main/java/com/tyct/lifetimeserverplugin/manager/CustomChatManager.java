@@ -3,12 +3,12 @@ package com.tyct.lifetimeserverplugin.manager;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.io.File;
+import java.util.concurrent.ConcurrentHashMap;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -42,13 +42,14 @@ public final class CustomChatManager {
 
     private final JavaPlugin plugin;
     private final ActionbarHandler actionbarHandler;
-    private final Map<UUID, String> activeAreas = new HashMap<>();
-    private final Map<UUID, Boolean> globalVisibility = new HashMap<>();
+    private final Map<UUID, String> activeAreas = new ConcurrentHashMap<>();
+    private final Map<UUID, Boolean> globalVisibility = new ConcurrentHashMap<>();
     private FileConfiguration config;
     private ChatAreaResolver areaResolver;
     private ChatHistory history;
     private BukkitTask refreshTask;
     private BukkitTask indicatorTask;
+    private volatile ChatSettings settings = ChatSettings.defaults();
 
     public CustomChatManager(JavaPlugin plugin, ActionbarHandler actionbarHandler) {
         this.plugin = plugin;
@@ -60,7 +61,6 @@ public final class CustomChatManager {
     }
 
     public void reloadConfiguration() {
-        plugin.reloadConfig();
         ((LifetimeServer) plugin).reloadLanguage();
         config = plugin.getConfig();
         validateConfiguration();
@@ -69,6 +69,12 @@ public final class CustomChatManager {
                 ? null : customChat.getConfigurationSection("areas"),
                 value("area-list", ""));
         history = new ChatHistory(intValue("history-size", 20));
+        settings = new ChatSettings(
+                value("global-trigger", "!%"),
+                intValue("maximum-message-length", 256),
+                booleanValue("history-enabled", true),
+                booleanValue("notifications-enabled", true),
+                interceptedCommands());
         activeAreas.clear();
     }
 
@@ -106,7 +112,7 @@ public final class CustomChatManager {
             return;
         }
 
-        ChatArea senderArea = areaResolver.find(player.getLocation());
+        ChatArea senderArea = areaResolver.get(activeAreas.get(player.getUniqueId()));
         if (!chatMessage.global() && senderArea != null) {
             event.viewers().removeIf(viewer -> !(viewer instanceof Player target)
                     || !senderArea.id().equals(activeAreas.get(target.getUniqueId())));
@@ -124,15 +130,14 @@ public final class CustomChatManager {
             return legacy(rendered);
         });
 
-        if (!chatMessage.global() && senderArea != null
-                && booleanValue("history-enabled", true)) {
+        if (!chatMessage.global() && senderArea != null && settings.historyEnabled()) {
             history.add(senderArea.id(), format(player, chatMessage.body()));
         }
     }
 
     public void onCommandPreprocess(PlayerCommandPreprocessEvent event) {
         String[] parts = tokenizeCommand(event.getMessage());
-        if (parts.length < 2 || !interceptedCommands().contains(commandLabel(parts[0]))) {
+        if (parts.length < 2 || !settings.interceptedCommands().contains(commandLabel(parts[0]))) {
             return;
         }
 
@@ -154,7 +159,7 @@ public final class CustomChatManager {
     public boolean executeCommand(
             CommandSender sender, Command command, String label, String[] args) {
         if (!(sender instanceof Player player)) {
-            sender.sendMessage("Only players can use custom chat commands.");
+            send(sender, "console-only");
             return true;
         }
 
@@ -170,6 +175,7 @@ public final class CustomChatManager {
                 if (!checkPermission(player, CUSTOM_CHAT_ADMIN_PERMISSION)) {
                     return true;
                 }
+                plugin.reloadConfig();
                 reloadConfiguration();
                 refreshAll(true);
                 send(player, "reload");
@@ -241,7 +247,7 @@ public final class CustomChatManager {
                 && booleanValue("history-on-entry", true)) {
             List<String> lines = history.get(newAreaId);
             if (!lines.isEmpty()) {
-                player.sendMessage(legacy("&8--- Recent chat in " + newArea.display() + " &8---"));
+                send(player, "history-header", Map.of("{display}", newArea.display()));
                 lines.forEach(line -> player.sendMessage(legacy(line)));
             }
         }
@@ -346,12 +352,13 @@ public final class CustomChatManager {
     }
 
     private ChatMessage parseMessage(Player player, String body, String plainBody) {
+        ChatSettings current = settings;
         if (body.isBlank()) {
             scheduleMessage(player, "empty-message");
             return null;
         }
 
-        String trigger = value("global-trigger", "!%");
+        String trigger = current.globalTrigger();
         boolean global = body.startsWith(trigger);
         if (global) {
             body = body.substring(trigger.length()).trim();
@@ -363,7 +370,7 @@ public final class CustomChatManager {
             }
         }
 
-        int maximum = intValue("maximum-message-length", 256);
+        int maximum = current.maximumMessageLength();
         if (plainBody.length() > maximum) {
             scheduleMessage(player, "message-too-long",
                     Map.of("{maximum}", String.valueOf(maximum)));
@@ -392,6 +399,17 @@ public final class CustomChatManager {
                 .map(String::toLowerCase)
                 .filter(value -> !value.isBlank())
                 .collect(java.util.stream.Collectors.toSet());
+    }
+
+    private record ChatSettings(
+            String globalTrigger,
+            int maximumMessageLength,
+            boolean historyEnabled,
+            boolean notificationsEnabled,
+            Set<String> interceptedCommands) {
+        private static ChatSettings defaults() {
+            return new ChatSettings("!%", 256, true, true, Set.of());
+        }
     }
 
     private String[] tokenizeCommand(String rawCommand) {
@@ -480,17 +498,17 @@ public final class CustomChatManager {
         return "&f" + player.getName() + "&7: &f" + body;
     }
 
-    private void send(Player player, String key) {
-        send(player, key, Map.of());
+    private void send(CommandSender target, String key) {
+        send(target, key, Map.of());
     }
 
-    private void send(Player player, String key, Map<String, String> placeholders) {
+    private void send(CommandSender target, String key, Map<String, String> placeholders) {
         String message = ((LifetimeServer) plugin).getLanguage()
                 .getString("customchat.messages." + key, "");
         for (Map.Entry<String, String> entry : placeholders.entrySet()) {
             message = message.replace(entry.getKey(), entry.getValue());
         }
-        player.sendMessage(legacy(message));
+        target.sendMessage(legacy(message));
     }
 
     private net.kyori.adventure.text.Component legacy(String message) {

@@ -5,6 +5,7 @@ import java.util.Map;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.OfflinePlayer;
 import org.bukkit.World;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -111,7 +112,13 @@ public final class SaferoomCommand implements CommandExecutor, TabCompleter {
         }
         if (args.length == 2 && (args[0].equalsIgnoreCase("add")
                 || args[0].equalsIgnoreCase("remove"))) {
-            return TabPresets.onlinePlayers(args[1]);
+            String prefix = args[1].toLowerCase();
+            return java.util.Arrays.stream(Bukkit.getOfflinePlayers())
+                    .map(OfflinePlayer::getName)
+                    .filter(java.util.Objects::nonNull)
+                    .filter(name -> name.toLowerCase().startsWith(prefix))
+                    .sorted()
+                    .toList();
         }
         return List.of();
     }

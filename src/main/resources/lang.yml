@@ -8,13 +8,50 @@ messages:
   freeze:
     freeze-self: "&cYou have been frozen by an admin!"
     unfreeze-self: "&aYou have been unfrozen!"
+    sender-frozen: "&c{name} &7has been frozen."
+    sender-unfrozen: "&a{name} &7can move again."
     not-found: "&cPlayer not found or offline!"
     usage: "Usage: /freeze <player>"
 
   server-lock:
     locked: "&cServer is currently locked by an administrator."
-    lock-on: "&cServer has been locked! Only players with bypass permissions can join."
-    lock-off: "&aServer has been unlocked! All players can join normally."
+    lock-on: "&cServer lock enabled. Only players with bypass permission can join."
+    lock-off: "&aServer lock disabled. All players can join."
+    status-enabled: "&7Status: &cenabled&7. Only players with bypass permission can join."
+    status-disabled: "&7Status: &adisabled&7. All players can join."
+    usage: "&7Usage: &e/server-lock <on|off|status>"
+    join-kick: "&cThe server is currently locked. Try again later."
+  help:
+    separator: "&8&m----------------------------------------"
+    admin-only: "&8[&bHelp&8] &cDieser Hilfe-Bereich ist nur für Operatoren verfügbar."
+    player: |
+      &8&m----------------------------------------
+      &b&lServer-Hilfe
+      &7/serverhelp &8- &fDiese Hilfe anzeigen
+      &8&m----------------------------------------
+    admin: |
+      &8&m----------------------------------------
+      &c&lAdmin-/OP-Befehle
+      &7/server-lock <on|off|status>
+      &7/restart-server <time|cancel>
+      &7/freeze <player>
+      &8&m----------------------------------------
+    admin-footer-op: "&eFür Admin-/OP-Befehle: &f/serverhelp admin"
+    admin-footer-player: "&7Weitere Admin-Hilfe ist nur für Operatoren sichtbar."
+  restart:
+    usage: "&cUsage: /restart-server <time|cancel> &7(for example: 1 minute)"
+    nonegative: "&cThe time cannot be negative."
+    started: "&aRestart countdown successfully started."
+    scheduled: "&eServer restart scheduled in &c{time}&e."
+    actionbar: "&cServer restart in &e{time}"
+    restarting: "&cThe server is restarting now."
+    invalid: "&cInvalid restart time: &7{error}"
+    notification: "&fRestart in &6{time}&f!"
+    illegal-notification: "&cIllegal time string found: {time}"
+    too-short: "&cThe restart time must be greater than one second."
+    already-scheduled: "&cA server restart is already scheduled."
+    no-scheduled: "&7There is no scheduled server restart."
+    cancelled: "&aThe scheduled server restart was cancelled."
 
   silent-join:
     console-only: "&cThis command can only be used from the console."
@@ -55,6 +92,8 @@ customchat:
     history-exported: "&aHistory for &e{area}&a exported to the {file}."
     no-such-area: "&cThat chat area does not exist."
     no-permission: "&cYou do not have permission to use this command."
+    console-only: "&cOnly players can use custom chat commands."
+    history-header: "&8--- Recent chat in {display} &8---"
     global-enabled: "&aGlobal chat visibility enabled."
     global-disabled: "&cGlobal chat visibility disabled."
     global-status-on: "&7Global chat visibility: &aenabled&7."

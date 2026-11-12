@@ -69,7 +69,7 @@ public final class ComposterNuuhManager {
         foodAmount = Math.max(0, config.getInt("food-amount", 2));
         saturation = Math.max(0, (float) config.getDouble("saturation", 1.0));
         effectDurationTicks = Math.max(1, config.getInt("effect-duration-seconds", 10)) * 20;
-        effectAmplifier = Math.max(0, config.getInt("effect-amplifier", 1));
+        effectAmplifier = Math.max(0, config.getInt("effect-amplifier", 1) - 1);
         particlesEnabled = config.getBoolean("particles-enabled", true);
         soundsEnabled = config.getBoolean("sounds-enabled", true);
         consumeSoundVolume = Math.max(0, config.getDouble("consume-sound-volume", 1.0));

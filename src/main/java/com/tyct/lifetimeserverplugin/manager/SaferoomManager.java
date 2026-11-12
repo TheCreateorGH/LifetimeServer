@@ -15,7 +15,7 @@ public final class SaferoomManager {
 
     public SaferoomManager(JavaPlugin plugin) {
         this.plugin = plugin;
-        load();
+        reload();
     }
 
     public boolean isAllowed(String name) {
@@ -48,7 +48,7 @@ public final class SaferoomManager {
         return List.copyOf(allowedNames);
     }
 
-    private void load() {
+    public void reload() {
         allowedNames.clear();
         for (String name : plugin.getConfig().getStringList(CONFIG_PATH)) {
             if (name != null && !name.isBlank() && !isAllowed(name)) {

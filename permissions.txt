@@ -1,7 +1,6 @@
 lts.customchat.admin
 lts.customchat.toggle
 lts.freeze
-lts.help
 lts.lockserver
 lts.lockserver.bypass
 lts.reload

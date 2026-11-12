@@ -34,6 +34,7 @@ public final class LifetimeServer extends JavaPlugin {
     private ActionbarHandler actionbarHandler;
     private CustomChatManager customChatManager;
     private ComposterNuuhManager composterNuuhManager;
+    private SaferoomManager saferoomManager;
     private FileConfiguration language;
 
     @SuppressWarnings("null")
@@ -52,7 +53,7 @@ public final class LifetimeServer extends JavaPlugin {
         ScaleManager scaleManager = new ScaleManager(this);
         AnvilRepairManager anvilRepairManager = new AnvilRepairManager(this);
         PlayerJLLogger jlLogger = new PlayerJLLogger();
-        SaferoomManager saferoomManager = new SaferoomManager(this);
+        saferoomManager = new SaferoomManager(this);
         composterNuuhManager = new ComposterNuuhManager(this);
 
         if (getCommand("freeze") != null) {
@@ -63,16 +64,16 @@ public final class LifetimeServer extends JavaPlugin {
         if (getCommand("lockserver") != null) {
             getCommand("lockserver").setExecutor(new LockServerCommand(lockManager));
         }
-        if (getCommand("lts-help") != null) {
-            getCommand("lts-help").setExecutor(new HelpCommand());
+        if (getCommand("serverhelp") != null) {
+            getCommand("serverhelp").setExecutor(new HelpCommand());
         }
         if (getCommand("lts") != null) {
             LifetimeServerCommand cmd = new LifetimeServerCommand(this);
             getCommand("lts").setExecutor(cmd);
             getCommand("lts").setTabCompleter(cmd);
         }
-        if (getCommand("restartin") != null) {
-            getCommand("restartin").setExecutor(new RestartInCommand());
+        if (getCommand("restart-server") != null) {
+            getCommand("restart-server").setExecutor(new RestartInCommand());
         }
         if (getCommand("silent-join") != null) {
             SilentJoinCommand cmd = new SilentJoinCommand();
@@ -133,14 +134,17 @@ public final class LifetimeServer extends JavaPlugin {
     }
 
     public void reloadPlugin() {
+        reloadConfig();
+        reloadLanguage();
         if (customChatManager != null) {
             customChatManager.reloadConfiguration();
         }
         if (composterNuuhManager != null) {
             composterNuuhManager.reloadConfiguration();
         }
-        reloadConfig();
-        reloadLanguage();
+        if (saferoomManager != null) {
+            saferoomManager.reload();
+        }
     }
 
     private void migrateMessagesToLanguage() {

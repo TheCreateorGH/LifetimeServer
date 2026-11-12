@@ -5,12 +5,12 @@ import com.tyct.lifetimeserverplugin.manager.ServerLockManager;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
+import com.tyct.lifetimeserverplugin.utils.MessageSender;
 
 public class LockServerCommand implements CommandExecutor {
 
     private final ServerLockManager lockManager;
+    private final MessageSender messages = new MessageSender();
 
     public LockServerCommand(ServerLockManager lockManager) {
         this.lockManager = lockManager;
@@ -19,19 +19,39 @@ public class LockServerCommand implements CommandExecutor {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (!sender.hasPermission("lts.lockserver")) {
-            sender.sendMessage(Component.text("You do not have permission to use this command.", NamedTextColor.RED));
+            messages.send(sender, "messages.no-permission",
+                    "&cYou do not have permission to use this command.");
             return true;
         }
 
-        lockManager.toggleLock();
-        boolean isLocked = lockManager.isLocked();
-
-        if (isLocked) {
-            sender.sendMessage(Component.text("Server has been locked! Only players with bypass permissions can join.", NamedTextColor.RED));
-        } else {
-            sender.sendMessage(Component.text("Server has been unlocked! All players can join normally.", NamedTextColor.GREEN));
+        if (args.length > 1
+                || (args.length == 1
+                && !args[0].equalsIgnoreCase("on")
+                && !args[0].equalsIgnoreCase("off")
+                && !args[0].equalsIgnoreCase("status"))) {
+            messages.send(sender, "messages.server-lock.usage",
+                    "&7Usage: &e/server-lock <on|off|status>");
+            return true;
         }
 
+        if (args.length == 0 || args[0].equalsIgnoreCase("status")) {
+            messages.send(sender, lockManager.isLocked()
+                    ? "messages.server-lock.status-enabled"
+                    : "messages.server-lock.status-disabled",
+                    lockManager.isLocked()
+                            ? "&7Status: &cenabled&7. Only players with bypass permission can join."
+                            : "&7Status: &adisabled&7. All players can join.");
+            return true;
+        }
+
+        boolean enabled = args[0].equalsIgnoreCase("on");
+        lockManager.setLocked(enabled);
+        messages.send(sender, enabled
+                ? "messages.server-lock.lock-on"
+                : "messages.server-lock.lock-off",
+                enabled
+                        ? "&cServer lock enabled. Only players with bypass permission can join."
+                        : "&aServer lock disabled. All players can join.");
         return true;
     }
 }

@@ -13,6 +13,7 @@ Original runtime: **Skript 2.17.1 + skript-yaml 1.7.2** on a Paper server (Minec
 
 - **A leading `-` disables a Skript script.** So `-disable-private-messages.sk` and `minigames-world/-fix-teleports-minigameworld.sk` were **disabled** in the original. `-ideas.md` / `-assistant-memory.md` are plain notes. Implement the disabled ones as **config toggles defaulting to `false`**.
 - `spleef.sk` is only a debug stub, not a real Spleef game (see §3.38).
+- Completed migrations are removed from `oldSkScripts`; the manifest below remains the source of truth for migration status.
 - Skript "options" (`{@name}`) → plugin constants/config.
 - Skript "every N ticks" → `BukkitScheduler` repeating tasks. "wait" → delayed task.
 
@@ -55,7 +56,7 @@ Original runtime: **Skript 2.17.1 + skript-yaml 1.7.2** on a Paper server (Minec
 | 35  | 3.27  | scripts/dnd.sk                       | Do Not Disturb                 | n     |
 | 36  | 3.28  | scripts/actionbar-manager.sk         | Action bar priority            | **y** |
 | 37  | 3.29  | scripts/front-follow.sk              | Front-follow tools             | n     |
-|     |       |                                      |                                | 9/37  |
+|     |       |                                      |                                | 13/34 |
 
 
 ---
@@ -245,7 +246,7 @@ Data: `{pvp_choice::uuid}` (true/false), `{pvp_cooldown}`, `{pvp_combat_started}
 Notes: PvP state persists; combat tag is lost on logout (no logout penalty). Ideas file §3.38.
 
 ### 3.14 restart-server.sk — `/restart-server <time|cancel>`
-Perm `restart-server.admin`. Prefix `&8[&cServer&8]`. `cancel`: `&aThe scheduled server restart was cancelled.` / `&7There is no scheduled server restart.`; usage `&cUsage: /restart-server <time|cancel> &7(for example: 1 minute)`; parse Skript timespan (`1 minute`, `60 seconds`; invalid → `&cUse a valid timespan, for example: &f1 minute &cor &f60 seconds&c.`; ≤1 s → `&cThe restart time must be greater than one second.`); already scheduled → `&cA server restart is already scheduled.`; broadcast `&eServer restart scheduled in &c<dur>&e.`; action bar `&cServer restart in &e<remaining>` every second to all; at end broadcast `&cThe server is restarting now.` and console `stop`. (Plugin: accept `30s`, `5m`, `1 minute` formats.)
+Perm `lts.restart`. Prefix `&8[&cServer&8]`. `cancel`: `&aThe scheduled server restart was cancelled.` / `&7There is no scheduled server restart.`; usage `&cUsage: /restart-server <time|cancel> &7(for example: 1 minute)`; parse Skript timespan (`1 minute`, `60 seconds`; invalid → `&cUse a valid timespan, for example: &f1 minute &cor &f60 seconds&c.`; ≤1 s → `&cThe restart time must be greater than one second.`); already scheduled → `&cA server restart is already scheduled.`; broadcast `&eServer restart scheduled in &c<dur>&e.`; action bar `&cServer restart in &e<remaining>` every second to all; at end broadcast `&cThe server is restarting now.` and console `stop`. (Plugin: accept `30s`, `5m`, `1 minute` formats.)
 
 ### 3.15 setname.sk — `/setname <player> <name|reset>`
 Players; perm `setname.admin`. Sets `{setname::uuid}`, display name + tab list name; messages `&aThe display name of &e<player> &awas changed to &e<name>&a.` / `&aYour display name was changed to &e<name>&a by an admin.`; reset: `&aThe display name of &e<name> &awas reset.` / `&aYour display name was reset by an admin.` On join (+10 ticks) re-apply stored names. (Single-word names only due to `<text>`.) Note: this overrides group tab names set by groups.sk depending on timing (groups updates 2 ticks after join, setname 10 ticks) → setname wins on join.
@@ -275,7 +276,7 @@ Mode clicks in the admin menu broadcast short variants of the `/pvp-restrict` me
 Players; **op-only** (manual check; `&cOnly operators can use this command.`). Not self (`&cYou cannot select yourself.`); seconds >0 (`&cThe duration must be greater than 0 seconds.`); not already (`&cThat player is already in airtime.`). Saves location, teleports target to (0, 100000, 0) in same world, sender `&a<name> was sent into the air for <n> seconds.`, after N seconds teleport back if online and clear flag. Fall damage cancelled while flagged. (If target quits/dies the original has edge cases — flag persisted; clear on quit in plugin.)
 
 ### 3.20 server-lock.sk — `/server-lock [on|off|status]`
-Perm `server-lock.admin`; prefix `&8[&cServer Lock&8]`. `{server_lock_enabled}` default false. On join: non-op kicked with `&cThe server is currently locked.&r\n&7Only operators may join right now.` Messages: `&cServer lock enabled. &7Only operators may join.` / `&aServer lock disabled. &7All players may join again.` / `&7Status: &cenabled&7. Only operators may join.` / `&7Status: &adisabled&7. All players may join.` / usage `&7Usage: &e/server-lock <on|off|status>`. (Plugin improvement: use `AsyncPlayerPreLoginEvent`/`PlayerLoginEvent`.)
+Perm `lts.lockserver`; prefix `&8[&cServer Lock&8]`. Lock state defaults false. On join: players without `lts.lockserver.bypass` are kicked. Messages: `&cServer lock enabled. &7Only players with bypass permission may join.` / `&aServer lock disabled. &7All players may join.` / status enabled/disabled / usage `&7Usage: &e/server-lock <on|off|status>`. (Plugin improvement: use `AsyncPlayerPreLoginEvent`/`PlayerLoginEvent`.)
 
 ### 3.21 freeze.sk — `/freeze <player>`
 Perm `freeze.admin`. Toggle `{frozen::uuid}`; sender `&c<name> &7has been frozen.` / `&a<name> &7can move again.`; target `&cYou have been frozen.` / `&aYou have been unfrozen.` `PlayerMoveEvent` cancelled while frozen (blocks look rotation too).

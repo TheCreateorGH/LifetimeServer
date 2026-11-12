@@ -23,6 +23,9 @@ reference when the information is temporary.
 - 2026-11-10: Use `utils.TabPresets` for repeated tab-completion patterns:
   literal options via `options(...)`, prefix filtering via `matching(...)`, and
   online player names via `onlinePlayers(...)`.
+- 2026-11-11: Group-aware CustomChat name formatting is intentionally deferred
+  because the groups module is not implemented. Player-facing messages were
+  intentionally migrated from config/customchat YAML into lang.yml.
 
 ## Known pitfalls and decisions
 
