@@ -6,6 +6,7 @@ import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
@@ -61,9 +62,13 @@ public final class RestrictionsCommand implements CommandExecutor, TabCompleter 
             CommandSender sender, Command command, String alias, String[] args) {
         if (args.length == 1) {
                 String prefix = args[0].toLowerCase(Locale.ROOT);
-                return MODE_KEYS.stream()
-                        .filter(value -> value.startsWith(prefix))
-                    .toList();
+                List<String> completions = new ArrayList<>(MODE_KEYS.size());
+                for (String modeKey : MODE_KEYS) {
+                    if (modeKey.startsWith(prefix)) {
+                        completions.add(modeKey);
+                    }
+                }
+                return completions;
         }
         if (args.length == 2) {
             return List.of("silent", "--silent");
