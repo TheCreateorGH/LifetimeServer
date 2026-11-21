@@ -1,7 +1,6 @@
 package com.tyct.lifetimeserverplugin.manager;
 
-import com.tyct.lifetimeserverplugin.LifetimeServer;
-import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
+import com.tyct.lifetimeserverplugin.utils.MessageSender;
 import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
@@ -16,10 +15,8 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
 
 public final class AnvilRepairManager {
-    private static final LegacyComponentSerializer LEGACY_SERIALIZER =
-            LegacyComponentSerializer.legacyAmpersand();
-
     private final JavaPlugin plugin;
+    private final MessageSender messages = new MessageSender();
     public AnvilRepairManager(JavaPlugin plugin) {
         this.plugin = plugin;
     }
@@ -95,7 +92,6 @@ public final class AnvilRepairManager {
     }
 
     private void sendActionBar(Player player, String path, String fallback) {
-        String message = ((LifetimeServer) plugin).getLanguage().getString("messages." + path, fallback);
-        player.sendActionBar(LEGACY_SERIALIZER.deserialize(message));
+        player.sendActionBar(messages.component(player, path, fallback, java.util.Map.of()));
     }
 }

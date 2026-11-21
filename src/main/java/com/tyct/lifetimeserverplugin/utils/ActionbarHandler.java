@@ -49,6 +49,17 @@ public final class ActionbarHandler implements AutoCloseable {
         show(player, message, priority, duration, overwrite);
     }
 
+    public void showComponent(
+            Player player, Component message, int priority, Duration duration, boolean overwrite) {
+        if (message == null || duration == null || duration.isZero() || duration.isNegative()) {
+            throw new IllegalArgumentException("Action-bar message and positive duration are required.");
+        }
+        ActionbarQueue playerMessages = messages.computeIfAbsent(
+                player.getUniqueId(), ignored -> new ActionbarQueue());
+        playerMessages.addComponent(
+                message, priority, System.nanoTime() + duration.toNanos(), overwrite);
+    }
+
     public synchronized void show(
             Player player, String message, int priority, Duration duration, boolean overwrite) {
         if (message == null || duration == null || duration.isZero() || duration.isNegative()) {
@@ -132,8 +143,9 @@ public final class ActionbarHandler implements AutoCloseable {
             if (current == null) {
                 continue;
             }
-            player.sendActionBar(LegacyComponentSerializer.legacyAmpersand()
-                    .deserialize(current.message()));
+            player.sendActionBar(current.component() != null
+                    ? current.component()
+                    : LegacyComponentSerializer.legacyAmpersand().deserialize(current.message()));
         }
     }
 }

@@ -1,0 +1,179 @@
+no-permission: "&cYou do not have permission to use this command."
+
+language:
+  player-only: "&cOnly players can change their language."
+  usage: "&cUsage: /lts-lang <language>"
+  changed: "&aLanguage changed to &e{language}&a."
+
+lts:
+  help: "&e/lts reload &f- Reload LifetimeServer configuration"
+  reload: "&aLifetimeServer configuration reloaded."
+  usage: "&cUsage: /lts [help|reload]"
+
+freeze:
+  freeze-self: "&cYou have been frozen by an admin!"
+  unfreeze-self: "&aYou have been unfrozen!"
+  sender-frozen: "&c{name} &7has been frozen."
+  sender-unfrozen: "&a{name} &7can move again."
+  not-found: "&cPlayer not found or offline!"
+  usage: "Usage: /freeze <player>"
+
+server-lock:
+  locked: "&cServer is currently locked by an administrator."
+  lock-on: "&cServer lock enabled. Only players with bypass permission can join."
+  lock-off: "&aServer lock disabled. All players can join."
+  status-enabled: "&7Status: &cenabled&7. Only players with bypass permission can join."
+  status-disabled: "&7Status: &adisabled&7. All players can join."
+  usage: "&7Usage: &e/server-lock <on|off|status>"
+  join-kick: "&cThe server is currently locked. Try again later."
+
+help:
+  separator: "&8&m----------------------------------------"
+  admin-only: "&8[&bHelp&8] &cDieser Hilfe-Bereich ist nur für Operatoren verfügbar."
+  player: |
+    &8&m----------------------------------------
+    &b&lServer-Hilfe
+    &7/serverhelp &8- &fDiese Hilfe anzeigen
+    &8&m----------------------------------------
+  admin: |
+    &8&m----------------------------------------
+    &c&lAdmin-/OP-Befehle
+    &7/server-lock <on|off|status>
+    &7/restart-server <time|cancel>
+    &7/freeze <player>
+    &8&m----------------------------------------
+  admin-footer-op: "&eFür Admin-/OP-Befehle: &f/serverhelp admin"
+  admin-footer-player: "&7Weitere Admin-Hilfe ist nur für Operatoren sichtbar."
+
+restart:
+  usage: "&cUsage: /restart-server <time|cancel> &7(for example: 1 minute)"
+  nonegative: "&cThe time cannot be negative."
+  started: "&aRestart countdown successfully started."
+  scheduled: "&eServer restart scheduled in &c{time}&e."
+  actionbar: "&cServer restart in &e{time}"
+  restarting: "&cThe server is restarting now."
+  invalid: "&cInvalid restart time: &7{error}"
+  notification: "&fRestart in &6{time}&f!"
+  illegal-notification: "&cIllegal time string found: {time}"
+  too-short: "&cThe restart time must be greater than one second."
+  already-scheduled: "&cA server restart is already scheduled."
+  no-scheduled: "&7There is no scheduled server restart."
+  cancelled: "&aThe scheduled server restart was cancelled."
+
+silent-join:
+  console-only: "&cThis command can only be used from the console."
+  success: "&aThe next join message for &f{player} &awill be suppressed."
+
+anvil-repair:
+  already-undamaged: "&8[&6Anvil Repair&8] &7This anvil is already undamaged."
+  success: "&8[&6Anvil Repair&8] &aAnvil repaired by one level."
+
+yeet:
+  player-only: "&cOnly players can use this command."
+  usage: "&7Usage: /yeet <player>"
+  not-found: "&cThat player is not online."
+
+scale:
+  player-only: "&cOnly players can use this command."
+  current: "&8[&dScale&8] &7Your current scale is &e{scale}&7."
+  usage: "&8[&dScale&8] &7Usage: &e/scale <0.1-16>"
+  invalid: "&8[&dScale&8] &cScale must be between &e0.1 &cand &e16&c."
+  success: "&8[&dScale&8] &aYour size is now &e{scale}&a. &7Walk speed and jump height were scaled proportionally."
+
+audio-system:
+  no-permission: "&cYou do not have permission to use this command."
+  disabled: "&eThe audio system is currently disabled because Simple Voice Chat is unavailable."
+  usage: "&7/audiosystem create|remove|list|info|edit ..."
+  usage-create: "&cUsage: /audiosystem create <id> <x> <y> <z> [world]"
+  usage-remove: "&cUsage: /audiosystem remove <id>"
+  usage-info: "&cUsage: /audiosystem info <id>"
+  usage-edit: "&cUsage: /audiosystem edit <id> <add_speaker|remove_speaker|range|volume|mute_jukebox|preview> ..."
+  player-coordinates: "&cThis speaker edit requires a player and <x> <y> <z> coordinates."
+  invalid-master: "&cA jukebox must exist at the master coordinates."
+  invalid-speaker: "&cA note block must exist at those coordinates."
+  speaker-bound: "&cThat note block is already bound to another audio system."
+  speaker-missing: "&cThat speaker is not linked to this system."
+  speaker-added: "&aSpeaker linked."
+  speaker-removed: "&aSpeaker unlinked."
+  exists: "&cAn audio system with that ID already exists."
+  not-found: "&cNo audio system with that ID exists."
+  created: "&aAudio system &e{id}&a created."
+  removed: "&aAudio system &e{id}&a removed."
+  empty: "&7No audio systems are registered."
+  list-entry: "&e{id}&7: &f{world} {x} {y} {z}&7, speakers=&f{speakers}&7, active=&f{active}"
+  info: "&e{id}&7 master=&f{world} {x} {y} {z}&7 range=&f{range}&7 volume=&f{volume}&7 mute_jukebox=&f{mute}"
+  speaker-entry: "&7- &f{world} {x} {y} {z}"
+  invalid-number: "&cEnter a valid numeric value."
+  invalid-boolean: "&cUse true or false."
+  updated: "&aAudio system setting updated."
+  preview: "&aAudio system preview started."
+
+saferoom:
+  usage: "&7Usage: /saferoomlist <add|remove> <player>"
+  added: "&a{name} was added to the saferoom list."
+  already-added: "&c{name} is already on the list."
+  removed: "&c{name} was removed from the saferoom list."
+  not-added: "&c{name} is not on the list."
+  list-header: "&6Players allowed to use /saferoom:"
+  list-empty: "&7No players are allowed."
+  list-entry: "&e- {name}"
+
+customchat:
+  empty-message: "&cMessage cannot be empty."
+  global-empty-message: "&cGlobal message cannot be empty."
+  message-too-long: "&cYour message is too long. Maximum: &e{maximum}&c."
+  entered: "&aYou entered &e{display}&a."
+  explanation: "&7Messages here are only visible to other players in this area."
+  left: "&eYou left &6{display}&e."
+  direct-message-denied: "&cYou cannot message that player from a different chat area."
+  reload: "&aCustom chat configuration reloaded."
+  history-exported: "&aHistory for &e{area}&a exported to the {file}."
+  no-such-area: "&cThat chat area does not exist."
+  console-only: "&cOnly players can use custom chat commands."
+  history-header: "&8--- Recent chat in {display} &8---"
+  global-enabled: "&aGlobal chat visibility enabled."
+  global-disabled: "&cGlobal chat visibility disabled."
+  global-status-on: "&7Global chat visibility: &aenabled&7."
+  global-status-off: "&7Global chat visibility: &cdisabled&7."
+  status: "&7Area: &f{area} &8| &7Global: &f{global} &8| &7Participants: &f{participants}"
+  help: "&7/customchat global on|off|status\n&7/customchat status\n&7/customchat debug\n&7/customchat reload\n&7/customchat history <area> export"
+  debug-header: "&8[&bCustomChat&8] &7Debug information"
+  debug-location: "&7World: &f{world} &7Coordinates: &f{x}, {y}, {z}"
+  debug-matches: "&7Matching areas: &f{matches}"
+  debug-selected: "&7Selected area: &f{area} &7Priority: &f{priority}"
+  debug-local: "&7Local visibility: &f{local}"
+  debug-global: "&7Global visibility: &f{global}"
+  debug-history: "&7History enabled: &f{history}"
+  debug-notifications: "&7Notifications enabled: &f{notifications}"
+  indicator: "&7Private chat: &f{display} &8{suffix}"
+  participant-entered: "&7{name} &ahas entered the private chat area."
+  participant-left: "&7{name} &eleft the private chat area."
+
+restrictions:
+  prefix: "&8 [ &3Protections &8] &f"
+  usage: "&cUsage: /restrictions <unrestricted|low|medium|high|isolated|emergency> [silent]"
+  invalid-mode: "&cInvalid restriction mode. Use unrestricted, low, medium, high, isolated, or emergency."
+  deny: "&cSorry&7! &5{action}&7 is disabled while the &5&o{mode}&r&7 Restriction Mode is active!"
+  keep-distance: "&cSorry&7! Please stay at least &5{distance} blocks&7 away from other players while the &5&o{mode}&r&7 Restriction Mode is active!"
+
+  level:
+    unrestricted: "&2Normal Gameplay Rules."
+    low: "&aPVP is Disabled."
+    medium: "&ePVP and TNT/explosions is disabled."
+    high: "&6PVP, TNT/explosions and hazardous Items are disabled."
+    isolated: "&cFully disables any Damage."
+    emergency: "&4Forces 10 Block distance to each player."
+  on-join:
+    unrestricted: "&2Welcome! &7Global Restrictions are&e inactive&7. All actions are allowed."
+    low: "&aWelcome! &7Global Restriction is set to&o&5 low&r&7:&c player damage is disabled."
+    medium: "&eWelcome! &7Global Restriction is set to&o&5 medium&r&7:&c PvP damage, TNT, and explosions are disabled."
+    high: "&6Welcome! &7Global Restriction is set to&o&5 high&r&7:&c PvP, explosions, TNT, fire, lava, end crystals, wind charges, and other hazards are restricted."
+    isolated: "&cWelcome! &7Global Restriction is set to&o&5 isolated&r&7:&c Damage taking is disabled."
+    emergency: "&4Welcome! &7Global Restriction is set to&o&5 extreme&r&7:&c all damage and hazards are disabled. Keep at least 10 blocks away from other players."
+  change-to:
+    unrestricted: "&7Global Restrictions is now set to&e inactive&7. All actions are allowed."
+    low: "&7Global Restriction is now set to&o&5 low&r&7:&c player damage is disabled."
+    medium: "&7Global Restriction is now set to&o&5 medium&r&7:&c PvP damage, TNT, and explosions are disabled."
+    high: "&7Global Restriction is now set to&o&5 high&r&7:&c PvP, explosions, TNT, fire, lava, end crystals, wind charges, and other hazards are restricted."
+    isolated: "&7Global Restriction is now set to&o&5 isolated&r&7:&c Damage taking is disabled."
+    emergency: "&7Global Restriction is now set to&o&5 extreme&r&7:&c all damage and hazards are disabled. Keep at least 10 blocks away from other players."

@@ -1,15 +1,25 @@
 main: com.tyct.lifetimeserverplugin.LifetimeServer
-version: 0.1.0
+version: 0.2.0
 name: LifetimeServer
 author: TheCreateorYT
 description: All-Rounder Plugin for the LifetimeServer
 api-version: 1.21
+softdepend: [voicechat, CustomDiscs]
 
 
 commands:
   lts:
     description: Manage the LifetimeServer plugin
     usage: /lts [help|reload]
+  lts-lang:
+    description: Change your message language
+    permission: lts.language
+    usage: /lts-lang <language>
+  restrictions:
+    description: Manage global restriction mode
+    aliases: [pvp-restrict]
+    permission: lts.restrictions.admin
+    usage: /restrictions <unrestricted|low|medium|high|isolated|emergency> [silent]
   freeze:
     description: Freeze a player in place
     permission: lts.freeze
@@ -50,6 +60,10 @@ commands:
   scale:
     description: Change your player scale
     usage: /scale <0.1-16>
+  audiosystem:
+    description: Manage command-driven multi-speaker audio systems
+    permission: lts.audiosystem
+    usage: /audiosystem <create|remove|list|info|edit>
 permissions:
   lts.customchat.admin:
     description: Manage custom chat configuration
@@ -69,9 +83,18 @@ permissions:
   lts.reload:
     description: Reload LifetimeServer configuration
     default: op
+  lts.language:
+    description: Change your message language
+    default: true
   lts.restart:
     description: Schedule server restarts
     default: op
   lts.saferoom.admin:
     description: Manage saferoom access
+    default: op
+  lts.audiosystem:
+    description: Manage multi-speaker audio systems
+    default: op
+  lts.restrictions.admin:
+    description: Manage global restriction mode
     default: op

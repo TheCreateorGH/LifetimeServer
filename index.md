@@ -38,7 +38,7 @@ Original runtime: **Skript 2.17.1 + skript-yaml 1.7.2** on a Paper server (Minec
 | 14  | 3.9.6 | scripts/items/amethyst-waystone.sk   | Item + settings GUI            | n     |
 | 15  | 3.9.5 | scripts/items/harvest_hoe.sk         | Item                           | n     |
 | 16  | 3.10  | scripts/-disable-private-messages.sk | Block /msg etc. (**disabled**) | n     |
-| 18  | 3.12  | scripts/pvp-settings.sk              | Global protection modes        | n     |
+| 18  | 3.12  | scripts/pvp-settings.sk              | Global protection modes        | w     |
 | 19  | 3.14  | scripts/restart-server.sk            | Restart countdown              | **y** |
 | 20  | 3.15  | scripts/setname.sk                   | Display names                  | n     |
 | 21  | 3.16  | scripts/silent-join.sk               | Silent join                    | **y** |

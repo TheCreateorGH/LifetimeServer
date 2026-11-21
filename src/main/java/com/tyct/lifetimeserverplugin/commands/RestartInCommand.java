@@ -27,7 +27,7 @@ public class RestartInCommand implements CommandExecutor {
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label,
             @NotNull String[] args) {
         if (args.length == 0) {
-            ms.send(sender, "messages.restart.usage",
+            ms.send(sender, "restart.usage",
                     "&cUsage: /restart-server <time|cancel>");
             return true;
         }
@@ -36,19 +36,19 @@ public class RestartInCommand implements CommandExecutor {
 
         if (input.equalsIgnoreCase("cancel")) {
             if (countdownTask == null) {
-                ms.send(sender, "messages.restart.no-scheduled",
+                ms.send(sender, "restart.no-scheduled",
                         "&7There is no scheduled server restart.");
             } else {
                 countdownTask.cancel();
                 countdownTask = null;
-                ms.send(sender, "messages.restart.cancelled",
+                ms.send(sender, "restart.cancelled",
                         "&aThe scheduled server restart was cancelled.");
             }
             return true;
         }
 
         if (input.startsWith("-")) {
-            ms.send(sender, "messages.restart.nonegative", "&cThe Time can't be negative!");
+            ms.send(sender, "restart.nonegative", "&cThe Time can't be negative!");
             return true;
         }
 
@@ -56,25 +56,25 @@ public class RestartInCommand implements CommandExecutor {
             Duration delay = TimeUtil.parseDuration(input);
 
             if (delay.compareTo(Duration.ofSeconds(1)) <= 0) {
-                ms.send(sender, "messages.restart.too-short",
+                ms.send(sender, "restart.too-short",
                         "&cThe restart time must be greater than one second.");
                 return true;
             }
             if (countdownTask != null) {
-                ms.send(sender, "messages.restart.already-scheduled",
+                ms.send(sender, "restart.already-scheduled",
                         "&cA server restart is already scheduled.");
                 return true;
             }
 
             startShutdownCountdown(delay);
-            ms.broadcast("messages.restart.scheduled",
+            ms.broadcast("restart.scheduled",
                     "&eServer restart scheduled in &c{time}&e.",
                     java.util.Map.of("time", formatDuration(delay)));
-            ms.send(sender, "messages.restart.started",
+            ms.send(sender, "restart.started",
                     "&aRestart countdown successfully started.");
 
         } catch (IllegalArgumentException e) {
-            ms.send(sender, "messages.restart.invalid",
+            ms.send(sender, "restart.invalid",
                     "&cInvalid restart time: &7{error}",
                     java.util.Map.of("error", e.getMessage()));
         }
@@ -90,7 +90,7 @@ public class RestartInCommand implements CommandExecutor {
             try {
                 notificationDurations.add(TimeUtil.parseDuration(timeStr));
             } catch (IllegalArgumentException ignored) {
-                ms.send(Bukkit.getConsoleSender(), "messages.restart.illegal-notification",
+                ms.send(Bukkit.getConsoleSender(), "restart.illegal-notification",
                         "&cIllegal time string found: {time}",
                         java.util.Map.of("time", timeStr));
             }
@@ -104,7 +104,7 @@ public class RestartInCommand implements CommandExecutor {
                 if (remaining.isZero() || remaining.isNegative()) {
                     cancel();
                     countdownTask = null;
-                    ms.broadcast("messages.restart.restarting",
+                    ms.broadcast("restart.restarting",
                             "&cThe server is restarting now.");
                     Bukkit.shutdown();
                     return;
@@ -112,7 +112,7 @@ public class RestartInCommand implements CommandExecutor {
 
                 broadcastActionbar(formatDuration(remaining));
                 if (notificationDurations.contains(remaining)) {
-                    ms.broadcast("messages.restart.notification",
+                    ms.broadcast("restart.notification",
                             "&fRestart in &6{time}&f!",
                             java.util.Map.of("time", formatDuration(remaining)));
                 }
@@ -133,15 +133,9 @@ public class RestartInCommand implements CommandExecutor {
     }
 
     private void broadcastActionbar(String time) {
-        String rawMessage = ((com.tyct.lifetimeserverplugin.LifetimeServer) plugin)
-                .getLanguage().getString("messages.restart.actionbar",
-                        "&cServer restart in &e{time}")
-                .replace("{time}", time);
-        net.kyori.adventure.text.Component message =
-                net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer
-                        .legacyAmpersand().deserialize(rawMessage);
         for (Player player : Bukkit.getOnlinePlayers()) {
-            player.sendActionBar(message);
+            player.sendActionBar(ms.component(player, "restart.actionbar",
+                    "&cServer restart in &e{time}", java.util.Map.of("time", time)));
         }
     }
 }

@@ -25,6 +25,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitTask;
 
 import com.tyct.lifetimeserverplugin.utils.ActionbarHandler;
+import com.tyct.lifetimeserverplugin.utils.MessageSender;
 import com.tyct.lifetimeserverplugin.LifetimeServer;
 import com.tyct.lifetimeserverplugin.manager.ChatArea.ChatArea;
 import com.tyct.lifetimeserverplugin.manager.ChatArea.ChatAreaResolver;
@@ -42,6 +43,7 @@ public final class CustomChatManager {
 
     private final JavaPlugin plugin;
     private final ActionbarHandler actionbarHandler;
+    private final MessageSender messages = new MessageSender();
     private final Map<UUID, String> activeAreas = new ConcurrentHashMap<>();
     private final Map<UUID, Boolean> globalVisibility = new ConcurrentHashMap<>();
     private FileConfiguration config;
@@ -225,8 +227,8 @@ public final class CustomChatManager {
                 send(player, "left", Map.of("{display}", old.display()));
             }
             if (booleanValue("participant-notices", false)) {
-                notifyParticipants(oldArea, player, "&7" + player.getName()
-                        + " &eleft the private chat area.");
+                notifyParticipants(oldArea, player, "participant-left",
+                        Map.of("name", player.getName()));
             }
         }
 
@@ -252,8 +254,8 @@ public final class CustomChatManager {
             }
         }
         if (booleanValue("participant-notices", false)) {
-            notifyParticipants(newAreaId, player,
-                    "&7" + player.getName() + " &ahas entered the private chat area.");
+            notifyParticipants(newAreaId, player, "participant-entered",
+                    Map.of("name", player.getName()));
         }
     }
 
@@ -272,8 +274,11 @@ public final class CustomChatManager {
             }
             String display = area.display();
             String suffix = count == 1 ? "(1 player)" : "(" + count + " players)";
-            actionbarHandler.show(player, "&7Private chat: &f" + display
-                    + " &8" + suffix, ACTIONBAR_PRIORITY, Duration.ofSeconds(2), true);
+            actionbarHandler.showComponent(player, messages.component(player,
+                    "customchat.indicator",
+                    "&7Private chat: &f{display} &8{suffix}",
+                    Map.of("display", display, "suffix", suffix)),
+                    ACTIONBAR_PRIORITY, Duration.ofSeconds(2), true);
         }
     }
 
@@ -477,11 +482,12 @@ public final class CustomChatManager {
     private record ChatMessage(boolean global, String body) {
     }
 
-    private void notifyParticipants(String areaId, Player excluded, String message) {
+    private void notifyParticipants(
+            String areaId, Player excluded, String key, Map<String, String> placeholders) {
         for (Player player : Bukkit.getOnlinePlayers()) {
             if (!player.equals(excluded)
                     && areaId.equals(activeAreas.get(player.getUniqueId()))) {
-                player.sendMessage(legacy(message));
+                send(player, key, placeholders);
             }
         }
     }
@@ -503,12 +509,7 @@ public final class CustomChatManager {
     }
 
     private void send(CommandSender target, String key, Map<String, String> placeholders) {
-        String message = ((LifetimeServer) plugin).getLanguage()
-                .getString("customchat.messages." + key, "");
-        for (Map.Entry<String, String> entry : placeholders.entrySet()) {
-            message = message.replace(entry.getKey(), entry.getValue());
-        }
-        target.sendMessage(legacy(message));
+        messages.send(target, "customchat." + key, "", placeholders);
     }
 
     private net.kyori.adventure.text.Component legacy(String message) {

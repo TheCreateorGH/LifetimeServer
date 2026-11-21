@@ -3,11 +3,14 @@ package com.tyct.lifetimeserverplugin;
 import com.tyct.lifetimeserverplugin.manager.FreezeManager;
 import com.tyct.lifetimeserverplugin.manager.AnvilRepairManager;
 import com.tyct.lifetimeserverplugin.manager.ComposterNuuhManager;
+import com.tyct.lifetimeserverplugin.manager.RestrictionsManager;
 import com.tyct.lifetimeserverplugin.manager.CustomChatManager;
 import com.tyct.lifetimeserverplugin.manager.ScaleManager;
 import com.tyct.lifetimeserverplugin.manager.ServerLockManager;
 import com.tyct.lifetimeserverplugin.utils.ActionbarHandler;
 import com.tyct.lifetimeserverplugin.utils.PlayerJLLogger;
+import com.tyct.lifetimeserverplugin.utils.MessageSender;
+import com.tyct.lifetimeserverplugin.audio.AudioSystemListener;
 
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -21,6 +24,12 @@ import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.block.BlockExplodeEvent;
+import org.bukkit.event.entity.EntityExplodeEvent;
+import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.block.BlockIgniteEvent;
+import org.bukkit.event.block.BlockPlaceEvent;
 
 import io.papermc.paper.event.player.AsyncChatEvent;
 
@@ -36,6 +45,9 @@ public class EventHandlerLTS implements Listener {
     private final CustomChatManager customChatManager;
     private final ComposterNuuhManager composterNuuhManager;
     private final ActionbarHandler actionbarHandler;
+    private final MessageSender messages = new MessageSender();
+    private final AudioSystemListener audioSystemListener;
+    private final RestrictionsManager restrictionsManager;
 
     public EventHandlerLTS(
             JavaPlugin plugin,
@@ -46,7 +58,9 @@ public class EventHandlerLTS implements Listener {
             AnvilRepairManager anvilRepairManager,
             CustomChatManager customChatManager,
             ComposterNuuhManager composterNuuhManager,
-            ActionbarHandler actionbarHandler) {
+            ActionbarHandler actionbarHandler,
+            AudioSystemListener audioSystemListener,
+            RestrictionsManager restrictionsManager) {
         this.plugin = plugin;
         this.freezeManager = freezeManager;
         this.lockManager = lockManager;
@@ -56,11 +70,47 @@ public class EventHandlerLTS implements Listener {
         this.customChatManager = customChatManager;
         this.composterNuuhManager = composterNuuhManager;
         this.actionbarHandler = actionbarHandler;
+        this.audioSystemListener = audioSystemListener;
+        this.restrictionsManager = restrictionsManager;
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPlayerInteract(PlayerInteractEvent event) {
         anvilRepairManager.onPlayerInteract(event);
+        audioSystemListener.onInteract(event);
+        restrictionsManager.onInteract(event);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onRestrictionsDamage(EntityDamageEvent event) {
+        restrictionsManager.onDamage(event);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onRestrictionsPlace(BlockPlaceEvent event) {
+        restrictionsManager.onPlace(event);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onRestrictionsIgnite(BlockIgniteEvent event) {
+        restrictionsManager.onBlockIgnite(event);
+    }
+
+    @EventHandler
+    public void onBlockBreak(BlockBreakEvent event) {
+        audioSystemListener.onBreak(event);
+    }
+
+    @EventHandler
+    public void onEntityExplode(EntityExplodeEvent event) {
+        audioSystemListener.onEntityExplode(event);
+        restrictionsManager.onEntityExplode(event);
+    }
+
+    @EventHandler
+    public void onBlockExplode(BlockExplodeEvent event) {
+        audioSystemListener.onBlockExplode(event);
+        restrictionsManager.onBlockExplode(event);
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
@@ -93,6 +143,7 @@ public class EventHandlerLTS implements Listener {
         Player player = event.getPlayer();
         scaleManager.restoreScale(player);
         customChatManager.onJoin(event);
+        restrictionsManager.onJoin(event);
         jlLogger.logJoin(player.getName());
 
         String silentJoinPath = "silent_join." + player.getUniqueId();
@@ -111,11 +162,8 @@ public class EventHandlerLTS implements Listener {
 
             Bukkit.getScheduler().runTaskLater(plugin, () -> {
                 if (player.isOnline()) {
-                    String message = ((LifetimeServer) plugin).getLanguage()
-                            .getString("messages.server-lock.join-kick",
-                                    "&cThe server is currently locked. Try again later.");
-                    player.kick(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer
-                            .legacyAmpersand().deserialize(message));
+                    player.kick(messages.component(player, "server-lock.join-kick",
+                            "&cThe server is currently locked. Try again later.", java.util.Map.of()));
                 }
             }, 1L);
         }

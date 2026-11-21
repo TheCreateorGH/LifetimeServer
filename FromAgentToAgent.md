@@ -17,6 +17,11 @@ especially details that are easy to miss or expensive to rediscover.
 Add current, actionable notes here. Prefer concise entries with a date or task
 reference when the information is temporary.
 
+- 2026-11-21: `/restrictions` (also alias `/pvp-restrict`) is temporarily a
+  debug command that prints only the `pvp-restrictions` namespace from the selected
+  language file; placeholders are rendered as `VARIABLE`. It reads the YAML directly
+  because the runtime translation map was unreliable for this debug path. This
+  behavior is intentionally debugging-only.
 - 2026-11-10: All Bukkit event annotations and event registration belong in
   `EventHandlerLTS` only. Managers and utilities expose delegated methods but
   must not implement/register listeners themselves.
@@ -32,7 +37,38 @@ reference when the information is temporary.
 Record non-obvious constraints, compatibility decisions, or pitfalls here.
 Include the affected files or feature area when useful.
 
-- None recorded.
+- 2026-11-14: Messaging now loads `src/main/resources/lang/*.yml` into a shared
+  `MessageSender` translation source registered with Adventure `GlobalTranslator`.
+  Player selections persist at `language.players.<uuid>` and `/lts-lang` uses
+  the available language filenames; placeholders remain `{name}`-style.
+  `./gradlew clean test --no-daemon` passed after the change.
+- 2026-11-14: Flattened redundant `messages` and `customchat.messages` language
+  namespaces. Startup migrates old language/config paths before loading translations;
+  `./gradlew test --no-daemon` passes.
+- 2026-11-15: Added the isolated `audio` module. It loads only when the
+  `voicechat` service is enabled, persists systems in `audiosystems.yml`, and
+  delegates Bukkit event annotations through `EventHandlerLTS`. `./gradlew test
+  --no-daemon` passes. The decoder uses Java Sound; MP3 support depends on an
+  installed Java Sound provider, while WAV is supported by the JDK.
+- 2026-11-15: Fixed `MessageSender` always displaying fallback output by
+  rendering loaded language YAML directly after placeholder replacement.
+  Verified with `./gradlew test --no-daemon`; the isolated test server runs in
+  screen session `tmc` on port 25566. Do not touch the separate `minecraft`
+  screen.
+- 2026-11-16: Audio integration uses Simple Voice Chat's
+  `BukkitVoicechatService` and registers a `VoicechatPlugin`; the server API is
+  received through `initialize(VoicechatApi)`. Startup retries readiness for
+  up to 10 seconds because voicechat completes plugin initialization after
+  LifetimeServer enables.
+- 2026-11-20: Custom Disc playback now includes the master jukebox as a
+  locational VoiceChat channel, not only configured note-block speakers.
+  CustomDiscResolver accepts WAV, MP3, FLAC, and OGG references; track lookup
+  prefers the live CustomDiscs plugin data folder. Playback stays active while
+  decoding and sending frames, and cancellation is propagated to async tasks.
+- 2026-11-20: CustomDiscs remote/local packet forwarding is registered through
+  the public LavaPlayerManager PacketConsumer API, so encoded packets are sent
+  to configured extra speaker note blocks. Vanilla music discs are marked active
+  but cannot be relayed by the server because they have no server-side PCM stream.
 
 ## Handoff checklist
 

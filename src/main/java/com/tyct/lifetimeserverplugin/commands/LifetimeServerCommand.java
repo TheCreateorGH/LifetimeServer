@@ -25,22 +25,22 @@ public final class LifetimeServerCommand implements CommandExecutor, TabComplete
     public boolean onCommand(
             CommandSender sender, Command command, String label, String[] args) {
         if (args.length == 0 || args[0].equalsIgnoreCase("help")) {
-            messages.send(sender, "messages.lts.help", "&e/lts reload &f- Reload LifetimeServer configuration");
+            messages.send(sender, "lts.help", "&e/lts reload &f- Reload LifetimeServer configuration");
             return true;
         }
 
         if (args[0].equalsIgnoreCase("reload")) {
             if (!sender.hasPermission(RELOAD_PERMISSION)) {
-                messages.send(sender, "messages.no-permission", "&cYou do not have permission to use this command.");
+                messages.send(sender, "no-permission", "&cYou do not have permission to use this command.");
                 return true;
             }
 
             plugin.reloadPlugin();
-            messages.send(sender, "messages.lts.reload", "&aLifetimeServer configuration reloaded.");
+            messages.send(sender, "lts.reload", "&aLifetimeServer configuration reloaded.");
             return true;
         }
 
-        messages.send(sender, "messages.lts.usage", "&cUsage: /lts [help|reload]");
+        messages.send(sender, "lts.usage", "&cUsage: /lts [help|reload]");
         return true;
     }
 

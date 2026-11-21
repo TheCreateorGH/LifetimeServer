@@ -5,8 +5,10 @@ import com.tyct.lifetimeserverplugin.commands.FreezeCommand;
 import com.tyct.lifetimeserverplugin.commands.HelpCommand;
 import com.tyct.lifetimeserverplugin.commands.LifetimeServerCommand;
 import com.tyct.lifetimeserverplugin.commands.LockServerCommand;
+import com.tyct.lifetimeserverplugin.commands.LanguageCommand;
 import com.tyct.lifetimeserverplugin.commands.CustomChatCommand;
 import com.tyct.lifetimeserverplugin.commands.RestartInCommand;
+import com.tyct.lifetimeserverplugin.commands.RestrictionsCommand;
 import com.tyct.lifetimeserverplugin.commands.SilentJoinCommand;
 import com.tyct.lifetimeserverplugin.commands.SaferoomCommand;
 import com.tyct.lifetimeserverplugin.commands.ScaleCommand;
@@ -17,9 +19,14 @@ import com.tyct.lifetimeserverplugin.manager.ServerLockManager;
 import com.tyct.lifetimeserverplugin.manager.ScaleManager;
 import com.tyct.lifetimeserverplugin.utils.ActionbarHandler;
 import com.tyct.lifetimeserverplugin.utils.PlayerJLLogger;
+import com.tyct.lifetimeserverplugin.utils.MessageSender;
 import com.tyct.lifetimeserverplugin.manager.CustomChatManager;
 import com.tyct.lifetimeserverplugin.manager.SaferoomManager;
 import com.tyct.lifetimeserverplugin.manager.ComposterNuuhManager;
+import com.tyct.lifetimeserverplugin.manager.RestrictionsManager;
+import com.tyct.lifetimeserverplugin.audio.AudioSystemCommand;
+import com.tyct.lifetimeserverplugin.audio.AudioSystemListener;
+import com.tyct.lifetimeserverplugin.audio.AudioSystemModule;
 
 import java.io.File;
 import java.io.IOException;
@@ -35,16 +42,20 @@ public final class LifetimeServer extends JavaPlugin {
     private CustomChatManager customChatManager;
     private ComposterNuuhManager composterNuuhManager;
     private SaferoomManager saferoomManager;
-    private FileConfiguration language;
+    private MessageSender messageSender;
+    private AudioSystemModule audioSystemModule;
+    private RestrictionsManager restrictionsManager;
 
-    @SuppressWarnings("null")
     @Override
     public void onEnable() {
         saveDefaultConfig();
-        saveResource("lang.yml", false);
-        reloadLanguage();
+        migrateLegacyLanguageFile();
+        saveResource("lang/en.yml", false);
+        migrateLanguageStructure();
         migrateMessagesToLanguage();
         reloadConfig();
+        messageSender = new MessageSender(this);
+        messageSender.reload();
 
         actionbarHandler = ActionbarHandler.get(this);
         customChatManager = new CustomChatManager(this, actionbarHandler);
@@ -55,6 +66,9 @@ public final class LifetimeServer extends JavaPlugin {
         PlayerJLLogger jlLogger = new PlayerJLLogger();
         saferoomManager = new SaferoomManager(this);
         composterNuuhManager = new ComposterNuuhManager(this);
+        audioSystemModule = new AudioSystemModule(this);
+        audioSystemModule.enable();
+        restrictionsManager = new RestrictionsManager(this, actionbarHandler);
 
         if (getCommand("freeze") != null) {
             FreezeCommand cmd = new FreezeCommand(freezeManager);
@@ -71,6 +85,16 @@ public final class LifetimeServer extends JavaPlugin {
             LifetimeServerCommand cmd = new LifetimeServerCommand(this);
             getCommand("lts").setExecutor(cmd);
             getCommand("lts").setTabCompleter(cmd);
+        }
+        if (getCommand("lts-lang") != null) {
+            LanguageCommand cmd = new LanguageCommand();
+            getCommand("lts-lang").setExecutor(cmd);
+            getCommand("lts-lang").setTabCompleter(cmd);
+        }
+        if (getCommand("restrictions") != null) {
+            RestrictionsCommand cmd = new RestrictionsCommand(restrictionsManager);
+            getCommand("restrictions").setExecutor(cmd);
+            getCommand("restrictions").setTabCompleter(cmd);
         }
         if (getCommand("restart-server") != null) {
             getCommand("restart-server").setExecutor(new RestartInCommand());
@@ -103,15 +127,27 @@ public final class LifetimeServer extends JavaPlugin {
         if (getCommand("scale") != null) {
             getCommand("scale").setExecutor(new ScaleCommand(scaleManager));
         }
+        if (getCommand("audiosystem") != null) {
+            AudioSystemCommand cmd = new AudioSystemCommand(audioSystemModule);
+            getCommand("audiosystem").setExecutor(cmd);
+            getCommand("audiosystem").setTabCompleter(cmd);
+        }
         getServer().getPluginManager().registerEvents(new EventHandlerLTS(
                 this, freezeManager, lockManager, jlLogger, scaleManager, anvilRepairManager,
-                customChatManager, composterNuuhManager, actionbarHandler), this);
+                customChatManager, composterNuuhManager, actionbarHandler,
+                new AudioSystemListener(audioSystemModule), restrictionsManager), this);
 
         getLogger().info("LifetimeServer has been enabled successfully!");
     }
 
     @Override
     public void onDisable() {
+        if (audioSystemModule != null) {
+            audioSystemModule.shutdown();
+        }
+        if (restrictionsManager != null) {
+            restrictionsManager.close();
+        }
         if (customChatManager != null) {
             customChatManager.close();
         }
@@ -124,13 +160,12 @@ public final class LifetimeServer extends JavaPlugin {
         getLogger().info("LifetimeServer has been disabled.");
     }
 
-    public FileConfiguration getLanguage() {
-        return language;
+    public MessageSender getMessageSender() {
+        return messageSender;
     }
 
     public void reloadLanguage() {
-        File languageFile = new File(getDataFolder(), "lang.yml");
-        language = YamlConfiguration.loadConfiguration(languageFile);
+        messageSender.reload();
     }
 
     public void reloadPlugin() {
@@ -151,11 +186,14 @@ public final class LifetimeServer extends JavaPlugin {
         boolean migrated = false;
         ConfigurationSection messages = getConfig().getConfigurationSection("messages");
         if (messages != null) {
+            File languageFile = new File(getDataFolder(), "lang/en.yml");
+            FileConfiguration language = YamlConfiguration.loadConfiguration(languageFile);
             for (String key : messages.getKeys(true)) {
                 if (!messages.isConfigurationSection(key)) {
-                    language.set("messages." + key, messages.get(key));
+                    language.set(key, messages.get(key));
                 }
             }
+            saveLanguage(languageFile, language);
             getConfig().set("messages", null);
             migrated = true;
         }
@@ -163,24 +201,88 @@ public final class LifetimeServer extends JavaPlugin {
         ConfigurationSection customChatMessages =
                 getConfig().getConfigurationSection("customchat.messages");
         if (customChatMessages != null) {
+            File languageFile = new File(getDataFolder(), "lang/en.yml");
+            FileConfiguration language = YamlConfiguration.loadConfiguration(languageFile);
             for (String key : customChatMessages.getKeys(true)) {
                 if (!customChatMessages.isConfigurationSection(key)) {
-                    language.set("customchat.messages." + key, customChatMessages.get(key));
+                    language.set("customchat." + key, customChatMessages.get(key));
                 }
             }
+
+            saveLanguage(languageFile, language);
             getConfig().set("customchat.messages", null);
             migrated = true;
         }
 
         if (migrated) {
             saveConfig();
-            saveResource("lang.yml", false);
-            try {
-                language.save(new File(getDataFolder(), "lang.yml"));
-            } catch (IOException exception) {
-                getLogger().log(Level.SEVERE, "Could not save migrated lang.yml.", exception);
+            getLogger().info("Migrated messages from config.yml into lang/en.yml.");
+        }
+    }
+
+    private void migrateLanguageStructure() {
+        File languageFile = new File(getDataFolder(), "lang/en.yml");
+        FileConfiguration language = YamlConfiguration.loadConfiguration(languageFile);
+        boolean migrated = false;
+
+        ConfigurationSection messages = language.getConfigurationSection("messages");
+        if (messages != null) {
+            for (String key : messages.getKeys(true)) {
+                if (!messages.isConfigurationSection(key) && !language.contains(key)) {
+                    language.set(key, messages.get(key));
+                    migrated = true;
+                }
             }
-            getLogger().info("Migrated messages from config.yml into lang.yml.");
+            language.set("messages", null);
+            migrated = true;
+        }
+
+        ConfigurationSection customChatMessages =
+                language.getConfigurationSection("customchat.messages");
+        if (customChatMessages != null) {
+            for (String key : customChatMessages.getKeys(true)) {
+                String target = "customchat." + key;
+                if (!customChatMessages.isConfigurationSection(key) && !language.contains(target)) {
+                    language.set(target, customChatMessages.get(key));
+                    migrated = true;
+                }
+            }
+            language.set("customchat.messages", null);
+            migrated = true;
+        }
+
+        if (migrated) {
+            saveLanguage(languageFile, language);
+            getLogger().info("Migrated nested language message paths.");
+        }
+    }
+
+    private void migrateLegacyLanguageFile() {
+        File legacy = new File(getDataFolder(), "lang.yml");
+        File target = new File(getDataFolder(), "lang/en.yml");
+        if (!legacy.exists() || target.exists()) {
+            return;
+        }
+        File parent = target.getParentFile();
+        if (parent != null && !parent.exists() && !parent.mkdirs()) {
+            getLogger().warning("Could not create language directory during migration.");
+            return;
+        }
+        try {
+            YamlConfiguration.loadConfiguration(legacy).save(target);
+            if (!legacy.delete()) {
+                getLogger().warning("Could not remove legacy lang.yml after migration.");
+            }
+        } catch (IOException exception) {
+            getLogger().log(Level.SEVERE, "Could not migrate legacy lang.yml.", exception);
+        }
+    }
+
+    private void saveLanguage(File file, FileConfiguration language) {
+        try {
+            language.save(file);
+        } catch (IOException exception) {
+            getLogger().log(Level.SEVERE, "Could not save migrated language file.", exception);
         }
     }
 }

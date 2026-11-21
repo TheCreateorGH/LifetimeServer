@@ -26,30 +26,30 @@ public class FreezeCommand implements CommandExecutor, TabCompleter {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (!sender.hasPermission("lts.freeze")) {
-            ms.send(sender, "messages.no-permission", "(fb) &cYou do not have permission to use this command.");
+            ms.send(sender, "no-permission", "&cYou do not have permission to use this command.");
             return true;
         }
 
         if (args.length < 1) {
-            ms.send(sender, "messages.freeze.usage", "(fb) &cUsage: /freeze <player>");
+            ms.send(sender, "freeze.usage", "&cUsage: /freeze <player>");
             return true;
         }
 
         Player target = Bukkit.getPlayer(args[0]);
         if (target == null) {
-            ms.send(sender, "messages.freeze.not-found", "&cPlayer not found or offline.");
+            ms.send(sender, "freeze.not-found", "&cPlayer not found or offline.");
             return true;
         }
 
         UUID uuid = target.getUniqueId();
         if (freezeManager.isFrozen(uuid)) {
             freezeManager.unfreezePlayer(uuid);
-            ms.send(sender, "messages.freeze.sender-unfrozen",
+            ms.send(sender, "freeze.sender-unfrozen",
                     "&a{name} &7can move again.",
                     Map.of("name", target.getName()));
         } else {
             freezeManager.freezePlayer(uuid);
-            ms.send(sender, "messages.freeze.sender-frozen",
+            ms.send(sender, "freeze.sender-frozen",
                     "&c{name} &7has been frozen.",
                     Map.of("name", target.getName()));
         }

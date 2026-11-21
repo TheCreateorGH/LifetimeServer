@@ -15,12 +15,16 @@ repositories {
     mavenCentral()
     maven(url = "https://repo.papermc.io/repository/maven-public/") {
         name = "papermc"
-  }
+    }
+    maven(url = "https://maven.maxhenkel.de/repository/public") {
+        name = "simpleVoiceChat"
+    }
 }
 
 
 dependencies {
     compileOnly("io.papermc.paper:paper-api:26.3.build.+")
+    compileOnly("de.maxhenkel.voicechat:voicechat-api:2.6.0")
     testImplementation("org.junit.jupiter:junit-jupiter-api:5.12.2")
     testRuntimeOnly("org.junit.jupiter:junit-jupiter-engine:5.12.2")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.12.2")

@@ -24,8 +24,8 @@ public class SilentJoinCommand implements CommandExecutor, TabCompleter {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String [] args) {
         if (!(sender instanceof ConsoleCommandSender)) {
-            ms.send(sender, "messages.silent-join.console-only",
-                "(fb) &cThis command can only be used from the console.");
+            ms.send(sender, "silent-join.console-only",
+                "&cThis command can only be used from the console.");
             return true;
         }
 
@@ -39,8 +39,8 @@ public class SilentJoinCommand implements CommandExecutor, TabCompleter {
         plugin.getConfig().set("silent_join." + player.getUniqueId(), true);
         plugin.saveConfig();
 
-        ms.send(sender, "messages.silent-join.success",
-            "(fb) &aThe next join message for &f{player} &awill be suppressed.",
+        ms.send(sender, "silent-join.success",
+            "&aThe next join message for &f{player} &awill be suppressed.",
             Map.of("player", playerName));
         return true;
     }

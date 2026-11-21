@@ -19,7 +19,7 @@ public class LockServerCommand implements CommandExecutor {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (!sender.hasPermission("lts.lockserver")) {
-            messages.send(sender, "messages.no-permission",
+            messages.send(sender, "no-permission",
                     "&cYou do not have permission to use this command.");
             return true;
         }
@@ -29,15 +29,15 @@ public class LockServerCommand implements CommandExecutor {
                 && !args[0].equalsIgnoreCase("on")
                 && !args[0].equalsIgnoreCase("off")
                 && !args[0].equalsIgnoreCase("status"))) {
-            messages.send(sender, "messages.server-lock.usage",
+            messages.send(sender, "server-lock.usage",
                     "&7Usage: &e/server-lock <on|off|status>");
             return true;
         }
 
         if (args.length == 0 || args[0].equalsIgnoreCase("status")) {
             messages.send(sender, lockManager.isLocked()
-                    ? "messages.server-lock.status-enabled"
-                    : "messages.server-lock.status-disabled",
+                    ? "server-lock.status-enabled"
+                    : "server-lock.status-disabled",
                     lockManager.isLocked()
                             ? "&7Status: &cenabled&7. Only players with bypass permission can join."
                             : "&7Status: &adisabled&7. All players can join.");
@@ -47,8 +47,8 @@ public class LockServerCommand implements CommandExecutor {
         boolean enabled = args[0].equalsIgnoreCase("on");
         lockManager.setLocked(enabled);
         messages.send(sender, enabled
-                ? "messages.server-lock.lock-on"
-                : "messages.server-lock.lock-off",
+                ? "server-lock.lock-on"
+                : "server-lock.lock-off",
                 enabled
                         ? "&cServer lock enabled. Only players with bypass permission can join."
                         : "&aServer lock disabled. All players can join.");

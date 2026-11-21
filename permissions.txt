@@ -4,5 +4,8 @@ lts.freeze
 lts.lockserver
 lts.lockserver.bypass
 lts.reload
+lts.language
 lts.restart
 lts.saferoom.admin
+lts.audiosystem
+lts.restrictions.admin
