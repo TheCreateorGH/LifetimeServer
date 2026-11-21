@@ -38,7 +38,7 @@ Original runtime: **Skript 2.17.1 + skript-yaml 1.7.2** on a Paper server (Minec
 | 14  | 3.9.6 | scripts/items/amethyst-waystone.sk   | Item + settings GUI            | n     |
 | 15  | 3.9.5 | scripts/items/harvest_hoe.sk         | Item                           | n     |
 | 16  | 3.10  | scripts/-disable-private-messages.sk | Block /msg etc. (**disabled**) | n     |
-| 18  | 3.12  | scripts/pvp-settings.sk              | Global protection modes        | w     |
+| 18  | 3.12  | scripts/pvp-settings.sk              | Global protection modes        | **y** |
 | 19  | 3.14  | scripts/restart-server.sk            | Restart countdown              | **y** |
 | 20  | 3.15  | scripts/setname.sk                   | Display names                  | n     |
 | 21  | 3.16  | scripts/silent-join.sk               | Silent join                    | **y** |
@@ -226,7 +226,7 @@ Modes (ordered): `unrestricted`, `pvp-disabled`, `grief-restricted`, `hazard-res
 - **Right-click (hazard/isolated/contact):** cancel lava_bucket (`Lava placement`), end_crystal (`End crystals`), powder_snow_bucket (`Powder snow placement`), tool named containing `Flint and Steel` (`Fire and flint`), tool named containing `Wind Charge` (`Wind charges`) — message template `&cSorry! <X> are/is disabled while the &e<mode> &cPvP restrictions mode is active.` (exact wording per item in source: "Lava placement is disabled", "End crystals are disabled", "Powder snow placement is disabled", "Fire and flint are disabled", "Wind charges are disabled").
   (Original matches Flint/Wind Charge by **custom name**, so vanilla unnamed flint/wind charges are NOT blocked – likely bug; 1:1 = keep, recommended = block by material.)
 - **Place (hazard/isolated/contact):** cancel TNT (`TNT placement`), powder snow (`Powder snow placement`), fire (`Fire placement`).
-- **Every 5 ticks (no-player-contact):** for each player push away every other player within 10 blocks: vector from other→self, length 1.5, y = 0.2; action bar via `ab_show(…, priority 30, 1 s)`: `&4Sorry! Please keep at least 10 blocks away from other players while emergency protection is active.`
+- **Every 5 ticks (no-player-contact):** detect which player has moved toward another player within the configurable `restrictions.emergency-distance` (default 10 blocks) and push only that approaching player away: vector from other→self, length 1.5, y = 0.2; stationary players are not pushed. Show the configured distance to the approaching player in the existing `restrictions.keep-distance` action bar.
 
 ### 3.13 pvp-choice.sk — Personal PvP opt-in
 Prefix `&8[&bPvP&8]`, perm `pvp-choice.admin`, cooldown 30 s, combat tag 30 s.

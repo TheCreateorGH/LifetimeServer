@@ -113,7 +113,7 @@ public class EventHandlerLTS implements Listener {
         restrictionsManager.onBlockExplode(event);
     }
 
-    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    @EventHandler(priority = EventPriority.HIGHEST)
     public void onPlayerConsume(PlayerItemConsumeEvent event) {
         composterNuuhManager.onPlayerConsume(event);
     }

@@ -1,11 +1,27 @@
 plugins {
     java
-    
+
     id("com.github.johnrengelman.shadow") version "8.1.1"
 }
 
-group = "com.tyct.lifetimeserverplugin"
-version = "0.1.0"
+fun resolveGitVersion(): String {
+    val tags = providers.exec {
+        commandLine("git", "tag", "--list")
+    }.standardOutput.asText.get().trim()
+    if (tags.isEmpty()) {
+        return "1.0.0-SNAPSHOT"
+    }
+
+    val described = providers.exec {
+        commandLine("git", "describe", "--tags", "--always")
+    }.standardOutput.asText.get().trim()
+    return described.removePrefix("v").ifEmpty {
+        "1.0.0-SNAPSHOT"
+    }
+}
+
+group = "com.tyct/lifetimeserverplugin"
+version = resolveGitVersion()
 
 java {
   toolchain.languageVersion.set(JavaLanguageVersion.of(25))

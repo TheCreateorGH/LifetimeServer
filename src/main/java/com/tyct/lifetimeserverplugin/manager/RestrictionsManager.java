@@ -2,9 +2,12 @@ package com.tyct.lifetimeserverplugin.manager;
 
 import com.tyct.lifetimeserverplugin.utils.ActionbarHandler;
 import com.tyct.lifetimeserverplugin.utils.MessageSender;
+import java.math.BigDecimal;
 import java.time.Duration;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.UUID;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.block.BlockExplodeEvent;
@@ -52,13 +55,20 @@ public final class RestrictionsManager implements AutoCloseable {
     }
 
     private static final String CONFIG_PATH = "restrictions.mode";
+    private static final String EMERGENCY_DISTANCE_CONFIG_PATH = "restrictions.emergency-distance";
+    private static final double DEFAULT_EMERGENCY_DISTANCE = 10.0;
     private static final Duration ACTIONBAR_DURATION = Duration.ofSeconds(1);
 
     private final JavaPlugin plugin;
     private final MessageSender messages;
     private final ActionbarHandler actionbars;
     private final BukkitTask emergencyTask;
+    private final Map<UUID, PreviousPosition> previousPositions = new HashMap<>();
     private Mode mode;
+    private double emergencyDistance;
+
+    private record PreviousPosition(String worldName, double x, double z) {
+    }
 
     public RestrictionsManager(JavaPlugin plugin, ActionbarHandler actionbars) {
         this.plugin = Objects.requireNonNull(plugin);
@@ -68,7 +78,9 @@ public final class RestrictionsManager implements AutoCloseable {
         if (mode == null) {
             mode = Mode.UNRESTRICTED;
         }
+        emergencyDistance = readEmergencyDistance();
         plugin.getConfig().set(CONFIG_PATH, mode.key());
+        plugin.getConfig().set(EMERGENCY_DISTANCE_CONFIG_PATH, emergencyDistance);
         plugin.saveConfig();
         emergencyTask = plugin.getServer().getScheduler().runTaskTimer(
                 plugin, this::enforceEmergencyDistance, 5L, 5L);
@@ -82,6 +94,22 @@ public final class RestrictionsManager implements AutoCloseable {
         this.mode = Objects.requireNonNull(mode);
         plugin.getConfig().set(CONFIG_PATH, mode.key());
         plugin.saveConfig();
+    }
+
+    public void reloadConfiguration() {
+        emergencyDistance = readEmergencyDistance();
+    }
+
+    private double readEmergencyDistance() {
+        double configured = plugin.getConfig().getDouble(
+                EMERGENCY_DISTANCE_CONFIG_PATH, DEFAULT_EMERGENCY_DISTANCE);
+        return configured > 0.0 ? configured : DEFAULT_EMERGENCY_DISTANCE;
+    }
+
+    private String emergencyDistanceLabel() {
+        return BigDecimal.valueOf(emergencyDistance)
+                .stripTrailingZeros()
+                .toPlainString();
     }
 
     public void onJoin(PlayerJoinEvent event) {
@@ -193,12 +221,22 @@ public final class RestrictionsManager implements AutoCloseable {
             return;
         }
         for (Player player : plugin.getServer().getOnlinePlayers()) {
+            PreviousPosition previous = previousPositions.get(player.getUniqueId());
+            double playerX = player.getLocation().getX();
+            double playerZ = player.getLocation().getZ();
             for (Player other : plugin.getServer().getOnlinePlayers()) {
                 if (player == other || !player.getWorld().equals(other.getWorld())) {
                     continue;
                 }
                 double distance = player.getLocation().distance(other.getLocation());
-                if (distance >= 10.0) {
+                if (distance >= emergencyDistance) {
+                    continue;
+                }
+                if (previous == null
+                        || !previous.worldName().equals(player.getWorld().getName())
+                        || !EmergencyDistancePolicy.isApproaching(
+                        previous.x(), previous.z(), playerX, playerZ,
+                        other.getLocation().getX(), other.getLocation().getZ())) {
                     continue;
                 }
                 Vector push = player.getLocation().toVector().subtract(other.getLocation().toVector());
@@ -209,9 +247,20 @@ public final class RestrictionsManager implements AutoCloseable {
                 player.setVelocity(push);
                 actionbars.showComponent(player,
                         messages.component(player, "restrictions.keep-distance",
-                                Map.of("distance", "10", "mode", mode.key())),
+                                Map.of("distance", emergencyDistanceLabel(), "mode", mode.key())),
                         30, ACTIONBAR_DURATION, true);
             }
+        }
+        previousPositions.keySet().retainAll(
+                plugin.getServer().getOnlinePlayers().stream()
+                        .map(Player::getUniqueId)
+                        .collect(java.util.stream.Collectors.toSet()));
+        for (Player player : plugin.getServer().getOnlinePlayers()) {
+            previousPositions.put(player.getUniqueId(),
+                    new PreviousPosition(
+                            player.getWorld().getName(),
+                            player.getLocation().getX(),
+                            player.getLocation().getZ()));
         }
     }
 

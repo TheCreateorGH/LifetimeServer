@@ -17,11 +17,14 @@ especially details that are easy to miss or expensive to rediscover.
 Add current, actionable notes here. Prefer concise entries with a date or task
 reference when the information is temporary.
 
-- 2026-11-21: `/restrictions` (also alias `/pvp-restrict`) is temporarily a
-  debug command that prints only the `pvp-restrictions` namespace from the selected
-  language file; placeholders are rendered as `VARIABLE`. It reads the YAML directly
-  because the runtime translation map was unreliable for this debug path. This
-  behavior is intentionally debugging-only.
+- 2026-11-21: `/restrictions` (also alias `/pvp-restrict`) uses restriction
+  modes, persisted configuration, and ordered tab completion. Build versions are
+  derived with `git describe --tags --always`, strip a leading `v`, and fall back
+  to `1.0.0-SNAPSHOT` when the repository has no tags.
+- 2026-11-21: Emergency restriction now tracks each player's recent location and
+  pushes only a player moving toward another player within the configured distance; stationary
+  players are not pushed. The distance is configurable through
+  `restrictions.emergency-distance` in config.yml and reloadable with `/lts reload`.
 - 2026-11-10: All Bukkit event annotations and event registration belong in
   `EventHandlerLTS` only. Managers and utilities expose delegated methods but
   must not implement/register listeners themselves.

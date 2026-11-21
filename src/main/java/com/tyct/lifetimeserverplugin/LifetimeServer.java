@@ -180,6 +180,9 @@ public final class LifetimeServer extends JavaPlugin {
         if (saferoomManager != null) {
             saferoomManager.reload();
         }
+        if (restrictionsManager != null) {
+            restrictionsManager.reloadConfiguration();
+        }
     }
 
     private void migrateMessagesToLanguage() {

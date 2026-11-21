@@ -4,6 +4,7 @@ language:
 
 restrictions:
   mode: unrestricted
+  emergency-distance: 10.0
 
 audio-system:
   default-range: 12.0

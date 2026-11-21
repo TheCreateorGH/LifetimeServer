@@ -1,5 +1,5 @@
 main: com.tyct.lifetimeserverplugin.LifetimeServer
-version: 0.2.0
+version: ${version}
 name: LifetimeServer
 author: TheCreateorYT
 description: All-Rounder Plugin for the LifetimeServer
