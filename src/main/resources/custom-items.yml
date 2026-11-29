@@ -1,0 +1,29 @@
+catalog:
+  title: "&8Custom Items"
+
+magnet:
+  range: 8
+
+stormbreaker:
+  cooldown-seconds: 8
+  blast-radius: 5
+  blast-damage: 14
+
+almost-sniper:
+  cooldown-seconds: 1
+  projectile-speed: 3.0
+  damage-per-block: 0.25
+
+harvest-hoe:
+  area-radius: 3
+
+waystone:
+  cooldown-seconds: 30
+  max-range: 500
+  blocks-per-xp: 25
+  minimum-xp: 5
+  maximum-xp: 40
+  cross-dimension-fee: 10
+  cross-dimension-enabled: true
+
+waypoints: {}

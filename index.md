@@ -30,12 +30,12 @@ Original runtime: **Skript 2.17.1 + skript-yaml 1.7.2** on a Paper server (Minec
 | 6   | 3.5   | scripts/help.sk                      | `/serverhelp`                  | **y** |
 | 7   | 3.6   | scripts/yeet.sk                      | `/yeet`                        | **y** |
 | 9   | 3.7   | scripts/item-wishes.sk               | Item wishes                    | n     |
-| 10  | 3.8   | scripts/custom-items.sk              | `/citems` catalog              | n     |
-| 11  | 3.9.3 | scripts/items/stormbreaker.sk        | Item                           | n     |
-| 12  | 3.9.4 | scripts/items/almost_sniper.sk       | Item                           | n     |
-| 13  | 3.9.2 | scripts/items/magnet.sk              | Item + settings GUI            | n     |
-| 14  | 3.9.6 | scripts/items/amethyst-waystone.sk   | Item + settings GUI            | n     |
-| 15  | 3.9.5 | scripts/items/harvest_hoe.sk         | Item                           | n     |
+| 10  | 3.8   | scripts/custom-items.sk              | `/citems` catalog              | **y** |
+| 11  | 3.9.3 | scripts/items/stormbreaker.sk        | Item                           | **y** |
+| 12  | 3.9.4 | scripts/items/almost_sniper.sk       | Item                           | **y** |
+| 13  | 3.9.2 | scripts/items/magnet.sk              | Item; settings deferred        | **y** |
+| 14  | 3.9.6 | scripts/items/amethyst-waystone.sk   | Item; settings deferred        | **y** |
+| 15  | 3.9.5 | scripts/items/harvest_hoe.sk         | Item                           | **y** |
 | 18  | 3.12  | scripts/pvp-settings.sk              | Global protection modes        | **y** |
 | 19  | 3.14  | scripts/restart-server.sk            | Restart countdown              | **y** |
 | 20  | 3.15  | scripts/setname.sk                   | Display names                  | n     |

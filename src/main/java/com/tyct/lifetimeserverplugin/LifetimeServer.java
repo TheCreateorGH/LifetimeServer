@@ -29,6 +29,11 @@ import com.tyct.lifetimeserverplugin.manager.NoSnowManager;
 import com.tyct.lifetimeserverplugin.audio.AudioSystemCommand;
 import com.tyct.lifetimeserverplugin.audio.AudioSystemListener;
 import com.tyct.lifetimeserverplugin.audio.AudioSystemModule;
+import com.tyct.lifetimeserverplugin.customitems.CustomItemFactory;
+import com.tyct.lifetimeserverplugin.customitems.CustomItemsConfig;
+import com.tyct.lifetimeserverplugin.customitems.CustomItemsManager;
+import com.tyct.lifetimeserverplugin.commands.CustomItemsCommand;
+import com.tyct.lifetimeserverplugin.commands.WaystoneCommand;
 
 import java.io.File;
 import java.io.IOException;
@@ -48,6 +53,8 @@ public final class LifetimeServer extends JavaPlugin {
     private AudioSystemModule audioSystemModule;
     private RestrictionsManager restrictionsManager;
     private NoSnowManager noSnowManager;
+    private CustomItemsManager customItemsManager;
+    private CustomItemsConfig customItemsConfig;
 
     @Override
     public void onEnable() {
@@ -73,6 +80,12 @@ public final class LifetimeServer extends JavaPlugin {
         audioSystemModule = new AudioSystemModule(this);
         audioSystemModule.enable();
         restrictionsManager = new RestrictionsManager(this, actionbarHandler);
+        customItemsConfig = new CustomItemsConfig(this);
+        CustomItemFactory customItemFactory = new CustomItemFactory(this, customItemsConfig);
+        customItemsManager = new CustomItemsManager(
+                this, customItemsConfig, customItemFactory, restrictionsManager);
+        CustomItemsCommand customItemsCommand =
+                new CustomItemsCommand(customItemFactory);
 
         if (getCommand("freeze") != null) {
             FreezeCommand cmd = new FreezeCommand(freezeManager);
@@ -141,10 +154,20 @@ public final class LifetimeServer extends JavaPlugin {
             getCommand("audiosystem").setExecutor(cmd);
             getCommand("audiosystem").setTabCompleter(cmd);
         }
+        if (getCommand("citems") != null) {
+            getCommand("citems").setExecutor(customItemsCommand);
+            getCommand("citems").setTabCompleter(customItemsCommand);
+        }
+        if (getCommand("waystone") != null) {
+            WaystoneCommand cmd = new WaystoneCommand(customItemsManager);
+            getCommand("waystone").setExecutor(cmd);
+            getCommand("waystone").setTabCompleter(cmd);
+        }
         getServer().getPluginManager().registerEvents(new EventHandlerLTS(
                 this, freezeManager, lockManager, jlLogger, scaleManager, anvilRepairManager,
                 customChatManager, composterNuuhManager, actionbarHandler,
-                new AudioSystemListener(audioSystemModule), restrictionsManager, noSnowManager), this);
+                new AudioSystemListener(audioSystemModule), restrictionsManager, noSnowManager,
+                customItemsManager, customItemsCommand), this);
 
         getLogger().info("LifetimeServer has been enabled successfully!");
     }
@@ -159,6 +182,9 @@ public final class LifetimeServer extends JavaPlugin {
         }
         if (customChatManager != null) {
             customChatManager.close();
+        }
+        if (customItemsManager != null) {
+            customItemsManager.close();
         }
         if (composterNuuhManager != null) {
             composterNuuhManager.close();
@@ -194,6 +220,9 @@ public final class LifetimeServer extends JavaPlugin {
         }
         if (restrictionsManager != null) {
             restrictionsManager.reloadConfiguration();
+        }
+        if (customItemsConfig != null) {
+            customItemsConfig.reload();
         }
     }
 

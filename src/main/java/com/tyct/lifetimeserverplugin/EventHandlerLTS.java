@@ -12,6 +12,8 @@ import com.tyct.lifetimeserverplugin.utils.ActionbarHandler;
 import com.tyct.lifetimeserverplugin.utils.PlayerJLLogger;
 import com.tyct.lifetimeserverplugin.utils.MessageSender;
 import com.tyct.lifetimeserverplugin.audio.AudioSystemListener;
+import com.tyct.lifetimeserverplugin.customitems.CustomItemsManager;
+import com.tyct.lifetimeserverplugin.commands.CustomItemsCommand;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -35,6 +37,12 @@ import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.block.BlockIgniteEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.block.EntityBlockFormEvent;
+import org.bukkit.event.enchantment.EnchantItemEvent;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.ProjectileHitEvent;
+import org.bukkit.event.entity.ProjectileLaunchEvent;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryDragEvent;
 
 import io.papermc.paper.event.player.AsyncChatEvent;
 
@@ -54,6 +62,8 @@ public class EventHandlerLTS implements Listener {
     private final AudioSystemListener audioSystemListener;
     private final RestrictionsManager restrictionsManager;
     private final NoSnowManager noSnowManager;
+    private final CustomItemsManager customItemsManager;
+    private final CustomItemsCommand customItemsCommand;
 
     public EventHandlerLTS(
             JavaPlugin plugin,
@@ -67,7 +77,9 @@ public class EventHandlerLTS implements Listener {
             ActionbarHandler actionbarHandler,
             AudioSystemListener audioSystemListener,
             RestrictionsManager restrictionsManager,
-            NoSnowManager noSnowManager) {
+            NoSnowManager noSnowManager,
+            CustomItemsManager customItemsManager,
+            CustomItemsCommand customItemsCommand) {
         this.plugin = plugin;
         this.freezeManager = freezeManager;
         this.lockManager = lockManager;
@@ -80,6 +92,8 @@ public class EventHandlerLTS implements Listener {
         this.audioSystemListener = audioSystemListener;
         this.restrictionsManager = restrictionsManager;
         this.noSnowManager = noSnowManager;
+        this.customItemsManager = customItemsManager;
+        this.customItemsCommand = customItemsCommand;
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
@@ -95,6 +109,7 @@ public class EventHandlerLTS implements Listener {
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPlayerInteract(PlayerInteractEvent event) {
+        customItemsManager.onPlayerInteract(event);
         anvilRepairManager.onPlayerInteract(event);
         audioSystemListener.onInteract(event);
         restrictionsManager.onInteract(event);
@@ -102,11 +117,17 @@ public class EventHandlerLTS implements Listener {
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onRestrictionsDamage(EntityDamageEvent event) {
+        if (event instanceof EntityDamageByEntityEvent byEntity) {
+            customItemsManager.onEntityDamage(byEntity);
+        } else {
+            customItemsManager.onEntityDamageEvent(event);
+        }
         restrictionsManager.onDamage(event);
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onRestrictionsPlace(BlockPlaceEvent event) {
+        customItemsManager.onBlockPlace(event);
         restrictionsManager.onPlace(event);
     }
 
@@ -117,11 +138,13 @@ public class EventHandlerLTS implements Listener {
 
     @EventHandler
     public void onBlockBreak(BlockBreakEvent event) {
+        customItemsManager.onBlockBreak(event);
         audioSystemListener.onBreak(event);
     }
 
     @EventHandler
     public void onEntityExplode(EntityExplodeEvent event) {
+        customItemsManager.onEntityExplode(event);
         audioSystemListener.onEntityExplode(event);
         restrictionsManager.onEntityExplode(event);
     }
@@ -135,6 +158,31 @@ public class EventHandlerLTS implements Listener {
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onPlayerConsume(PlayerItemConsumeEvent event) {
         composterNuuhManager.onPlayerConsume(event);
+    }
+
+    @EventHandler
+    public void onProjectileLaunch(ProjectileLaunchEvent event) {
+        customItemsManager.onProjectileLaunch(event);
+    }
+
+    @EventHandler
+    public void onProjectileHit(ProjectileHitEvent event) {
+        customItemsManager.onProjectileHit(event);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onEnchant(EnchantItemEvent event) {
+        customItemsManager.onEnchant(event);
+    }
+
+    @EventHandler
+    public void onInventoryClick(InventoryClickEvent event) {
+        customItemsCommand.onInventoryClick(event);
+    }
+
+    @EventHandler
+    public void onInventoryDrag(InventoryDragEvent event) {
+        customItemsCommand.onInventoryDrag(event);
     }
 
     @EventHandler(priority = EventPriority.HIGHEST)
@@ -190,6 +238,7 @@ public class EventHandlerLTS implements Listener {
 
     @EventHandler
     public void onPlayerLQuit(PlayerQuitEvent event) {
+        customItemsManager.onPlayerQuit(event);
         customChatManager.onQuit(event);
         actionbarHandler.onPlayerQuit(event);
 

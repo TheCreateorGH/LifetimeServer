@@ -17,6 +17,12 @@ especially details that are easy to miss or expensive to rediscover.
 Add current, actionable notes here. Prefer concise entries with a date or task
 reference when the information is temporary.
 
+- 2026-11-29: Custom items phase added `/citems`, PDC-backed item definitions,
+  dropped-item crafting, and core Magnet/Stormbreaker/Almost Sniper/Harvest
+  Hoe/Waystone behavior. Dedicated runtime state is in `custom-items.yml`.
+  Magnet and Waystone settings GUIs/commands are intentionally not implemented;
+  `/waystone reset` and `/waystone teleport` are available.
+
 - 2026-11-21: `/restrictions` (also alias `/pvp-restrict`) uses restriction
   modes, persisted configuration, and ordered tab completion. Build versions are
   derived with `git describe --tags --always`, strip a leading `v`, and fall back

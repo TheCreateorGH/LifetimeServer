@@ -10,3 +10,6 @@ lts.saferoom.admin
 lts.audiosystem
 lts.restrictions.admin
 lts.nosnow
+lts.customitems.view
+lts.customitems.admin
+lts.waystone.admin

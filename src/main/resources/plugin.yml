@@ -69,6 +69,13 @@ commands:
     description: Manage command-driven multi-speaker audio systems
     permission: lts.audiosystem
     usage: /audiosystem <create|remove|list|info|edit>
+  citems:
+    description: Open the custom item catalog
+    permission: lts.customitems.view
+    usage: /citems
+  waystone:
+    description: Teleport or reset an Amethyst Waystone
+    usage: /waystone [teleport|reset]
 permissions:
   lts.customchat.admin:
     description: Manage custom chat configuration
@@ -105,4 +112,13 @@ permissions:
     default: op
   lts.nosnow:
     description: Manage blocks that should remain free of snow
+    default: op
+  lts.customitems.view:
+    description: View the custom item catalog
+    default: true
+  lts.customitems.admin:
+    description: Take preview items from the custom item catalog
+    default: op
+  lts.waystone.admin:
+    description: Reset Amethyst Waystone destinations
     default: op
