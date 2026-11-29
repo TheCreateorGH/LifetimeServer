@@ -11,8 +11,7 @@ Original runtime: **Skript 2.17.1 + skript-yaml 1.7.2** on a Paper server (Minec
 
 ## 0. How to read the file names
 
-- **A leading `-` disables a Skript script.** So `-disable-private-messages.sk` and `minigames-world/-fix-teleports-minigameworld.sk` were **disabled** in the original. `-ideas.md` / `-assistant-memory.md` are plain notes. Implement the disabled ones as **config toggles defaulting to `false`**.
-- `spleef.sk` is only a debug stub, not a real Spleef game (see §3.38).
+- **A leading `-` disables a Skript script.** `-ideas.md` and `-assistant-memory.md` are plain notes. Implement disabled scripts as **config toggles defaulting to `false`**.
 - Completed migrations are removed from `oldSkScripts`; the manifest below remains the source of truth for migration status.
 - Skript "options" (`{@name}`) → plugin constants/config.
 - Skript "every N ticks" → `BukkitScheduler` repeating tasks. "wait" → delayed task.
@@ -37,14 +36,11 @@ Original runtime: **Skript 2.17.1 + skript-yaml 1.7.2** on a Paper server (Minec
 | 13  | 3.9.2 | scripts/items/magnet.sk              | Item + settings GUI            | n     |
 | 14  | 3.9.6 | scripts/items/amethyst-waystone.sk   | Item + settings GUI            | n     |
 | 15  | 3.9.5 | scripts/items/harvest_hoe.sk         | Item                           | n     |
-| 16  | 3.10  | scripts/-disable-private-messages.sk | Block /msg etc. (**disabled**) | n     |
 | 18  | 3.12  | scripts/pvp-settings.sk              | Global protection modes        | **y** |
 | 19  | 3.14  | scripts/restart-server.sk            | Restart countdown              | **y** |
 | 20  | 3.15  | scripts/setname.sk                   | Display names                  | n     |
 | 21  | 3.16  | scripts/silent-join.sk               | Silent join                    | **y** |
 | 22  | 3.17  | scripts/settings.sk                  | `/settings` GUIs               | n     |
-| 23  | 3.18  | scripts/minigames-world/spleef.sk    | Area debug                     | n     |
-| 26  | 3.19  | scripts/airtime.sk                   | `/airtime`                     | n     |
 | 27  | 3.20  | scripts/server-lock.sk               | Lockdown                       | **y** |
 | 28  | 3.21  | scripts/freeze.sk                    | `/freeze`                      | **y** |
 | 29  | 3.22  | scripts/findblock.sk                 | `/findblock`                   | n     |
@@ -56,7 +52,7 @@ Original runtime: **Skript 2.17.1 + skript-yaml 1.7.2** on a Paper server (Minec
 | 35  | 3.27  | scripts/dnd.sk                       | Do Not Disturb                 | n     |
 | 36  | 3.28  | scripts/actionbar-manager.sk         | Action bar priority            | **y** |
 | 37  | 3.29  | scripts/front-follow.sk              | Front-follow tools             | n     |
-|     |       |                                      |                                | 13/34 |
+|     |       |                                      |                                | 14/30 |
 
 
 ---
@@ -206,9 +202,6 @@ Item consumption: `kill` the item entities (whole stack consumed, requires exact
 - **Settings GUI** `&8Amethyst Waystone Settings` (3 rows, perm `waystone.admin`): slot 4 amethyst shard `&5&lWaystone Settings`; 10 compass `&bRange: &f<n> blocks` (left +25, right −25, clamp 100–1000); 12 experience bottle `&eXP price: &f<n> blocks/XP` (±5, min 5); 14 gold nugget `&6Minimum XP: &f<n>` (±1, min 1, pushes max up if exceeded); 18 emerald `&aMaximum XP: &f<n>` (±1, ≥ min); 16 redstone `&cCross-dimensional travel: &aENABLED|&cDISABLED` lore `&7Extra fee: &e<n> XP` (click toggles); 22 arrow Back (→ admin settings). **Note slot 18 is the first slot of row 2 — layout oddity retained from original.**
 - Known quirk: waystone sets budding amethyst without drops; cooldown applies per waystone ID.
 
-### 3.10 -disable-private-messages.sk (**disabled by `-`**)
-On command: strip `/`; if in `{msg,tell,w,whisper,m,r}` or `minecraft:<same>` → cancel + `&cPrivate messaging commands are disabled.` Implement as config `block-private-messages: false`.
-
 ### 3.12 pvp-settings.sk — Global protection modes
 Variable `{pvp_restrict_mode}` default `unrestricted`. Options: perm `pvp-settings.admin` (**declared but `/pvp-restrict` checks `executor has permission`**), no-perm msg `&cYou do not have permission to use this command.`, prefix `&8[&cPvP-Protect&8]`.
 Modes (ordered): `unrestricted`, `pvp-disabled`, `grief-restricted`, `hazard-restricted`, `damage-isolated`, `no-player-contact`.
@@ -266,14 +259,6 @@ Prefix `&8[&bSettings&8]`; admin perm `settings.admin`. Five menus; all filled w
 | Name colours                        | → §3.25 |                                                                                                                                                                                                                                                                                                                                                                                                |
 
 Mode clicks in the admin menu broadcast short variants of the `/pvp-restrict` messages (see `settings.sk`) and reopen the menu. Non-admin click in Admin menu → close + `&cYou do not have permission to do that.` Copy lore/message strings from `settings.sk`.
-
-### 3.18 minigames-world
-- **spleef.sk (stub, not Spleef):** options `posStart` = `location(20, 42, 135, "minigames")`, `posEnd` = `location(9, 40, 148, "minigames")`. `isInArea(player)` returns true if x ≥ start.x AND x ≤ end.x AND y ≥ start.y AND y ≤ end.y AND z ≥ start.z AND z ≤ end.z (**note: start x=20 > end x=9, so the inequality can never be true → bug**; correct impl should normalise min/max). Prints debug broadcasts `X-coordinate is within range` etc. `/checkPosition` broadcasts `Position 1: …`, `Position 2: …`, then the result.
-- **-fix-teleports-minigameworld.sk (disabled):** options `main_world: "mainworld"`, `minigame_world: "minigames"`. On teleport: leaving mainworld to another world saves `{last_location::uuid}`; entering minigames forces target to (0.5, 0, 0.5) with same yaw/pitch; entering mainworld restores last location. Make config toggle `minigame-teleport-fix: false`.
-- **minigame-ideas.md:** design doc (see §3.38). The `/spleef …` command set (`setlobby`, `setspawn <1-6>`, `join`, `leave`, `status`, `start`, `stop`, perm `spleef.admin`, WorldGuard region `spleef_arena` with `build` flags) is *documented but not implemented* in the zip.
-
-### 3.19 airtime.sk — `/airtime <player> <seconds>`
-Players; **op-only** (manual check; `&cOnly operators can use this command.`). Not self (`&cYou cannot select yourself.`); seconds >0 (`&cThe duration must be greater than 0 seconds.`); not already (`&cThat player is already in airtime.`). Saves location, teleports target to (0, 100000, 0) in same world, sender `&a<name> was sent into the air for <n> seconds.`, after N seconds teleport back if online and clear flag. Fall damage cancelled while flagged. (If target quits/dies the original has edge cases — flag persisted; clear on quit in plugin.)
 
 ### 3.20 server-lock.sk — `/server-lock [on|off|status]`
 Perm `lts.lockserver`; prefix `&8[&cServer Lock&8]`. Lock state defaults false. On join: players without `lts.lockserver.bypass` are kicked. Messages: `&cServer lock enabled. &7Only players with bypass permission may join.` / `&aServer lock disabled. &7All players may join.` / status enabled/disabled / usage `&7Usage: &e/server-lock <on|off|status>`. (Plugin improvement: use `AsyncPlayerPreLoginEvent`/`PlayerLoginEvent`.)
@@ -353,17 +338,13 @@ Option `frontfollow_distance: 3`. Commands (players; manual `op` check `&cOnly o
 - away: yaw = OP yaw, pitch = OP pitch; `&e<target> will now stay 3 blocks in front of you and face away from you.`; stop `&aFront-away stopped.`
 - Offline target auto-clears.
 
-### 3.30–3.32 Notes files (`-assistant-memory.md`, `-ideas.md`, `minigame-ideas.md`)
-Docs only, no runtime behaviour. PvP ideas still unimplemented: arenas/whitelist, `/duel`, offline-player admin, `/pvp on confirm`, stats. Minigame doc: lifecycle (Lobby → Prep → Countdown → Running → Ending → Cleanup), arena-namespaced state, Spleef/KotH/Tag/Hot Potato/Parkour/Sumo roadmap, WorldGuard region `spleef_arena` + `/spleef setlobby|setspawn|join|leave|status|start|stop` (perm `spleef.admin`) — documented, not implemented.
-
 ---
 
 ## 6. Known quirks in the original (decide 1:1 vs fix)
 
-- `spleef.sk` area check is inverted (start x 20 > end x 9) → never true; normalise min/max.
 - Item-wish `next-id` is not reloaded → IDs restart at 1; persist the counter.
 - Hazard blocking of Flint & Steel / Wind Charge matches custom **names**, not materials.
-- `/yeet`, `/findblock`, `/scale`, `/saferoom` etc. have no permission; `/airtime`, `/frontfollow|spin|away` use a hard `isOp()` check.
+- `/yeet`, `/findblock`, `/scale`, `/saferoom` etc. have no permission; `/frontfollow|spin|away` use a hard `isOp()` check.
 - Saferoom allowlist stores **names**, not UUIDs.
 - `indicator-interval-seconds` in customchat.yml is unused (indicator refreshes every 1 s).
 - `/group kick` doesn't verify same group; `/group-admin remove|disband` don't refresh tab names.
