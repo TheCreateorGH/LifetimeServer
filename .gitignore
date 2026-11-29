@@ -2,3 +2,6 @@
 .idea
 build
 out
+release
+.vscode
+oldSkScripts
