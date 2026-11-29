@@ -20,6 +20,11 @@ commands:
     aliases: [pvp-restrict]
     permission: lts.restrictions.admin
     usage: /restrictions <unrestricted|low|medium|high|isolated|emergency> [silent]
+  nosnow:
+    description: Prevent snow from forming above selected blocks
+    aliases: [snowfree]
+    permission: lts.nosnow
+    usage: /nosnow <add|remove|list> [block]
   freeze:
     description: Freeze a player in place
     permission: lts.freeze
@@ -97,4 +102,7 @@ permissions:
     default: op
   lts.restrictions.admin:
     description: Manage global restriction mode
+    default: op
+  lts.nosnow:
+    description: Manage blocks that should remain free of snow
     default: op

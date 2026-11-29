@@ -2,6 +2,8 @@ language:
   default: en
   players: {}
 
+no-snow-blocks: []
+
 restrictions:
   mode: unrestricted
   emergency-distance: 10.0

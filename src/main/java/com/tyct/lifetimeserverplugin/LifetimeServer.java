@@ -7,6 +7,7 @@ import com.tyct.lifetimeserverplugin.commands.LifetimeServerCommand;
 import com.tyct.lifetimeserverplugin.commands.LockServerCommand;
 import com.tyct.lifetimeserverplugin.commands.LanguageCommand;
 import com.tyct.lifetimeserverplugin.commands.CustomChatCommand;
+import com.tyct.lifetimeserverplugin.commands.NoSnowCommand;
 import com.tyct.lifetimeserverplugin.commands.RestartInCommand;
 import com.tyct.lifetimeserverplugin.commands.RestrictionsCommand;
 import com.tyct.lifetimeserverplugin.commands.SilentJoinCommand;
@@ -24,6 +25,7 @@ import com.tyct.lifetimeserverplugin.manager.CustomChatManager;
 import com.tyct.lifetimeserverplugin.manager.SaferoomManager;
 import com.tyct.lifetimeserverplugin.manager.ComposterNuuhManager;
 import com.tyct.lifetimeserverplugin.manager.RestrictionsManager;
+import com.tyct.lifetimeserverplugin.manager.NoSnowManager;
 import com.tyct.lifetimeserverplugin.audio.AudioSystemCommand;
 import com.tyct.lifetimeserverplugin.audio.AudioSystemListener;
 import com.tyct.lifetimeserverplugin.audio.AudioSystemModule;
@@ -45,6 +47,7 @@ public final class LifetimeServer extends JavaPlugin {
     private MessageSender messageSender;
     private AudioSystemModule audioSystemModule;
     private RestrictionsManager restrictionsManager;
+    private NoSnowManager noSnowManager;
 
     @Override
     public void onEnable() {
@@ -56,6 +59,7 @@ public final class LifetimeServer extends JavaPlugin {
         reloadConfig();
         messageSender = new MessageSender(this);
         messageSender.reload();
+        noSnowManager = new NoSnowManager(this);
 
         actionbarHandler = ActionbarHandler.get(this);
         customChatManager = new CustomChatManager(this, actionbarHandler);
@@ -96,6 +100,11 @@ public final class LifetimeServer extends JavaPlugin {
             getCommand("restrictions").setExecutor(cmd);
             getCommand("restrictions").setTabCompleter(cmd);
         }
+        if (getCommand("nosnow") != null) {
+            NoSnowCommand cmd = new NoSnowCommand(noSnowManager);
+            getCommand("nosnow").setExecutor(cmd);
+            getCommand("nosnow").setTabCompleter(cmd);
+        }
         if (getCommand("restart-server") != null) {
             getCommand("restart-server").setExecutor(new RestartInCommand());
         }
@@ -135,7 +144,7 @@ public final class LifetimeServer extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new EventHandlerLTS(
                 this, freezeManager, lockManager, jlLogger, scaleManager, anvilRepairManager,
                 customChatManager, composterNuuhManager, actionbarHandler,
-                new AudioSystemListener(audioSystemModule), restrictionsManager), this);
+                new AudioSystemListener(audioSystemModule), restrictionsManager, noSnowManager), this);
 
         getLogger().info("LifetimeServer has been enabled successfully!");
     }
@@ -171,6 +180,9 @@ public final class LifetimeServer extends JavaPlugin {
     public void reloadPlugin() {
         reloadConfig();
         reloadLanguage();
+        if (noSnowManager != null) {
+            noSnowManager.reloadConfiguration();
+        }
         if (customChatManager != null) {
             customChatManager.reloadConfiguration();
         }

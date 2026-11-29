@@ -5,6 +5,17 @@ language:
   usage: "&cUsage: /lts-lang <language>"
   changed: "&aLanguage changed to &e{language}&a."
 
+no-snow:
+  usage: "&cUsage: /nosnow <add|remove|list> [block]"
+  invalid-block: "&cThat is not a valid block material."
+  already-blocked: "&c{name} is already in the snow-free list."
+  not-blocked: "&c{name} is not in the snow-free list."
+  added: "&a{name} was added to the snow-free list."
+  removed: "&a{name} was removed from the snow-free list."
+  list-empty: "&7No blocks are configured to stay snow-free."
+  list-header: "&eSnow-free blocks (&f{count}&e):"
+  list-entry: "&7- &f{name}"
+
 lts:
   help: "&e/lts reload &f- Reload LifetimeServer configuration"
   reload: "&aLifetimeServer configuration reloaded."

@@ -372,3 +372,13 @@ Docs only, no runtime behaviour. PvP ideas still unimplemented: arenas/whitelist
 - `/pvp on <invalid duration>` leaves PvP enabled; GUI toggle ignores temp-PvP token.
 - Magnet / crafting watchers scan all dropped items every 2 ticks (perf).
 - Server lock kicks on join instead of at login.
+
+## 7. Plugin-only additions
+
+### No-snow blocks
+
+`/nosnow <add|remove|list> [block]` (alias `/snowfree`) persists a list of block
+materials in `no-snow-blocks` in `config.yml`. During weather-based block
+formation, new `snow` above a configured block is cancelled; existing snow is
+not removed, and entity-created block forms such as snow-golem trails remain
+unaffected. Requires `lts.nosnow`.

@@ -4,6 +4,7 @@ import com.tyct.lifetimeserverplugin.manager.FreezeManager;
 import com.tyct.lifetimeserverplugin.manager.AnvilRepairManager;
 import com.tyct.lifetimeserverplugin.manager.ComposterNuuhManager;
 import com.tyct.lifetimeserverplugin.manager.RestrictionsManager;
+import com.tyct.lifetimeserverplugin.manager.NoSnowManager;
 import com.tyct.lifetimeserverplugin.manager.CustomChatManager;
 import com.tyct.lifetimeserverplugin.manager.ScaleManager;
 import com.tyct.lifetimeserverplugin.manager.ServerLockManager;
@@ -13,10 +14,13 @@ import com.tyct.lifetimeserverplugin.utils.MessageSender;
 import com.tyct.lifetimeserverplugin.audio.AudioSystemListener;
 
 import org.bukkit.Bukkit;
+import org.bukkit.Material;
+import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.block.BlockFormEvent;
 import org.bukkit.event.player.PlayerCommandPreprocessEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerItemConsumeEvent;
@@ -30,6 +34,7 @@ import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.block.BlockIgniteEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.block.EntityBlockFormEvent;
 
 import io.papermc.paper.event.player.AsyncChatEvent;
 
@@ -48,6 +53,7 @@ public class EventHandlerLTS implements Listener {
     private final MessageSender messages = new MessageSender();
     private final AudioSystemListener audioSystemListener;
     private final RestrictionsManager restrictionsManager;
+    private final NoSnowManager noSnowManager;
 
     public EventHandlerLTS(
             JavaPlugin plugin,
@@ -60,7 +66,8 @@ public class EventHandlerLTS implements Listener {
             ComposterNuuhManager composterNuuhManager,
             ActionbarHandler actionbarHandler,
             AudioSystemListener audioSystemListener,
-            RestrictionsManager restrictionsManager) {
+            RestrictionsManager restrictionsManager,
+            NoSnowManager noSnowManager) {
         this.plugin = plugin;
         this.freezeManager = freezeManager;
         this.lockManager = lockManager;
@@ -72,6 +79,18 @@ public class EventHandlerLTS implements Listener {
         this.actionbarHandler = actionbarHandler;
         this.audioSystemListener = audioSystemListener;
         this.restrictionsManager = restrictionsManager;
+        this.noSnowManager = noSnowManager;
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onNoSnowBlockForm(BlockFormEvent event) {
+        if (event instanceof EntityBlockFormEvent
+                || event.getNewState().getType() != Material.SNOW) {
+            return;
+        }
+        if (noSnowManager.isBlocked(event.getBlock().getRelative(BlockFace.DOWN).getType())) {
+            event.setCancelled(true);
+        }
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
