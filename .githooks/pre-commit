@@ -1,0 +1,43 @@
+#!/bin/sh
+set -eu
+
+if [ -z "${LTS_VERSION:-}" ]; then
+    echo "Commit blocked: set LTS_VERSION to the next version (for example, v0.3.2)." >&2
+    exit 1
+fi
+
+python3 - "$LTS_VERSION" <<'PY'
+import re
+import subprocess
+import sys
+
+tag = sys.argv[1]
+pattern = re.compile(r"v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\Z")
+
+def version_tuple(value):
+    match = pattern.fullmatch(value)
+    if match is None:
+        raise SystemExit(f"Commit blocked: invalid version tag {value!r}; expected vMAJOR.MINOR.PATCH.")
+    return tuple(map(int, match.groups()))
+
+candidate = version_tuple(tag)
+tags = subprocess.check_output(
+    ["git", "tag", "--list"], text=True
+).splitlines()
+
+versions = []
+for existing in tags:
+    try:
+        versions.append((version_tuple(existing), existing))
+    except SystemExit as error:
+        raise SystemExit(f"Commit blocked: {error}")
+
+if versions:
+    highest, highest_tag = max(versions)
+    if candidate <= highest:
+        raise SystemExit(
+            f"Commit blocked: {tag} must be higher than the latest tag {highest_tag}."
+        )
+
+print(f"Validated next version tag: {tag}")
+PY

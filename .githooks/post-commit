@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+
+if [ -z "${LTS_VERSION:-}" ]; then
+    echo "Error: LTS_VERSION is missing; the new commit was not tagged." >&2
+    exit 1
+fi
+
+git tag "$LTS_VERSION" HEAD
+echo "Created version tag $LTS_VERSION."
