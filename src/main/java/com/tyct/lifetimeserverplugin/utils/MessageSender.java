@@ -103,6 +103,12 @@ public class MessageSender {
     }
 
     public void sendLanguageEntries(CommandSender target, String namespace) {
+        MessageSender shared = plugin.getMessageSender();
+        if (shared != null && shared != this) {
+            shared.sendLanguageEntries(target, namespace);
+            return;
+        }
+
         String language = defaultLanguage;
         if (target instanceof Player player) {
             language = plugin.getConfig().getString(
@@ -182,6 +188,10 @@ public class MessageSender {
 
     private Component render(
             String path, String fallback, Map<String, String> placeholders, CommandSender target) {
+        MessageSender shared = plugin.getMessageSender();
+        if (shared != null && shared != this) {
+            return shared.render(path, fallback, placeholders, target);
+        }
         return translate(path, fallback, placeholders, target instanceof Player player ? player : null);
     }
 
