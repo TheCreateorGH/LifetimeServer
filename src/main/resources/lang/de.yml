@@ -98,10 +98,10 @@ yeet:
 
 scale:
   player-only: "&cNur Spieler können diesen Befehl verwenden."
-  current: "&8[&dGröße&8] &7Dein aktueller Skalierungswert ist &e{scale}&7."
-  usage: "&8[&dGröße&8] &7Verwendung: &e/scale <0.1-16>"
-  invalid: "&8[&dGröße&8] &cDer Skalierungswert muss zwischen &e0.1 &cund &e16&c liegen."
-  success: "&8[&dGröße&8] &aDeine Größe beträgt jetzt &e{scale}&a. &7Bewegungsgeschwindigkeit und Sprunghöhe wurden proportional angepasst."
+  current: "&8[&dScale&8] &7Dein aktueller Skalierungswert ist &e{scale}&7."
+  usage: "&8[&dScale&8] &7Verwendung: &e/scale <0.1-16>"
+  invalid: "&8[&dScale&8] &cDer Skalierungswert muss zwischen &e0.1 &cund &e16&c liegen."
+  success: "&8[&dScale&8] &aDeine Größe beträgt jetzt &e{scale}&a. &7Bewegungsgeschwindigkeit und Sprunghöhe wurden proportional angepasst."
 
 audio-system:
   no-permission: "&cDu hast keine Berechtigung, diesen Befehl zu verwenden."

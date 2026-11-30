@@ -46,6 +46,8 @@ import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
 
+// REMOVE THIS AND THE LINE ABOVE BEFORE THE NEXT COMMIT, ITS JUST FOR GRADLEW TO BUILD THE NEWEST VERSION
+
 public final class LifetimeServer extends JavaPlugin {
     private ActionbarHandler actionbarHandler;
     private CustomChatManager customChatManager;
