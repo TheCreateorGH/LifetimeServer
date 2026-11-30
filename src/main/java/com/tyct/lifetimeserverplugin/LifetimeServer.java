@@ -34,6 +34,8 @@ import com.tyct.lifetimeserverplugin.customitems.CustomItemsConfig;
 import com.tyct.lifetimeserverplugin.customitems.CustomItemsManager;
 import com.tyct.lifetimeserverplugin.commands.CustomItemsCommand;
 import com.tyct.lifetimeserverplugin.commands.WaystoneCommand;
+import com.tyct.lifetimeserverplugin.commands.FindBlockCommand;
+import com.tyct.lifetimeserverplugin.manager.FindBlockManager;
 
 import java.io.File;
 import java.io.IOException;
@@ -55,6 +57,7 @@ public final class LifetimeServer extends JavaPlugin {
     private NoSnowManager noSnowManager;
     private CustomItemsManager customItemsManager;
     private CustomItemsConfig customItemsConfig;
+    private FindBlockManager findBlockManager;
 
     @Override
     public void onEnable() {
@@ -86,6 +89,7 @@ public final class LifetimeServer extends JavaPlugin {
                 this, customItemsConfig, customItemFactory, restrictionsManager);
         CustomItemsCommand customItemsCommand =
                 new CustomItemsCommand(customItemFactory);
+        findBlockManager = new FindBlockManager(this);
 
         if (getCommand("freeze") != null) {
             FreezeCommand cmd = new FreezeCommand(freezeManager);
@@ -163,17 +167,25 @@ public final class LifetimeServer extends JavaPlugin {
             getCommand("waystone").setExecutor(cmd);
             getCommand("waystone").setTabCompleter(cmd);
         }
+        if (getCommand("findblock") != null) {
+            FindBlockCommand cmd = new FindBlockCommand(findBlockManager);
+            getCommand("findblock").setExecutor(cmd);
+            getCommand("findblock").setTabCompleter(cmd);
+        }
         getServer().getPluginManager().registerEvents(new EventHandlerLTS(
                 this, freezeManager, lockManager, jlLogger, scaleManager, anvilRepairManager,
                 customChatManager, composterNuuhManager, actionbarHandler,
                 new AudioSystemListener(audioSystemModule), restrictionsManager, noSnowManager,
-                customItemsManager, customItemsCommand), this);
+                customItemsManager, customItemsCommand, findBlockManager), this);
 
         getLogger().info("LifetimeServer has been enabled successfully!");
     }
 
     @Override
     public void onDisable() {
+        if (findBlockManager != null) {
+            findBlockManager.close();
+        }
         if (audioSystemModule != null) {
             audioSystemModule.shutdown();
         }

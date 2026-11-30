@@ -76,6 +76,9 @@ commands:
   waystone:
     description: Teleport or reset an Amethyst Waystone
     usage: /waystone [teleport|reset]
+  findblock:
+    description: Search nearby for blocks and highlight matches
+    usage: /findblock <radius> <block>
 permissions:
   lts.customchat.admin:
     description: Manage custom chat configuration

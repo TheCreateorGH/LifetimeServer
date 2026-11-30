@@ -16,6 +16,18 @@ no-snow:
   list-header: "&eSchneefreie Blöcke (&f{count}&e):"
   list-entry: "&7- &f{name}"
 
+findblock:
+  player-only: "&cNur Spieler können diesen Befehl verwenden."
+  usage: "&cVerwendung: /findblock <radius> <block>"
+  radius-minimum: "&cDer Radius muss mindestens 1 betragen."
+  radius-maximum: "&cDer maximale Radius beträgt {maximum} Blöcke."
+  unknown-block: "&cUnbekannter Blocktyp: &f{block}"
+  searching: "&8[&bFindBlock&8] &7Suche im Radius &f{radius}&7 nach &f{block}&7..."
+  progress: "&8[&bFindBlock&8] &7Suche: &f{percent}% abgeschlossen"
+  highlight-progress: "&8[&bFindBlock&8] &7Markierungen werden angezeigt: &f{percent}%"
+  complete: "&8[&bFindBlock&8] &a&f{count} &aBlock/Blöcke gefunden. Markierung für 5 Sekunden."
+  complete-limited: "&8[&bFindBlock&8] &a&f{count} &aBlock/Blöcke gefunden. &f{highlighted}&a davon werden 5 Sekunden markiert."
+
 lts:
   help: "&e/lts reload &f- LifetimeServer-Konfiguration neu laden"
   reload: "&aLifetimeServer-Konfiguration neu geladen."

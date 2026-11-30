@@ -14,6 +14,7 @@ import com.tyct.lifetimeserverplugin.utils.MessageSender;
 import com.tyct.lifetimeserverplugin.audio.AudioSystemListener;
 import com.tyct.lifetimeserverplugin.customitems.CustomItemsManager;
 import com.tyct.lifetimeserverplugin.commands.CustomItemsCommand;
+import com.tyct.lifetimeserverplugin.manager.FindBlockManager;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -64,6 +65,7 @@ public class EventHandlerLTS implements Listener {
     private final NoSnowManager noSnowManager;
     private final CustomItemsManager customItemsManager;
     private final CustomItemsCommand customItemsCommand;
+    private final FindBlockManager findBlockManager;
 
     public EventHandlerLTS(
             JavaPlugin plugin,
@@ -79,7 +81,8 @@ public class EventHandlerLTS implements Listener {
             RestrictionsManager restrictionsManager,
             NoSnowManager noSnowManager,
             CustomItemsManager customItemsManager,
-            CustomItemsCommand customItemsCommand) {
+            CustomItemsCommand customItemsCommand,
+            FindBlockManager findBlockManager) {
         this.plugin = plugin;
         this.freezeManager = freezeManager;
         this.lockManager = lockManager;
@@ -94,6 +97,7 @@ public class EventHandlerLTS implements Listener {
         this.noSnowManager = noSnowManager;
         this.customItemsManager = customItemsManager;
         this.customItemsCommand = customItemsCommand;
+        this.findBlockManager = findBlockManager;
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
@@ -238,6 +242,7 @@ public class EventHandlerLTS implements Listener {
 
     @EventHandler
     public void onPlayerLQuit(PlayerQuitEvent event) {
+        findBlockManager.onPlayerQuit(event.getPlayer());
         customItemsManager.onPlayerQuit(event);
         customChatManager.onQuit(event);
         actionbarHandler.onPlayerQuit(event);

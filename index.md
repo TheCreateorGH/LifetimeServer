@@ -43,7 +43,7 @@ Original runtime: **Skript 2.17.1 + skript-yaml 1.7.2** on a Paper server (Minec
 | 22  | 3.17  | scripts/settings.sk                  | `/settings` GUIs               | n     |
 | 27  | 3.20  | scripts/server-lock.sk               | Lockdown                       | **y** |
 | 28  | 3.21  | scripts/freeze.sk                    | `/freeze`                      | **y** |
-| 29  | 3.22  | scripts/findblock.sk                 | `/findblock`                   | n     |
+| 29  | 3.22  | scripts/findblock.sk                 | `/findblock`                   | **y** |
 | 30  | 3.13  | scripts/pvp-choice.sk                | Personal PvP opt-in            | n     |
 | 31  | 3.23  | scripts/anvil-repair.sk              | Iron repairs anvil             | **y** |
 | 32  | 3.24  | scripts/groups.sk                    | Groups + tab names             | n     |
@@ -267,7 +267,7 @@ Perm `lts.lockserver`; prefix `&8[&cServer Lock&8]`. Lock state defaults false. 
 Perm `freeze.admin`. Toggle `{frozen::uuid}`; sender `&c<name> &7has been frozen.` / `&a<name> &7can move again.`; target `&cYou have been frozen.` / `&aYou have been unfrozen.` `PlayerMoveEvent` cancelled while frozen (blocks look rotation too).
 
 ### 3.22 findblock.sk — `/findblock <radius> <block>`
-Prefix `&8[&bFindBlock&8]`; max radius 32; scan batch 256 blocks/tick; highlight 5 s. No permission. Player only. Validation: `&cThe radius must be at least 1.`, `&cThe maximum radius is 32 blocks.`, `&cUnknown block type: &f<arg>`. Starts a new generation (cancels previous); sends `&7Searching a radius of &f<r>&7 for &f<block>&7...`. Scans spherical radius around the player, in batches (wait 1 tick per 256), spawns a **glowing `block_display`** entity at each match (block data copied, positioned at block corner `x−0.5`? — i.e. original offsets; recommended: place at block min corner `(bx, by, bz)`); stores markers; after scan `&aFound &f<n> &ablock(s). Highlighting them for 5 seconds.`; expiry loop (each tick) kills all markers. On quit and on plugin unload kill all markers. Display entities should be non-persistent/ marked invisible-to-saves to avoid orphan entities.
+Prefix `&8[&bFindBlock&8]`; max radius 64; scans up to 8,192 in-radius blocks/tick; highlights for 5 s. No permission. Player only. Validation: `&cThe radius must be at least 1.`, `&cThe maximum radius is 64 blocks.`, `&cUnknown block type: &f<arg>`. Starts a new generation (cancels previous); sends a searching message and periodically reports scan/highlight progress in the action bar. Scans a spherical radius around the player; spawns glowing, non-persistent `block_display` entities at matching block corners. Counts every match, but displays at most 256 markers to bound entity load and reports the number highlighted when this cap is reached. Markers are removed after 5 s, on quit, and on plugin unload.
 
 ### 3.23 anvil-repair.sk
 Right-click on anvil/chipped/damaged with **iron_ingot** (main hand first, else off hand): cancel; damaged→chipped, chipped→anvil, plain anvil → action bar `&8[&6Anvil Repair&8] &7This anvil is already undamaged.` (nothing consumed); consumes 1 ingot; sound `block.anvil.use` v0.8 p1.3; particle enchanted_hit; action bar `&aAnvil repaired by one level.` Preserve facing when changing material (Skript's `set block … to` resets facing? In Paper keep BlockData facing).
