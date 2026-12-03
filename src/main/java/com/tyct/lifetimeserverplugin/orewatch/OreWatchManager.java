@@ -110,8 +110,7 @@ public final class OreWatchManager implements AutoCloseable {
     public void onBlockBreak(BlockBreakEvent event) {
         Player player = event.getPlayer();
         if (player.getGameMode() == GameMode.CREATIVE
-                || player.getGameMode() == GameMode.SPECTATOR
-                || player.isOp()) {
+                || player.getGameMode() == GameMode.SPECTATOR) {
             return;
         }
 
