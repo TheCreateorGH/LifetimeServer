@@ -28,6 +28,21 @@ findblock:
   complete: "&8[&bFindBlock&8] &aFound &f{count} &ablock(s). Highlighting them for 5 seconds."
   complete-limited: "&8[&bFindBlock&8] &aFound &f{count} &ablock(s). Highlighted &f{highlighted}&a of them for 5 seconds."
 
+orewatch:
+  no-permission: "&cYou do not have permission to use this command."
+  usage: "&cUsage: /orewatch top [limit] | /orewatch <player> | /orewatch review <player> <reviewing|cleared|watching> [note]"
+  limit: "&cLimit must be between 1 and 20."
+  top-header: "&eOre Watch top scores (&f{count}&e):"
+  top-entry: "&7{rank}. &f{name} &8- &e{score} &7(level {level})"
+  no-data: "&7No Ore Watch records are available."
+  player-not-found: "&cNo Ore Watch record found for {player}."
+  player-header: "&eOre Watch: &f{name} &8- &e{score} &7(level {level})"
+  vein-entry: "&7{time} &f{ore} x{count} &8@ &7{world} {x},{y},{z} &8- &e{score} &7(total {total}; size {size}; air {air}; fluid {fluid}; streak {streak}; stone {stone}; turn {turn})"
+  review-entry: "&8Review &7{status} by {reviewer} at {time}: {note}"
+  review-status: "&cStatus must be reviewing, cleared, or watching."
+  review-saved: "&aReview entry saved for {player}."
+  database-error: "&cOre Watch could not complete that database request."
+
 lts:
   help: "&e/lts reload &f- Reload LifetimeServer configuration"
   reload: "&aLifetimeServer configuration reloaded."

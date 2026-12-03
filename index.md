@@ -363,3 +363,17 @@ materials in `no-snow-blocks` in `config.yml`. During weather-based block
 formation, new `snow` above a configured block is cancelled; existing snow is
 not removed, and entity-created block forms such as snow-golem trails remain
 unaffected. Requires `lts.nosnow`.
+
+### Ore Watch (anti-xray logging)
+
+Ore Watch records one SQLite row per finalized same-ore vein, maintains a
+decaying explainable score, and provides staff reports/review notes only; it
+never punishes players. It ignores operators, creative/spectator players, and
+recently player-placed blocks. Ore veins use 26-neighbor connectivity
+(including diagonal corners) and are capped at 64 blocks; same-type breaks
+join within 6 blocks and 3 seconds, and a vein is finalized 5 seconds after
+its last break. Natural stone-type breaks update session counters only. Staff
+use `/orewatch top [limit]`,
+`/orewatch <player>`, and `/orewatch review <player> <status> [note]` with
+`lts.orewatch.admin`. See `paper-world-defaults.yml` for a mergeable Paper
+anti-xray engine-mode-2 example; Paper configuration must be applied by staff.

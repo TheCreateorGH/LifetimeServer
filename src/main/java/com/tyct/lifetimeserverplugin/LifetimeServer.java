@@ -36,10 +36,13 @@ import com.tyct.lifetimeserverplugin.commands.CustomItemsCommand;
 import com.tyct.lifetimeserverplugin.commands.WaystoneCommand;
 import com.tyct.lifetimeserverplugin.commands.FindBlockCommand;
 import com.tyct.lifetimeserverplugin.manager.FindBlockManager;
+import com.tyct.lifetimeserverplugin.orewatch.OreWatchManager;
+import com.tyct.lifetimeserverplugin.commands.OreWatchCommand;
 
 import java.io.File;
 import java.io.IOException;
 import java.util.logging.Level;
+import java.sql.SQLException;
 
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
@@ -60,6 +63,7 @@ public final class LifetimeServer extends JavaPlugin {
     private CustomItemsManager customItemsManager;
     private CustomItemsConfig customItemsConfig;
     private FindBlockManager findBlockManager;
+    private OreWatchManager oreWatchManager;
 
     @Override
     public void onEnable() {
@@ -92,6 +96,13 @@ public final class LifetimeServer extends JavaPlugin {
         CustomItemsCommand customItemsCommand =
                 new CustomItemsCommand(customItemFactory);
         findBlockManager = new FindBlockManager(this);
+        try {
+            oreWatchManager = new OreWatchManager(this);
+        } catch (SQLException exception) {
+            getLogger().log(Level.SEVERE, "Could not initialize Ore Watch storage.", exception);
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
 
         if (getCommand("freeze") != null) {
             FreezeCommand cmd = new FreezeCommand(freezeManager);
@@ -174,17 +185,26 @@ public final class LifetimeServer extends JavaPlugin {
             getCommand("findblock").setExecutor(cmd);
             getCommand("findblock").setTabCompleter(cmd);
         }
+        if (getCommand("orewatch") != null) {
+            OreWatchCommand cmd = new OreWatchCommand(this, oreWatchManager);
+            getCommand("orewatch").setExecutor(cmd);
+            getCommand("orewatch").setTabCompleter(cmd);
+        }
         getServer().getPluginManager().registerEvents(new EventHandlerLTS(
                 this, freezeManager, lockManager, jlLogger, scaleManager, anvilRepairManager,
                 customChatManager, composterNuuhManager, actionbarHandler,
                 new AudioSystemListener(audioSystemModule), restrictionsManager, noSnowManager,
-                customItemsManager, customItemsCommand, findBlockManager), this);
+                customItemsManager, customItemsCommand, findBlockManager,
+                oreWatchManager), this);
 
         getLogger().info("LifetimeServer has been enabled successfully!");
     }
 
     @Override
     public void onDisable() {
+        if (oreWatchManager != null) {
+            oreWatchManager.close();
+        }
         if (findBlockManager != null) {
             findBlockManager.close();
         }
@@ -237,6 +257,9 @@ public final class LifetimeServer extends JavaPlugin {
         }
         if (customItemsConfig != null) {
             customItemsConfig.reload();
+        }
+        if (oreWatchManager != null) {
+            oreWatchManager.reloadConfiguration();
         }
     }
 

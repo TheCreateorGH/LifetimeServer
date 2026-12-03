@@ -79,6 +79,10 @@ commands:
   findblock:
     description: Search nearby for blocks and highlight matches
     usage: /findblock <radius> <block>
+  orewatch:
+    description: Review Ore Watch scores and mining records
+    permission: lts.orewatch.admin
+    usage: /orewatch [top [limit]|<player>|review <player> <status> [note]]
 permissions:
   lts.customchat.admin:
     description: Manage custom chat configuration
@@ -124,4 +128,7 @@ permissions:
     default: op
   lts.waystone.admin:
     description: Reset Amethyst Waystone destinations
+    default: op
+  lts.orewatch.admin:
+    description: View Ore Watch reports and record reviews
     default: op

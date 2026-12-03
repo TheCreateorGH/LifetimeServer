@@ -15,6 +15,7 @@ import com.tyct.lifetimeserverplugin.audio.AudioSystemListener;
 import com.tyct.lifetimeserverplugin.customitems.CustomItemsManager;
 import com.tyct.lifetimeserverplugin.commands.CustomItemsCommand;
 import com.tyct.lifetimeserverplugin.manager.FindBlockManager;
+import com.tyct.lifetimeserverplugin.orewatch.OreWatchManager;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -66,6 +67,7 @@ public class EventHandlerLTS implements Listener {
     private final CustomItemsManager customItemsManager;
     private final CustomItemsCommand customItemsCommand;
     private final FindBlockManager findBlockManager;
+    private final OreWatchManager oreWatchManager;
 
     public EventHandlerLTS(
             JavaPlugin plugin,
@@ -82,7 +84,8 @@ public class EventHandlerLTS implements Listener {
             NoSnowManager noSnowManager,
             CustomItemsManager customItemsManager,
             CustomItemsCommand customItemsCommand,
-            FindBlockManager findBlockManager) {
+            FindBlockManager findBlockManager,
+            OreWatchManager oreWatchManager) {
         this.plugin = plugin;
         this.freezeManager = freezeManager;
         this.lockManager = lockManager;
@@ -98,6 +101,7 @@ public class EventHandlerLTS implements Listener {
         this.customItemsManager = customItemsManager;
         this.customItemsCommand = customItemsCommand;
         this.findBlockManager = findBlockManager;
+        this.oreWatchManager = oreWatchManager;
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
@@ -144,6 +148,16 @@ public class EventHandlerLTS implements Listener {
     public void onBlockBreak(BlockBreakEvent event) {
         customItemsManager.onBlockBreak(event);
         audioSystemListener.onBreak(event);
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onOreWatchBlockPlace(BlockPlaceEvent event) {
+        oreWatchManager.onBlockPlace(event);
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onOreWatchBlockBreak(BlockBreakEvent event) {
+        oreWatchManager.onBlockBreak(event);
     }
 
     @EventHandler
