@@ -268,16 +268,16 @@ public class MessageSender {
         return List.copyOf(languages);
     }
 
-    private List<String> placeholderNames(String raw) {
-        List<String> names = new ArrayList<>();
-        Matcher matcher = PLACEHOLDER_PATTERN.matcher(raw);
-        while (matcher.find()) {
-            if (!names.contains(matcher.group(1))) {
-                names.add(matcher.group(1));
-            }
-        }
-        return names;
-    }
+    // private List<String> placeholderNames(String raw) {
+    //     List<String> names = new ArrayList<>();
+    //     Matcher matcher = PLACEHOLDER_PATTERN.matcher(raw);
+    //     while (matcher.find()) {
+    //         if (!names.contains(matcher.group(1))) {
+    //             names.add(matcher.group(1));
+    //         }
+    //     }
+    //     return names;
+    // }
 
     private String replacePlaceholders(String raw, Map<String, String> placeholders) {
         Matcher matcher = PLACEHOLDER_PATTERN.matcher(raw);

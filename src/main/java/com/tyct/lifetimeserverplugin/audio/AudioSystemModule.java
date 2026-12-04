@@ -1,6 +1,5 @@
 package com.tyct.lifetimeserverplugin.audio;
 
-import java.io.File;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashMap;
@@ -14,7 +13,6 @@ import java.util.logging.Level;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
-import javax.sound.sampled.UnsupportedAudioFileException;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Particle;
@@ -321,42 +319,42 @@ public final class AudioSystemModule {
         playback.broadcast(packet);
     }
 
-    private void start(AudioSystemModel model, File track) {
-        stop(model);
-        AtomicBoolean cancelled = new AtomicBoolean();
-        playbackCancelled.put(model.id(), cancelled);
-        BukkitTask task = Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
-                AudioPlayback playback = null;
-            try {
-                short[] samples = AudioDecoder.decode(track);
-                List<Location> locations = new ArrayList<>();
-                locations.add(model.master());
-                locations.addAll(model.speakers());
-                playback = bridge.open(locations, model.range());
-                model.active(true);
-                for (int offset = 0; offset < samples.length
-                        && !cancelled.get() && !Thread.currentThread().isInterrupted(); offset += 960) {
-                    short[] frame = AudioDecoder.frame(samples, offset);
-                    scale(frame, model.volume());
-                    playback.broadcast(frame);
-                    Thread.sleep(20L);
-                }
-            } catch (InterruptedException exception) {
-                Thread.currentThread().interrupt();
-            } catch (UnsupportedAudioFileException | java.io.IOException exception) {
-                plugin.getLogger().log(Level.WARNING,
-                        "[AudioModule] Could not decode track " + track.getName(), exception);
-            } finally {
-                if (playback != null) {
-                    playback.close();
-                }
-                model.active(false);
-                playbackTasks.remove(model.id());
-                playbackCancelled.remove(model.id());
-            }
-        });
-        playbackTasks.put(model.id(), task);
-    }
+    // private void start(AudioSystemModel model, File track) {
+    //     stop(model);
+    //     AtomicBoolean cancelled = new AtomicBoolean();
+    //     playbackCancelled.put(model.id(), cancelled);
+    //     BukkitTask task = Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+    //             AudioPlayback playback = null;
+    //         try {
+    //             short[] samples = AudioDecoder.decode(track);
+    //             List<Location> locations = new ArrayList<>();
+    //             locations.add(model.master());
+    //             locations.addAll(model.speakers());
+    //             playback = bridge.open(locations, model.range());
+    //             model.active(true);
+    //             for (int offset = 0; offset < samples.length
+    //                     && !cancelled.get() && !Thread.currentThread().isInterrupted(); offset += 960) {
+    //                 short[] frame = AudioDecoder.frame(samples, offset);
+    //                 scale(frame, model.volume());
+    //                 playback.broadcast(frame);
+    //                 Thread.sleep(20L);
+    //             }
+    //         } catch (InterruptedException exception) {
+    //             Thread.currentThread().interrupt();
+    //         } catch (UnsupportedAudioFileException | java.io.IOException exception) {
+    //             plugin.getLogger().log(Level.WARNING,
+    //                     "[AudioModule] Could not decode track " + track.getName(), exception);
+    //         } finally {
+    //             if (playback != null) {
+    //                 playback.close();
+    //             }
+    //             model.active(false);
+    //             playbackTasks.remove(model.id());
+    //             playbackCancelled.remove(model.id());
+    //         }
+    //     });
+    //     playbackTasks.put(model.id(), task);
+    // }
 
     private void stop(AudioSystemModel model) {
         BukkitTask task = playbackTasks.remove(model.id());
@@ -375,29 +373,29 @@ public final class AudioSystemModule {
         model.active(false);
     }
 
-    private File resolveTrack(String referencedFile) {
-        org.bukkit.plugin.Plugin customDiscs = Bukkit.getPluginManager().getPlugin("CustomDiscs");
-        File root = customDiscs == null
-                ? new File(plugin.getDataFolder().getParentFile(), "CustomDiscs/musicdata")
-                : new File(customDiscs.getDataFolder(), "musicdata");
-        File track = new File(root, referencedFile);
-        try {
-            if (!track.getCanonicalPath().startsWith(root.getCanonicalPath() + File.separator)
-                    || !track.isFile()) {
-                return null;
-            }
-            return track;
-        } catch (java.io.IOException exception) {
-            return null;
-        }
-    }
+    // private File resolveTrack(String referencedFile) {
+    //     org.bukkit.plugin.Plugin customDiscs = Bukkit.getPluginManager().getPlugin("CustomDiscs");
+    //     File root = customDiscs == null
+    //             ? new File(plugin.getDataFolder().getParentFile(), "CustomDiscs/musicdata")
+    //             : new File(customDiscs.getDataFolder(), "musicdata");
+    //     File track = new File(root, referencedFile);
+    //     try {
+    //         if (!track.getCanonicalPath().startsWith(root.getCanonicalPath() + File.separator)
+    //                 || !track.isFile()) {
+    //             return null;
+    //         }
+    //         return track;
+    //     } catch (java.io.IOException exception) {
+    //         return null;
+    //     }
+    // }
 
-    private void scale(short[] frame, double volume) {
-        for (int index = 0; index < frame.length; index++) {
-            frame[index] = (short) Math.max(Short.MIN_VALUE,
-                    Math.min(Short.MAX_VALUE, Math.round(frame[index] * volume)));
-        }
-    }
+    // private void scale(short[] frame, double volume) {
+    //     for (int index = 0; index < frame.length; index++) {
+    //         frame[index] = (short) Math.max(Short.MIN_VALUE,
+    //                 Math.min(Short.MAX_VALUE, Math.round(frame[index] * volume)));
+    //     }
+    // }
 
     private String normalize(String id) {
         return Objects.requireNonNull(id, "id").toLowerCase(Locale.ROOT);
