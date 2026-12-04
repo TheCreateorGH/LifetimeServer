@@ -8,6 +8,10 @@ restrictions:
   mode: unrestricted
   emergency-distance: 10.0
 
+dnd:
+  warning-distance: 10
+  players: {}
+
 audio-system:
   default-range: 12.0
 

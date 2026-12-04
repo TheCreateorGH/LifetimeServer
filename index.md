@@ -49,10 +49,10 @@ Original runtime: **Skript 2.17.1 + skript-yaml 1.7.2** on a Paper server (Minec
 | 32  | 3.24  | scripts/groups.sk                    | Groups + tab names             | n     |
 | 33  | 3.25  | scripts/name-colors.sk               | Name colours                   | n     |
 | 34  | 3.26  | scripts/composter-nuuh.sk            | "Weed" item                    | **y** |
-| 35  | 3.27  | scripts/dnd.sk                       | Do Not Disturb                 | n     |
+| 35  | 3.27  | scripts/dnd.sk                       | Do Not Disturb                 | **y** |
 | 36  | 3.28  | scripts/actionbar-manager.sk         | Action bar priority            | **y** |
 | 37  | 3.29  | scripts/front-follow.sk              | Front-follow tools             | n     |
-|     |       |                                      |                                | 14/30 |
+|     |       |                                      |                                | 15/30 |
 
 
 ---
@@ -308,11 +308,16 @@ Name constant `&r&lWeed`.
 (Original matches by *toString containing*; in plugin match `Material.SHORT_GRASS, TALL_GRASS, FERN, LARGE_FERN` and convert when dropped as items.)
 
 ### 3.27 dnd.sk — Do Not Disturb
-Prefix `&8[&6DND&8]`; defaults: warning distance 10, interval 1 s. Data: `{dnd::enabled::uuid}`, `{dnd::aliases::uuid::*}`, `{dnd::warning-distance::uuid}` (persisted per player, 1–100), test entity vars. **Enabled & aliases are cleared on every join.**
-- **`/dnd [on|off|status|alias add|remove|list <name>|clear]`** alias `/donotdisturb`. `on`: `&aDo Not Disturb is now enabled.` + `&7Nearby players will be informed when they mention your name.`; `off`: `&aDo Not Disturb is now disabled.` and **deletes aliases**; `clear`: `&7All of your DND aliases have been removed.`; `status`: `&7Status: &aenabled&7.` + `&7Aliases: &f<list>`/`&fnone`, or `&7Status: &cdisabled&7. Use &e/dnd on&7 to enable it.`; alias add `&aAdded &e<n> &aas a DND alias.`, remove `&aRemoved &e<n> &afrom your DND aliases.`, list `&7Aliases: &f…` / `&7You have no DND aliases.`; usage `&7Use &e/dnd alias add <name>&7, &e/dnd alias remove <name>&7, or &e/dnd alias list&7.`; no-arg `&7/dnd on|off|status` + `&7/dnd alias add|remove|list <name>`; unknown `&cUnknown option. Use &e/dnd status&c for help.` (`aliases` accepted as synonym for `alias list`).
-- **Chat matching** `dnd_is_match(text, candidate)`: lower-case both; required = max(3, ceil(len(candidate)/2)) capped to len(candidate); true if **any substring of the candidate of length `required`** (sliding window) is contained in the message. For each *other* player with DND enabled, if the message matches their name or any alias → `tellraw` to the sender: `[{text:'[DND] ',color:'gold'},{text:'<name>',color:'yellow'},{text:' is currently not accepting interruptions.',color:'gray'}]`. (Message is still delivered normally.)
-- **Every 1 s:** per viewer, collect names of DND players (other, same world, within viewer's warning distance) (+ test armour stand); format 1: `A`, 2: `A and B`, 3+: `A, B, and C` (Skript: `A, B, and C`); show via `ab_show(viewer, "&6DND &8| &e<names> &7is currently not accepting interruptions.", priority 20, 2 s)`.
-- **`/dnd-test [summon|remove]`** (perm `dnd.test`): spawns a gravity-less armour stand named `DNDTest-<1000-9999>` at the player; `&aSpawned test DND armor stand &e<name>&a.` / `&cA DND test armor stand already exists.` / `&aRemoved the test DND armor stand.`; chat-mention gives `&e<name> &7is currently not accepting interruptions.`
+Java implementation persists each player's enabled state and aliases across
+reconnects. Warning distance is global `dnd.warning-distance` config (default
+10, clamped to 1–100); scan interval remains 1 second. DND hides an enabled
+player from every other player using plugin-scoped visibility. This is a
+visibility change only; damage, mob behavior, and the player's world presence
+remain unchanged. Existing chat and nearby warnings are retained.
+- **`/dnd [on|off|status|alias add|remove|list <name>|clear]`** alias `/donotdisturb`. `on`: `&aDo Not Disturb is now enabled.` + `&7Nearby players will be informed when they mention your name.`; `off`: `&aDo Not Disturb is now disabled.` and keeps aliases; `clear`: `&7All of your DND aliases have been removed.`; `status`: enabled/disabled message and (when enabled) aliases; alias add/remove/list; `aliases list` is accepted as a synonym for `alias list`. Aliases may contain spaces, are limited to 10 per player and 32 characters each, and persist while DND is off.
+- **Chat matching:** normalize names, aliases, and messages using Unicode NFKC, case folding, and punctuation-to-space conversion; match complete normalized words/phrases, not partial words. Matching a DND player's name or alias sends the chat sender a localized notice; the chat message is still delivered normally. Repeated notices for the same sender/target pair are throttled for 5 seconds.
+- **Every 1 s:** per viewer, collect other enabled DND players in the same world within the global warning distance (+ test armour stand); format as `A`, `A and B`, or `A, B, and C`; show the localized message via the shared actionbar at priority 20 for 2 s.
+- **`/dnd-test [summon|remove]`** (perm `lts.dnd.test`): spawns a gravity-less, non-persistent armour stand named `DNDTest-<1000-9999>` at the player; supports mention and nearby-warning testing and is removed on plugin shutdown.
 
 ### 3.28 actionbar-manager.sk — shared service
 API: `ab_show(viewer, message, priority, duration)`; `ab_clear(viewer)`.

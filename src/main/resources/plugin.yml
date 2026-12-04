@@ -79,6 +79,14 @@ commands:
   findblock:
     description: Search nearby for blocks and highlight matches
     usage: /findblock <radius> <block>
+  dnd:
+    description: Manage Do Not Disturb
+    aliases: [donotdisturb]
+    usage: /dnd [on|off|status|alias|clear]
+  dnd-test:
+    description: Spawn or remove the DND warning test entity
+    permission: lts.dnd.test
+    usage: /dnd-test <summon|remove>
   orewatch:
     description: Review Ore Watch scores and mining records
     permission: lts.orewatch.admin
@@ -131,4 +139,7 @@ permissions:
     default: op
   lts.orewatch.admin:
     description: View Ore Watch reports and record reviews
+    default: op
+  lts.dnd.test:
+    description: Use the DND test entity command
     default: op

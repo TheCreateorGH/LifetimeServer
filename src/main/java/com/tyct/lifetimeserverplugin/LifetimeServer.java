@@ -35,7 +35,10 @@ import com.tyct.lifetimeserverplugin.customitems.CustomItemsManager;
 import com.tyct.lifetimeserverplugin.commands.CustomItemsCommand;
 import com.tyct.lifetimeserverplugin.commands.WaystoneCommand;
 import com.tyct.lifetimeserverplugin.commands.FindBlockCommand;
+import com.tyct.lifetimeserverplugin.commands.DndCommand;
+import com.tyct.lifetimeserverplugin.commands.DndTestCommand;
 import com.tyct.lifetimeserverplugin.manager.FindBlockManager;
+import com.tyct.lifetimeserverplugin.manager.DndManager;
 import com.tyct.lifetimeserverplugin.orewatch.OreWatchManager;
 import com.tyct.lifetimeserverplugin.commands.OreWatchCommand;
 
@@ -64,6 +67,7 @@ public final class LifetimeServer extends JavaPlugin {
     private CustomItemsConfig customItemsConfig;
     private FindBlockManager findBlockManager;
     private OreWatchManager oreWatchManager;
+    private DndManager dndManager;
 
     @Override
     public void onEnable() {
@@ -79,6 +83,7 @@ public final class LifetimeServer extends JavaPlugin {
 
         actionbarHandler = ActionbarHandler.get(this);
         customChatManager = new CustomChatManager(this, actionbarHandler);
+        dndManager = new DndManager(this, actionbarHandler);
         FreezeManager freezeManager = new FreezeManager();
         ServerLockManager lockManager = new ServerLockManager();
         ScaleManager scaleManager = new ScaleManager(this);
@@ -185,6 +190,16 @@ public final class LifetimeServer extends JavaPlugin {
             getCommand("findblock").setExecutor(cmd);
             getCommand("findblock").setTabCompleter(cmd);
         }
+        if (getCommand("dnd") != null) {
+            DndCommand cmd = new DndCommand(dndManager);
+            getCommand("dnd").setExecutor(cmd);
+            getCommand("dnd").setTabCompleter(cmd);
+        }
+        if (getCommand("dnd-test") != null) {
+            DndTestCommand cmd = new DndTestCommand(dndManager);
+            getCommand("dnd-test").setExecutor(cmd);
+            getCommand("dnd-test").setTabCompleter(cmd);
+        }
         if (getCommand("orewatch") != null) {
             OreWatchCommand cmd = new OreWatchCommand(this, oreWatchManager);
             getCommand("orewatch").setExecutor(cmd);
@@ -192,7 +207,7 @@ public final class LifetimeServer extends JavaPlugin {
         }
         getServer().getPluginManager().registerEvents(new EventHandlerLTS(
                 this, freezeManager, lockManager, jlLogger, scaleManager, anvilRepairManager,
-                customChatManager, composterNuuhManager, actionbarHandler,
+                customChatManager, dndManager, composterNuuhManager, actionbarHandler,
                 new AudioSystemListener(audioSystemModule), restrictionsManager, noSnowManager,
                 customItemsManager, customItemsCommand, findBlockManager,
                 oreWatchManager), this);
@@ -207,6 +222,9 @@ public final class LifetimeServer extends JavaPlugin {
         }
         if (findBlockManager != null) {
             findBlockManager.close();
+        }
+        if (dndManager != null) {
+            dndManager.close();
         }
         if (audioSystemModule != null) {
             audioSystemModule.shutdown();
@@ -245,6 +263,9 @@ public final class LifetimeServer extends JavaPlugin {
         }
         if (customChatManager != null) {
             customChatManager.reloadConfiguration();
+        }
+        if (dndManager != null) {
+            dndManager.reloadConfiguration();
         }
         if (composterNuuhManager != null) {
             composterNuuhManager.reloadConfiguration();

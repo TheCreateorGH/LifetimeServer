@@ -6,6 +6,7 @@ import com.tyct.lifetimeserverplugin.manager.ComposterNuuhManager;
 import com.tyct.lifetimeserverplugin.manager.RestrictionsManager;
 import com.tyct.lifetimeserverplugin.manager.NoSnowManager;
 import com.tyct.lifetimeserverplugin.manager.CustomChatManager;
+import com.tyct.lifetimeserverplugin.manager.DndManager;
 import com.tyct.lifetimeserverplugin.manager.ScaleManager;
 import com.tyct.lifetimeserverplugin.manager.ServerLockManager;
 import com.tyct.lifetimeserverplugin.utils.ActionbarHandler;
@@ -58,6 +59,7 @@ public class EventHandlerLTS implements Listener {
     private final ScaleManager scaleManager;
     private final AnvilRepairManager anvilRepairManager;
     private final CustomChatManager customChatManager;
+    private final DndManager dndManager;
     private final ComposterNuuhManager composterNuuhManager;
     private final ActionbarHandler actionbarHandler;
     private final MessageSender messages = new MessageSender();
@@ -77,6 +79,7 @@ public class EventHandlerLTS implements Listener {
             ScaleManager scaleManager,
             AnvilRepairManager anvilRepairManager,
             CustomChatManager customChatManager,
+            DndManager dndManager,
             ComposterNuuhManager composterNuuhManager,
             ActionbarHandler actionbarHandler,
             AudioSystemListener audioSystemListener,
@@ -93,6 +96,7 @@ public class EventHandlerLTS implements Listener {
         this.scaleManager = scaleManager;
         this.anvilRepairManager = anvilRepairManager;
         this.customChatManager = customChatManager;
+        this.dndManager = dndManager;
         this.composterNuuhManager = composterNuuhManager;
         this.actionbarHandler = actionbarHandler;
         this.audioSystemListener = audioSystemListener;
@@ -206,6 +210,9 @@ public class EventHandlerLTS implements Listener {
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onChat(AsyncChatEvent event) {
         customChatManager.onChat(event);
+        if (!event.isCancelled()) {
+            dndManager.onChat(event);
+        }
     }
 
     @EventHandler(priority = EventPriority.HIGHEST)
@@ -228,6 +235,7 @@ public class EventHandlerLTS implements Listener {
         Player player = event.getPlayer();
         scaleManager.restoreScale(player);
         customChatManager.onJoin(event);
+        dndManager.onJoin(event);
         restrictionsManager.onJoin(event);
         jlLogger.logJoin(player.getName());
 
@@ -259,6 +267,7 @@ public class EventHandlerLTS implements Listener {
         findBlockManager.onPlayerQuit(event.getPlayer());
         customItemsManager.onPlayerQuit(event);
         customChatManager.onQuit(event);
+        dndManager.onQuit(event);
         actionbarHandler.onPlayerQuit(event);
 
         String reasonName = "Leave";

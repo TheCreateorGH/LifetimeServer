@@ -14,3 +14,4 @@ lts.customitems.view
 lts.customitems.admin
 lts.waystone.admin
 lts.orewatch.admin
+lts.dnd.test
