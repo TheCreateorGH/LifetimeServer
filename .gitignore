@@ -5,3 +5,5 @@ out
 release
 .vscode
 oldSkScripts
+plugins
+*.db

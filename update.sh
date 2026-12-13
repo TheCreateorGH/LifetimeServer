@@ -1,2 +1,2 @@
 ./gradlew build
-cp /root/LifetimeServer/build/libs/LifetimeServer-*.jar /root/testserver/plugins/
+find . -maxdepth 1 -type f -name 'LifetimeServer-*.jar' ! -name 'LifetimeServer-*-all.jar' -exec cp -v {} /destination/dir/ \;
