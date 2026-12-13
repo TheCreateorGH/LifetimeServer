@@ -235,10 +235,10 @@ customitems:
         line7: "&8The Anvil loses one damage level."
 
       waystone:
-        line1: "&7Binds to a budding amethyst, then teleports you back.",
-        line2: "&7XP cost scales with distance; cross-dimension travel costs extra.",
-        line3: "&7Recipe:",
-        line4: "&fThrow 1 Amethyst Shard, 1 Ender Pearl, and 1 Chorus Fruit onto an Enchanting Table.",
+        line1: "&7Binds to a budding amethyst, then teleports you back."
+        line2: "&7XP cost scales with distance; cross-dimension travel costs extra."
+        line3: "&7Recipe:"
+        line4: "&fThrow 1 Amethyst Shard, 1 Ender Pearl, and 1 Chorus Fruit onto an Enchanting Table."
         line5: "&8ID: {waystoneId}"
 
       almostSniper:

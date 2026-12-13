@@ -8,6 +8,7 @@ import java.util.Map;
 
 import com.tyct.lifetimeserverplugin.utils.MessageSender;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -37,12 +38,15 @@ public final class CustomItemsCommand implements CommandExecutor, TabCompleter {
 
     private Component t(String path, String fallback, Player player) {
         Map<String, String> emptyMap = new HashMap<>();
-        return ms.translate(path, fallback, emptyMap, player);
+        return ms.translate(path, fallback, emptyMap, player)
+                .decoration(TextDecoration.ITALIC, false);
     }
 
     private String ti(String path, Player player) {
         Map<String, String> emptyMap = new HashMap<>();
-        return ms.translate(path, "&cError in Loading...", emptyMap, player).toString();
+        Component translated = ms.translate(path, "&cError in Loading...", emptyMap, player)
+                .decoration(TextDecoration.ITALIC, false);
+        return LEGACY.serialize(translated);
     }
 
     @Override
@@ -125,7 +129,7 @@ public final class CustomItemsCommand implements CommandExecutor, TabCompleter {
                 ti("customitems.catalog.items.magnet.line5", p)
         ));
         inventory.setItem(14, catalog(factory.stormbreaker(),
-                ti("customitems.catalog.items.strombreaker.line1", p),
+                ti("customitems.catalog.items.stormbreaker.line1", p),
                 ti("customitems.catalog.items.strombreaker.line2", p),
                 ti("customitems.catalog.items.strombreaker.line3", p),
                 ti("customitems.catalog.items.strombreaker.line4", p),
@@ -147,7 +151,7 @@ public final class CustomItemsCommand implements CommandExecutor, TabCompleter {
                 ti("customitems.catalog.items.waystone.line2", p),
                 ti("customitems.catalog.items.waystone.line3", p),
                 ti("customitems.catalog.items.waystone.line4", p),
-                ms.translate("customitems.catalog.items.waystone.line5", "&cError at Loading...", waystonePlaceholderMap, p).toString()
+                LEGACY.serialize(ms.translate("customitems.catalog.items.waystone.line5", "&cError at Loading...", waystonePlaceholderMap, p))
         ));
         inventory.setItem(32, catalog(factory.almostSniper(),
                 ti("customitems.catalog.items.almostSniper.line1", p),
@@ -163,7 +167,7 @@ public final class CustomItemsCommand implements CommandExecutor, TabCompleter {
                 ti("customitems.catalog.items.how-it-works.line3", p),
                 ti("customitems.catalog.items.how-it-works.line4", p)
         ));
-        inventory.setItem(49, named(Material.BARRIER, t("customitems.catalog.close", "&cClose", p).toString()));
+        inventory.setItem(49, named(Material.BARRIER, ti("customitems.catalog.close", p)));
 
         ItemStack filler = named(Material.GRAY_STAINED_GLASS_PANE, " ");
         for (int slot = 0; slot < inventory.getSize(); slot++) {
