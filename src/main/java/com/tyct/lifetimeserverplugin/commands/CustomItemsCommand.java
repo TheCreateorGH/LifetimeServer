@@ -42,7 +42,8 @@ public final class CustomItemsCommand implements CommandExecutor, TabCompleter {
 
     private String ti(String path, Player player) {
         Map<String, String> emptyMap = new HashMap<>();
-        return ms.translate(path, "&cError in Loading...", emptyMap, player).toString();
+        Component translated = ms.translate(path, "&cError in Loading...", emptyMap, player);
+        return LEGACY.serialize(translated);
     }
 
     @Override
