@@ -1,8 +1,12 @@
 package com.tyct.lifetimeserverplugin.commands;
 
 import com.tyct.lifetimeserverplugin.customitems.CustomItemFactory;
+
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
+import com.tyct.lifetimeserverplugin.utils.MessageSender;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.Bukkit;
@@ -21,17 +25,30 @@ import org.bukkit.inventory.meta.ItemMeta;
 public final class CustomItemsCommand implements CommandExecutor, TabCompleter {
     private static final LegacyComponentSerializer LEGACY = LegacyComponentSerializer.legacyAmpersand();
     private static final String TITLE = "&8Custom Items";
+    private final MessageSender ms = new MessageSender();
 
     private final CustomItemFactory factory;
+
+
 
     public CustomItemsCommand(CustomItemFactory factory) {
         this.factory = factory;
     }
 
+    private Component t(String path, String fallback, Player player) {
+        Map<String, String> emptyMap = new HashMap<>();
+        return ms.translate(path, fallback, emptyMap, player);
+    }
+
+    private String ti(String path, Player player) {
+        Map<String, String> emptyMap = new HashMap<>();
+        return ms.translate(path, "&cError in Loading...", emptyMap, player).toString();
+    }
+
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (!(sender instanceof Player player)) {
-            sender.sendMessage("Only players can open the custom item catalog.");
+            ms.send(sender, "customitems.catalog.players-only", "Only players can open the custom item catalog.");
             return true;
         }
         player.openInventory(createCatalog(player));
@@ -53,8 +70,8 @@ public final class CustomItemsCommand implements CommandExecutor, TabCompleter {
         }
         if (!player.hasPermission("lts.customitems.admin")) {
             event.setCancelled(true);
-            player.sendActionBar(LEGACY.deserialize(
-                    "&eThis catalog is view-only. &7Only admins can take preview items."));
+            player.sendActionBar(
+                    t("customitems.catalog.view-only", "&eThis catalog is view-only. &7Only admins can take preview items.", player));
             return;
         }
         int slot = event.getRawSlot();
@@ -72,8 +89,8 @@ public final class CustomItemsCommand implements CommandExecutor, TabCompleter {
         }
         event.setCancelled(true);
         if (slot == 16) {
-            player.sendMessage(LEGACY.deserialize(
-                    "&8[&bItems&8] &7Add future custom items in the marked section of &ecustom-items.sk&7."));
+            player.sendMessage(
+                    t("customitems.catalog.help", "&8[&bItems&8] &7Add future custom items in the marked section of &ecustom-items.sk&7.", player));
         } else if (slot == 49) {
             player.closeInventory();
         }
@@ -85,55 +102,68 @@ public final class CustomItemsCommand implements CommandExecutor, TabCompleter {
         }
     }
 
-    private Inventory createCatalog(Player player) {
-        Inventory inventory = Bukkit.createInventory(player, 54, LEGACY.deserialize(TITLE));
-        inventory.setItem(4, named(Material.NETHER_STAR, "&b&lCustom Items",
-                "&7Inspect every custom item and its recipe.", "&7Admins can take preview items."));
+    private Inventory createCatalog(Player p) {
+        Inventory inventory = Bukkit.createInventory(p, 54, LEGACY.deserialize(TITLE));
+        inventory.setItem(4, named(Material.NETHER_STAR, ti("customitems.catalog.items.title.line1", p),
+                ti("customitems.catalog.items.title.line2", p),
+                ti("customitems.catalog.items.title.line3", p)
+        ));
 
         inventory.setItem(10, catalog(factory.magnetPart(),
-                "&7A charged piece of a magnet.", "&7Recipe:",
-                "&f64 Iron Blocks + 16 Copper Ingots",
-                "&7Throw both onto an Enchanting Table.",
-                "&8Two parts combine into a Magnet on an Anvil."));
-        inventory.setItem(12, catalog(factory.magnet(),
-                "&7Pulls dropped items toward its holder.",
-                "&7Hold it in your main hand or offhand.",
-                "&7Recipe:", "&fThrow 2 Magnet Parts onto an Anvil.",
-                "&8The Anvil loses one damage level."));
-        inventory.setItem(14, catalog(factory.stormbreaker(),
-                "&7Launches lightning at a distance.",
-                "&7Cooldown: 8 seconds.", "&7Recipe:",
-                "&fThrow 1 Mace, 1 Nether Star, and 4 Lightning Rods onto an Anvil.",
-                "&8The Anvil loses one damage level."));
-        inventory.setItem(28, catalog(factory.harvestHoe(),
-                "&7Harvests mature crops and replants them.",
-                "&7Normal harvests consume a matching seed.",
-                "&eSneak + right-click: &farea harvest in a 3-block radius.",
-                "&7Area harvests replant without consuming seeds.",
-                "&7Recipe:",
-                "&fThrow 1 Netherite Hoe, 4 Diamonds, and 2 Gold Blocks onto an Anvil.",
-                "&8The Anvil loses one damage level."));
-        ItemStack waystone = factory.amethystWaystone();
-        inventory.setItem(30, catalog(waystone,
-                "&7Binds to a budding amethyst, then teleports you back.",
-                "&7XP cost scales with distance; cross-dimension travel costs extra.",
-                "&7Recipe:",
-                "&fThrow 1 Amethyst Shard, 1 Ender Pearl, and 1 Chorus Fruit onto an Enchanting Table.",
-                "&8ID: " + factory.waystoneId(waystone)));
-        inventory.setItem(32, catalog(factory.almostSniper(),
-                "&7Fires an arrow in a straight line.",
-                "&7Damage increases with flight distance.",
-                "&7Ignores armor and never reduces a player below half a heart.",
-                "&7Recipe:",
-                "&fDrop 1 Bow, 1 Echo Shard, and 4 Prismarine Shards within 2 blocks of an Anvil.",
-                "&8Cooldown: 1 second | The bow loses durability per shot."));
+                ti("customitems.catalog.items.magnetPart.line1", p),
+                ti("customitems.catalog.items.magnetPart.line2", p),
+                ti("customitems.catalog.items.magnetPart.line3", p),
+                ti("customitems.catalog.items.magnetPart.line4", p),
+                ti("customitems.catalog.items.magnetPart.line5", p)
 
-        inventory.setItem(16, named(Material.BOOK, "&eHow this catalog works",
-                "&7All players can view recipes here.",
-                "&7Only admins can take preview items.",
-                "&7No command gives catalog items to regular players.",
-                "&8Add future entries in the marked section."));
-        inventory.setItem(49, named(Material.BARRIER, "&cClose"));
+        ));
+        inventory.setItem(12, catalog(factory.magnet(),
+                ti("customitems.catalog.items.magnet.line1", p),
+                ti("customitems.catalog.items.magnet.line2", p),
+                ti("customitems.catalog.items.magnet.line3", p),
+                ti("customitems.catalog.items.magnet.line4", p),
+                ti("customitems.catalog.items.magnet.line5", p)
+        ));
+        inventory.setItem(14, catalog(factory.stormbreaker(),
+                ti("customitems.catalog.items.strombreaker.line1", p),
+                ti("customitems.catalog.items.strombreaker.line2", p),
+                ti("customitems.catalog.items.strombreaker.line3", p),
+                ti("customitems.catalog.items.strombreaker.line4", p),
+                ti("customitems.catalog.items.strombreaker.line5", p)
+        ));
+        inventory.setItem(28, catalog(factory.harvestHoe(),
+                ti("customitems.catalog.items.harvestHoe.line1", p),
+                ti("customitems.catalog.items.harvestHoe.line2", p),
+                ti("customitems.catalog.items.harvestHoe.line3", p),
+                ti("customitems.catalog.items.harvestHoe.line4", p),
+                ti("customitems.catalog.items.harvestHoe.line5", p),
+                ti("customitems.catalog.items.harvestHoe.line6", p),
+                ti("customitems.catalog.items.harvestHoe.line7", p)
+        ));
+        ItemStack waystone = factory.amethystWaystone();
+        Map<String, String> waystonePlaceholderMap = Map.of("waystoneId", factory.waystoneId(waystone).toString());
+        inventory.setItem(30, catalog(waystone,
+                ti("customitems.catalog.items.waystone.line1", p),
+                ti("customitems.catalog.items.waystone.line2", p),
+                ti("customitems.catalog.items.waystone.line3", p),
+                ti("customitems.catalog.items.waystone.line4", p),
+                ms.translate("customitems.catalog.items.waystone.line5", "&cError at Loading...", waystonePlaceholderMap, p).toString()
+        ));
+        inventory.setItem(32, catalog(factory.almostSniper(),
+                ti("customitems.catalog.items.almostSniper.line1", p),
+                ti("customitems.catalog.items.almostSniper.line2", p),
+                ti("customitems.catalog.items.almostSniper.line3", p),
+                ti("customitems.catalog.items.almostSniper.line4", p),
+                ti("customitems.catalog.items.almostSniper.line5", p),
+                ti("customitems.catalog.items.almostSniper.line6", p)
+        ));
+        inventory.setItem(16, named(Material.BOOK, ti("customitems.catalog.items.how-it-works.name", p),
+                ti("customitems.catalog.items.how-it-works.line1", p),
+                ti("customitems.catalog.items.how-it-works.line2", p),
+                ti("customitems.catalog.items.how-it-works.line3", p),
+                ti("customitems.catalog.items.how-it-works.line4", p)
+        ));
+        inventory.setItem(49, named(Material.BARRIER, t("customitems.catalog.close", "&cClose", p).toString()));
 
         ItemStack filler = named(Material.GRAY_STAINED_GLASS_PANE, " ");
         for (int slot = 0; slot < inventory.getSize(); slot++) {

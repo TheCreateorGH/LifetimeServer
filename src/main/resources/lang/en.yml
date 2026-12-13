@@ -190,8 +190,70 @@ saferoom:
   list-entry: "&e- {name}"
 
 customitems:
-  catalog-view-only: "&eThis catalog is view-only. &7Only admins can take preview items."
-  catalog-help: "&8[&bItems&8] &7Add future custom items in the marked section of &ecustom-items.sk&7."
+  catalog:
+    items:
+      how-it-works:
+        name: "&eHow this catalog works"
+        line1: "&7All players can view recipes here."
+        line2: "&7Only admins can take preview items."
+        line3: "&7No command gives catalog items to regular players."
+        line4: "&8Add future entries in the marked section."
+
+      title:
+        line1: "&b&lCustom Items"
+        line2: "&7Inspect every custom item and its recipe."
+        line3: "&7Admins can take preview items."
+
+      magnetPart:
+        line1: "&7A charged piece of a magnet."
+        line2: "&7Recipe:"
+        line3: "&f64 Iron Blocks + 16 Copper Ingots"
+        line4: "&7Throw both onto an Enchanting Table."
+        line5: "&8Two parts combine into a Magnet on an Anvil."
+
+      magnet:
+        line1: "&7Pulls dropped items toward its holder."
+        line2: "&7Hold it in your main hand or offhand."
+        line3: "&7Recipe:"
+        line4: "&fThrow 2 Magnet Parts onto an Anvil."
+        line5: "&8The Anvil loses one damage level."
+
+      stormbreaker:
+        line1: "&7Launches lightning at a distance."
+        line2: "&7Cooldown: 8 seconds."
+        line3: "&7Recipe:"
+        line4: "&fThrow 1 Mace, 1 Nether Star, and 4 Lightning Rods onto an Anvil."
+        line5: "&8The Anvil loses one damage level."
+
+      harvestHoe:
+        line1: "&7Harvests mature crops and replants them."
+        line2: "&7Normal harvests consume a matching seed."
+        line3: "&eSneak + right-click: &farea harvest in a 3-block radius."
+        line4: "&7Area harvests replant without consuming seeds."
+        line5: "&7Recipe:"
+        line6: "&fThrow 1 Netherite Hoe, 4 Diamonds, and 2 Gold Blocks onto an Anvil."
+        line7: "&8The Anvil loses one damage level."
+
+      waystone:
+        line1: "&7Binds to a budding amethyst, then teleports you back.",
+        line2: "&7XP cost scales with distance; cross-dimension travel costs extra.",
+        line3: "&7Recipe:",
+        line4: "&fThrow 1 Amethyst Shard, 1 Ender Pearl, and 1 Chorus Fruit onto an Enchanting Table.",
+        line5: "&8ID: {waystoneId}"
+
+      almostSniper:
+        line1: "&7Fires an arrow in a straight line."
+        line2: "&7Damage increases with flight distance."
+        line3: "&7Ignores armor and never reduces a player below half a heart."
+        line4: "&7Recipe:"
+        line5: "&fDrop 1 Bow, 1 Echo Shard, and 4 Prismarine Shards within 2 blocks of an Anvil."
+        line6: "&8Cooldown: 1 second | The bow loses durability per shot."
+
+    close: "&cClose"
+    players-only: "Only players can open the custom item catalog."
+    view-only: "&eThis catalog is view-only. &7Only admins can take preview items."
+    help: "&8[&bItems&8] &7Add future custom items in the marked section of &ecustom-items.sk&7."
+
   magnet-place: "&8[&bMagnet&8] &cThe Magnet cannot be placed."
   stormbreaker-protected: "&cStormbreaker is disabled while server protection is active."
   stormbreaker-cooldown: "&bStormbreaker &7is on cooldown."

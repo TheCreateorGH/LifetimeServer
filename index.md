@@ -52,7 +52,7 @@ Original runtime: **Skript 2.17.1 + skript-yaml 1.7.2** on a Paper server (Minec
 | 35  | 3.27  | scripts/dnd.sk                       | Do Not Disturb                 | **y** |
 | 36  | 3.28  | scripts/actionbar-manager.sk         | Action bar priority            | **y** |
 | 37  | 3.29  | scripts/front-follow.sk              | Front-follow tools             | n     |
-|     |       |                                      |                                | 15/30 |
+|     |       |                                      |                                | 22/30 |
 
 
 ---

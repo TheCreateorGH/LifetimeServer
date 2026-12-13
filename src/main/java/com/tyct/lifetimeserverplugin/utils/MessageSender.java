@@ -195,7 +195,7 @@ public class MessageSender {
         return translate(path, fallback, placeholders, target instanceof Player player ? player : null);
     }
 
-    private Component translate(
+    public Component translate(
             String path, String fallback, Map<String, String> placeholders, Player player) {
         placeholders = placeholders == null ? Map.of() : placeholders;
         fallback = fallback == null ? "" : fallback;
