@@ -338,3 +338,14 @@ restrictions:
     high: "&7Global Restriction is now set to&o&5 high&r&7:&c PvP, explosions, TNT, fire, lava, end crystals, wind charges, and other hazards are restricted."
     isolated: "&7Global Restriction is now set to&o&5 isolated&r&7:&c Damage taking is disabled."
     emergency: "&7Global Restriction is now set to&o&5 extreme&r&7:&c all damage and hazards are disabled. Keep at least 10 blocks away from other players."
+
+pvp:
+  both-disabled: "&cBoth&f players need to have&c&o opted in&r&f to PvP, to damage each other."
+  attacker-disabled: "&cYou need to have&c&o opted in&r&f to PvP, to damage other players."
+  defender-disabled: "&cThe other player needs to have&c&o opted in&r&f to PvP, to be able to get damaged by you."
+  disable: "&cPvP is now disabled for you. Use &e/pvp on &cto opt in."
+  enable: "&aPvP is now enabled for you. Use &e/pvp off &cto opt out."
+  cooldown: "&cYou cannot opt out of PvP while you are on PvP-Tag-Cooldown. Wait &e{time}&c."
+  list-title: "&ePlayers opted in to PvP (&f{count}&e):"
+  list-entry: "&7- &f{name}"
+  status: "PVP is currently {status}&f for you."

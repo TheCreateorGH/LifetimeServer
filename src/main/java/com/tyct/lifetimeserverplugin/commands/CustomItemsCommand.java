@@ -130,10 +130,10 @@ public final class CustomItemsCommand implements CommandExecutor, TabCompleter {
         ));
         inventory.setItem(14, catalog(factory.stormbreaker(),
                 ti("customitems.catalog.items.stormbreaker.line1", p),
-                ti("customitems.catalog.items.strombreaker.line2", p),
-                ti("customitems.catalog.items.strombreaker.line3", p),
-                ti("customitems.catalog.items.strombreaker.line4", p),
-                ti("customitems.catalog.items.strombreaker.line5", p)
+                ti("customitems.catalog.items.stormbreaker.line2", p),
+                ti("customitems.catalog.items.stormbreaker.line3", p),
+                ti("customitems.catalog.items.stormbreaker.line4", p),
+                ti("customitems.catalog.items.stormbreaker.line5", p)
         ));
         inventory.setItem(28, catalog(factory.harvestHoe(),
                 ti("customitems.catalog.items.harvestHoe.line1", p),

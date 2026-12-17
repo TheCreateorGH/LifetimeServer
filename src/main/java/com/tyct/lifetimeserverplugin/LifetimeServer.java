@@ -26,6 +26,7 @@ import com.tyct.lifetimeserverplugin.manager.SaferoomManager;
 import com.tyct.lifetimeserverplugin.manager.ComposterNuuhManager;
 import com.tyct.lifetimeserverplugin.manager.RestrictionsManager;
 import com.tyct.lifetimeserverplugin.manager.NoSnowManager;
+import com.tyct.lifetimeserverplugin.manager.PvpManager;
 import com.tyct.lifetimeserverplugin.audio.AudioSystemCommand;
 import com.tyct.lifetimeserverplugin.audio.AudioSystemListener;
 import com.tyct.lifetimeserverplugin.audio.AudioSystemModule;
@@ -68,6 +69,7 @@ public final class LifetimeServer extends JavaPlugin {
     private FindBlockManager findBlockManager;
     private OreWatchManager oreWatchManager;
     private DndManager dndManager;
+    private PvpManager pvpManager;
 
     @Override
     public void onEnable() {
@@ -84,6 +86,7 @@ public final class LifetimeServer extends JavaPlugin {
         actionbarHandler = ActionbarHandler.get(this);
         customChatManager = new CustomChatManager(this, actionbarHandler);
         dndManager = new DndManager(this, actionbarHandler);
+        pvpManager = new PvpManager();
         FreezeManager freezeManager = new FreezeManager();
         ServerLockManager lockManager = new ServerLockManager();
         ScaleManager scaleManager = new ScaleManager(this);
@@ -210,7 +213,7 @@ public final class LifetimeServer extends JavaPlugin {
                 customChatManager, dndManager, composterNuuhManager, actionbarHandler,
                 new AudioSystemListener(audioSystemModule), restrictionsManager, noSnowManager,
                 customItemsManager, customItemsCommand, findBlockManager,
-                oreWatchManager), this);
+                oreWatchManager, pvpManager), this);
 
         getLogger().info("LifetimeServer has been enabled successfully!");
     }

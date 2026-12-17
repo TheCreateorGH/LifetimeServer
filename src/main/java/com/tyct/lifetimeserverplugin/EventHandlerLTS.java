@@ -5,6 +5,7 @@ import com.tyct.lifetimeserverplugin.manager.AnvilRepairManager;
 import com.tyct.lifetimeserverplugin.manager.ComposterNuuhManager;
 import com.tyct.lifetimeserverplugin.manager.RestrictionsManager;
 import com.tyct.lifetimeserverplugin.manager.NoSnowManager;
+import com.tyct.lifetimeserverplugin.manager.PvpManager;
 import com.tyct.lifetimeserverplugin.manager.CustomChatManager;
 import com.tyct.lifetimeserverplugin.manager.DndManager;
 import com.tyct.lifetimeserverplugin.manager.ScaleManager;
@@ -66,6 +67,7 @@ public class EventHandlerLTS implements Listener {
     private final AudioSystemListener audioSystemListener;
     private final RestrictionsManager restrictionsManager;
     private final NoSnowManager noSnowManager;
+    private final PvpManager pvpManager;
     private final CustomItemsManager customItemsManager;
     private final CustomItemsCommand customItemsCommand;
     private final FindBlockManager findBlockManager;
@@ -88,7 +90,8 @@ public class EventHandlerLTS implements Listener {
             CustomItemsManager customItemsManager,
             CustomItemsCommand customItemsCommand,
             FindBlockManager findBlockManager,
-            OreWatchManager oreWatchManager) {
+            OreWatchManager oreWatchManager,
+            PvpManager pvpManager) {
         this.plugin = plugin;
         this.freezeManager = freezeManager;
         this.lockManager = lockManager;
@@ -106,6 +109,7 @@ public class EventHandlerLTS implements Listener {
         this.customItemsCommand = customItemsCommand;
         this.findBlockManager = findBlockManager;
         this.oreWatchManager = oreWatchManager;
+        this.pvpManager = pvpManager;
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
@@ -135,6 +139,7 @@ public class EventHandlerLTS implements Listener {
             customItemsManager.onEntityDamageEvent(event);
         }
         restrictionsManager.onDamage(event);
+        pvpManager.onDamage(event);
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
