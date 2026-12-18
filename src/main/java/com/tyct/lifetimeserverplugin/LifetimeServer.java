@@ -2,27 +2,16 @@ package com.tyct.lifetimeserverplugin;
 
 
 import com.tyct.lifetimeserverplugin.commands.*;
-import com.tyct.lifetimeserverplugin.manager.AnvilRepairManager;
-import com.tyct.lifetimeserverplugin.manager.FreezeManager;
-import com.tyct.lifetimeserverplugin.manager.ServerLockManager;
-import com.tyct.lifetimeserverplugin.manager.ScaleManager;
+import com.tyct.lifetimeserverplugin.manager.*;
 import com.tyct.lifetimeserverplugin.utils.ActionbarHandler;
 import com.tyct.lifetimeserverplugin.utils.PlayerJLLogger;
 import com.tyct.lifetimeserverplugin.utils.MessageSender;
-import com.tyct.lifetimeserverplugin.manager.CustomChatManager;
-import com.tyct.lifetimeserverplugin.manager.SaferoomManager;
-import com.tyct.lifetimeserverplugin.manager.ComposterNuuhManager;
-import com.tyct.lifetimeserverplugin.manager.RestrictionsManager;
-import com.tyct.lifetimeserverplugin.manager.NoSnowManager;
-import com.tyct.lifetimeserverplugin.manager.PvpManager;
 import com.tyct.lifetimeserverplugin.audio.AudioSystemCommand;
 import com.tyct.lifetimeserverplugin.audio.AudioSystemListener;
 import com.tyct.lifetimeserverplugin.audio.AudioSystemModule;
 import com.tyct.lifetimeserverplugin.customitems.CustomItemFactory;
 import com.tyct.lifetimeserverplugin.customitems.CustomItemsConfig;
 import com.tyct.lifetimeserverplugin.customitems.CustomItemsManager;
-import com.tyct.lifetimeserverplugin.manager.FindBlockManager;
-import com.tyct.lifetimeserverplugin.manager.DndManager;
 import com.tyct.lifetimeserverplugin.orewatch.OreWatchManager;
 
 import java.io.File;
@@ -52,6 +41,7 @@ public final class LifetimeServer extends JavaPlugin {
     private OreWatchManager oreWatchManager;
     private DndManager dndManager;
     private PvpManager pvpManager;
+    private PlayerInfoManager playerInfoManager;
 
     @Override
     public void onEnable() {
@@ -93,6 +83,7 @@ public final class LifetimeServer extends JavaPlugin {
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
+        playerInfoManager = new PlayerInfoManager(this);
 
         if (getCommand("freeze") != null) {
             FreezeCommand cmd = new FreezeCommand(freezeManager);
@@ -194,6 +185,11 @@ public final class LifetimeServer extends JavaPlugin {
             PvpCommand cmd = new PvpCommand(pvpManager);
             getCommand("pvp").setExecutor(cmd);
             getCommand("pvp").setTabCompleter(cmd);
+        }
+        if (getCommand("pinfo") != null) {
+            PlayerInfoCommand cmd = new PlayerInfoCommand(this, playerInfoManager);
+            getCommand("pinfo").setExecutor(cmd);
+            // getCommand("pinfo").setTabCompleter(cmd);
         }
         getServer().getPluginManager().registerEvents(new EventHandlerLTS(
                 this, freezeManager, lockManager, jlLogger, scaleManager, anvilRepairManager,

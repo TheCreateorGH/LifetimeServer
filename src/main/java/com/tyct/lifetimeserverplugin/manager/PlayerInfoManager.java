@@ -14,14 +14,17 @@ import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.Statistic;
 
+import java.io.File;
 import java.sql.*;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.logging.Level;
 
 /**
- * Zentraler Manager: HikariCP-Pool, SQL-Schema, In-Memory-Session-Caches
- * und Assemblierung der Snapshots für Online- und Offline-Spieler.
+ * Zentraler Manager: HikariCP-Pool über eine lokale SQLite-Datenbank
+ * (Driver: org.xerial:sqlite-jdbc:3.49.1.0), Schema-Initialisierung,
+ * In-Memory-Session-Caches und Assemblierung der Snapshots für
+ * Online- und Offline-Spieler.
  */
 public final class PlayerInfoManager {
 
@@ -45,16 +48,33 @@ public final class PlayerInfoManager {
             return t;
         });
 
+        File dbFile = resolveDbFile();
+        plugin.getLogger().info("Verwende lokale SQLite-Datenbank: " + dbFile.getAbsolutePath());
+
         HikariConfig cfg = new HikariConfig();
-        cfg.setJdbcUrl(plugin.getConfig().getString("sql.jdbc-url",
-                "jdbc:mysql://localhost:3306/playerinfo?useSSL=false&serverTimezone=UTC"));
-        cfg.setUsername(plugin.getConfig().getString("sql.username", "root"));
-        cfg.setPassword(plugin.getConfig().getString("sql.password", ""));
-        cfg.setMaximumPoolSize(plugin.getConfig().getInt("sql.pool-size", 8));
+        cfg.setDriverClassName("org.sqlite.JDBC");
+        // WAL + busy_timeout sorgen für parallele Reader und ein sauberes Retry bei Writes
+        cfg.setJdbcUrl("jdbc:sqlite:" + dbFile.getAbsolutePath()
+                + "?journal_mode=WAL&busy_timeout=10000");
+        // SQLite hat genau einen Writer – 4 Connections reichen für Lese-/Schreibmix
+        cfg.setMaximumPoolSize(plugin.getConfig().getInt("sql.pool-size", 4));
         cfg.setPoolName("PlayerInfoPool");
         this.ds = new HikariDataSource(cfg);
 
         initSchema();
+    }
+
+    private File resolveDbFile() {
+        String configured = plugin.getConfig().getString("sql.file", "playerinfo.db");
+        File f = new File(configured);
+        if (!f.isAbsolute()) {
+            f = new File(plugin.getDataFolder(), configured);
+        }
+        File parent = f.getParentFile();
+        if (parent != null && !parent.exists() && !parent.mkdirs()) {
+            plugin.getLogger().warning("Konnte Datenverzeichnis nicht anlegen: " + parent);
+        }
+        return f;
     }
 
     public void shutdown() {
@@ -70,45 +90,45 @@ public final class PlayerInfoManager {
     }
 
     // =====================================================================
-    // SQL-Schema
+    // SQL-Schema (SQLite-Dialekt)
     // =====================================================================
 
     private void initSchema() {
         String[] ddl = {
                 """
-            CREATE TABLE IF NOT EXISTS player_info_core (
-              uuid CHAR(36) NOT NULL PRIMARY KEY,
-              last_name VARCHAR(16) NOT NULL,
-              first_played BIGINT NOT NULL,
-              last_seen BIGINT NOT NULL,
-              last_login_ip VARCHAR(45),
-              session_count INT NOT NULL DEFAULT 0,
-              total_playtime_ticks BIGINT NOT NULL DEFAULT 0,
-              last_logout_x DOUBLE, last_logout_y DOUBLE, last_logout_z DOUBLE,
-              last_logout_world VARCHAR(128)
-            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
-            """,
+                CREATE TABLE IF NOT EXISTS player_info_core (
+                  uuid TEXT NOT NULL PRIMARY KEY,
+                  last_name TEXT NOT NULL,
+                  first_played INTEGER NOT NULL,
+                  last_seen INTEGER NOT NULL,
+                  last_login_ip TEXT,
+                  session_count INTEGER NOT NULL DEFAULT 0,
+                  total_playtime_ticks INTEGER NOT NULL DEFAULT 0,
+                  last_logout_x REAL, last_logout_y REAL, last_logout_z REAL,
+                  last_logout_world TEXT
+                )
+                """,
                 """
-            CREATE TABLE IF NOT EXISTS player_info_session (
-              uuid CHAR(36) NOT NULL PRIMARY KEY,
-              session_start BIGINT NOT NULL,
-              last_active BIGINT NOT NULL,
-              input_forward BOOLEAN, input_backward BOOLEAN,
-              input_left BOOLEAN, input_right BOOLEAN,
-              input_jump BOOLEAN, input_sneak BOOLEAN, input_sprint BOOLEAN
-            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
-            """,
+                CREATE TABLE IF NOT EXISTS player_info_session (
+                  uuid TEXT NOT NULL PRIMARY KEY,
+                  session_start INTEGER NOT NULL,
+                  last_active INTEGER NOT NULL,
+                  input_forward INTEGER, input_backward INTEGER,
+                  input_left INTEGER, input_right INTEGER,
+                  input_jump INTEGER, input_sneak INTEGER, input_sprint INTEGER
+                )
+                """,
                 """
-            CREATE TABLE IF NOT EXISTS player_info_last_action (
-              uuid CHAR(36) NOT NULL PRIMARY KEY,
-              last_damage_source VARCHAR(128), last_damage_amount DOUBLE, last_damage_time BIGINT,
-              last_broken_block VARCHAR(64), last_broken_time BIGINT,
-              last_placed_block VARCHAR(64), last_placed_time BIGINT,
-              last_used_item VARCHAR(128), last_used_time BIGINT,
-              last_chat_message VARCHAR(512), last_chat_time BIGINT,
-              last_command VARCHAR(512), last_command_time BIGINT
-            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
-            """
+                CREATE TABLE IF NOT EXISTS player_info_last_action (
+                  uuid TEXT NOT NULL PRIMARY KEY,
+                  last_damage_source TEXT, last_damage_amount REAL, last_damage_time INTEGER,
+                  last_broken_block TEXT, last_broken_time INTEGER,
+                  last_placed_block TEXT, last_placed_time INTEGER,
+                  last_used_item TEXT, last_used_time INTEGER,
+                  last_chat_message TEXT, last_chat_time INTEGER,
+                  last_command TEXT, last_command_time INTEGER
+                )
+                """
         };
         try (Connection c = ds.getConnection(); Statement st = c.createStatement()) {
             for (String sql : ddl) st.executeUpdate(sql);
@@ -137,8 +157,9 @@ public final class PlayerInfoManager {
                         "INSERT INTO player_info_core " +
                                 "(uuid, last_name, first_played, last_seen, last_login_ip, session_count) " +
                                 "VALUES (?, ?, ?, ?, ?, 1) " +
-                                "ON DUPLICATE KEY UPDATE last_name=VALUES(last_name), last_seen=VALUES(last_seen), " +
-                                "last_login_ip=VALUES(last_login_ip), session_count=session_count+1")) {
+                                "ON CONFLICT(uuid) DO UPDATE SET " +
+                                "last_name=excluded.last_name, last_seen=excluded.last_seen, " +
+                                "last_login_ip=excluded.last_login_ip, session_count=session_count+1")) {
                     ps.setString(1, uuid.toString());
                     ps.setString(2, player.getName());
                     ps.setLong(3, firstPlayed);
@@ -217,9 +238,10 @@ public final class PlayerInfoManager {
         long now = System.currentTimeMillis();
         async(() -> upsertAction(player.getUniqueId(),
                 "INSERT INTO player_info_last_action (uuid, last_damage_source, last_damage_amount, last_damage_time) " +
-                        "VALUES (?, ?, ?, ?) ON DUPLICATE KEY UPDATE " +
-                        "last_damage_source=VALUES(last_damage_source), " +
-                        "last_damage_amount=VALUES(last_damage_amount), last_damage_time=VALUES(last_damage_time)",
+                        "VALUES (?, ?, ?, ?) ON CONFLICT(uuid) DO UPDATE SET " +
+                        "last_damage_source=excluded.last_damage_source, " +
+                        "last_damage_amount=excluded.last_damage_amount, " +
+                        "last_damage_time=excluded.last_damage_time",
                 source, amount, now));
     }
 
@@ -227,8 +249,9 @@ public final class PlayerInfoManager {
         long now = System.currentTimeMillis();
         async(() -> upsertAction(player.getUniqueId(),
                 "INSERT INTO player_info_last_action (uuid, last_broken_block, last_broken_time) " +
-                        "VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE " +
-                        "last_broken_block=VALUES(last_broken_block), last_broken_time=VALUES(last_broken_time)",
+                        "VALUES (?, ?, ?) ON CONFLICT(uuid) DO UPDATE SET " +
+                        "last_broken_block=excluded.last_broken_block, " +
+                        "last_broken_time=excluded.last_broken_time",
                 material.name(), now));
     }
 
@@ -236,8 +259,9 @@ public final class PlayerInfoManager {
         long now = System.currentTimeMillis();
         async(() -> upsertAction(player.getUniqueId(),
                 "INSERT INTO player_info_last_action (uuid, last_placed_block, last_placed_time) " +
-                        "VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE " +
-                        "last_placed_block=VALUES(last_placed_block), last_placed_time=VALUES(last_placed_time)",
+                        "VALUES (?, ?, ?) ON CONFLICT(uuid) DO UPDATE SET " +
+                        "last_placed_block=excluded.last_placed_block, " +
+                        "last_placed_time=excluded.last_placed_time",
                 material.name(), now));
     }
 
@@ -245,8 +269,9 @@ public final class PlayerInfoManager {
         long now = System.currentTimeMillis();
         async(() -> upsertAction(player.getUniqueId(),
                 "INSERT INTO player_info_last_action (uuid, last_used_item, last_used_time) " +
-                        "VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE " +
-                        "last_used_item=VALUES(last_used_item), last_used_time=VALUES(last_used_time)",
+                        "VALUES (?, ?, ?) ON CONFLICT(uuid) DO UPDATE SET " +
+                        "last_used_item=excluded.last_used_item, " +
+                        "last_used_time=excluded.last_used_time",
                 itemName, now));
     }
 
@@ -256,8 +281,9 @@ public final class PlayerInfoManager {
         long now = System.currentTimeMillis();
         async(() -> upsertAction(player.getUniqueId(),
                 "INSERT INTO player_info_last_action (uuid, last_chat_message, last_chat_time) " +
-                        "VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE " +
-                        "last_chat_message=VALUES(last_chat_message), last_chat_time=VALUES(last_chat_time)",
+                        "VALUES (?, ?, ?) ON CONFLICT(uuid) DO UPDATE SET " +
+                        "last_chat_message=excluded.last_chat_message, " +
+                        "last_chat_time=excluded.last_chat_time",
                 message, now));
     }
 
@@ -267,8 +293,9 @@ public final class PlayerInfoManager {
         long now = System.currentTimeMillis();
         async(() -> upsertAction(player.getUniqueId(),
                 "INSERT INTO player_info_last_action (uuid, last_command, last_command_time) " +
-                        "VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE " +
-                        "last_command=VALUES(last_command), last_command_time=VALUES(last_command_time)",
+                        "VALUES (?, ?, ?) ON CONFLICT(uuid) DO UPDATE SET " +
+                        "last_command=excluded.last_command, " +
+                        "last_command_time=excluded.last_command_time",
                 command, now));
     }
 
@@ -384,7 +411,7 @@ public final class PlayerInfoManager {
         // 5 – Historie & Statistiken
         int blocksPlaced = 0;
         for (Material m : Registry.MATERIAL) {
-            if (m.isBlock() && !m.isAir()) {
+            if (m.isItem() && m.isBlock() && !m.isAir()) {
                 blocksPlaced += p.getStatistic(Statistic.USE_ITEM, m);
             }
         }
@@ -685,7 +712,7 @@ public final class PlayerInfoManager {
                               String lastChatMessage, Long lastChatTime,
                               String lastCommand, Long lastCommandTime) {}
 
-    /** Geordneter Container für die 12 Sektionen. */
+    /** Geordneter Container für die Sektionen. */
     public static final class Snapshot {
         private final UUID uuid;
         private final String name;
