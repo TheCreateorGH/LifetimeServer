@@ -1,5 +1,7 @@
 package com.tyct.lifetimeserverplugin.commands;
 
+import org.bukkit.command.Command;
+import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabExecutor;
 
 import com.tyct.lifetimeserverplugin.manager.PvpManager;
@@ -13,18 +15,22 @@ public class PvpCommand implements TabExecutor {
         this.pvpManager = pvpManager;
     }
 
+    private void sendOptedInList(CommandSender player) {
+        ms.send(player, "pvp.list-title", "&ePlayers opted in to PvP:");
+        for (org.bukkit.entity.Player p : org.bukkit.Bukkit.getOnlinePlayers()) {
+            boolean status = pvpManager.isPvpEnabled(p);
+            ms.send(player, "pvp.list-entry", "&7- &f{name}", new java.util.HashMap<String, String>() {{
+                put("player", p.getName());
+                put("status", status ? "&aenabled" : "&cdisabled");
+            }});
+        }
+    }
+
     @Override
-    public boolean onCommand(org.bukkit.command.CommandSender sender, org.bukkit.command.Command command, String label, String[] args) {
+    public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (!(sender instanceof org.bukkit.entity.Player player)) {
             if (args.length > 0 && args[0].equalsIgnoreCase("list")) {
-                ms.send(sender, "pvp.list-title", "&ePlayers opted in to PvP:");
-                for (org.bukkit.entity.Player p : org.bukkit.Bukkit.getOnlinePlayers()) {
-                    boolean status = pvpManager.isPvpEnabled(p);
-                    ms.send(sender, "pvp.list-entry", "&7- &f{name}", new java.util.HashMap<String, String>() {{
-                        put("player", p.getName());
-                        put("status", status ? "&aenabled" : "&cdisabled");
-                    }});
-                }
+                sendOptedInList(sender);
                 return true;
             } else {
                 sender.sendMessage("This command can only be used by players.");
@@ -42,28 +48,29 @@ public class PvpCommand implements TabExecutor {
 
         if (args.length == 1) {
             String arg = args[0].toLowerCase();
-            if (arg.equals("on")) {
-                pvpManager.pvpEnable(player);
-                return true;
-            } else if (arg.equals("off")) {
-                pvpManager.pvpDisable(player);
-                return true;
-            } else if (arg.equals("list")) {
-                ms.send(player, "pvp.list-title", "&ePlayers opted in to PvP:");
-                for (org.bukkit.entity.Player p : org.bukkit.Bukkit.getOnlinePlayers()) {
-                    boolean status = pvpManager.isPvpEnabled(p);
-                    ms.send(player, "pvp.list-entry", "&7- &f{name}", new java.util.HashMap<String, String>() {{
-                        put("player", p.getName());
-                        put("status", status ? "&aenabled" : "&cdisabled");
-                    }});
+
+            switch (arg) {
+                case "list" -> {
+                    sendOptedInList(sender);
+                    return true;
                 }
-                return true;
-            } else if (arg.equals("status")) {
-                boolean currentStatus = pvpManager.isPvpEnabled(player);
-                ms.send(player, "pvp.status", "PVP is currently {status}&f for you.", new java.util.HashMap<String, String>() {{
-                    put("status", currentStatus ? "&aenabled" : "&cdisabled");
-                }});
-                return true;
+                case "on" -> {
+                    pvpManager.pvpEnable(player);
+                    return true;
+                }
+                case "off" -> {
+                    pvpManager.pvpDisable(player);
+                    return true;
+                }
+                case "status"  -> {
+                    boolean currentStatus = pvpManager.isPvpEnabled(player);
+                    ms.send(player, "pvp.status", "PVP is currently {status}&f for you.", new java.util.HashMap<String, String>() {{
+                        put("status", currentStatus ? "&aenabled" : "&cdisabled");
+                    }});
+                    return true;
+                }
+                default -> { return false; }
+
             }
         }
 

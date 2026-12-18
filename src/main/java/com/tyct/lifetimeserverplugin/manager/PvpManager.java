@@ -16,9 +16,9 @@ import org.bukkit.projectiles.ProjectileSource;
 import com.tyct.lifetimeserverplugin.utils.MessageSender;
 
 public class PvpManager {
-    private File pvpFile;
-    private FileConfiguration pvpConfig;
-    private JavaPlugin plugin;
+    private final File pvpFile;
+    private final FileConfiguration pvpConfig;
+    final JavaPlugin plugin;
     private final MessageSender ms = new MessageSender();
     private static final String PVP_CONFIG_PATH = "pvp-settings.yml";
 

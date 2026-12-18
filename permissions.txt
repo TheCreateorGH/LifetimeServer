@@ -15,3 +15,6 @@ lts.customitems.admin
 lts.waystone.admin
 lts.orewatch.admin
 lts.dnd.test
+lts.playerinfo.admin
+lts.playerinfo.admin.network
+lts.playerinfo.admin.chat

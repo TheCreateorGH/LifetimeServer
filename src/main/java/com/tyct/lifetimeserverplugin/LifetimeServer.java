@@ -1,19 +1,7 @@
 package com.tyct.lifetimeserverplugin;
 
 
-import com.tyct.lifetimeserverplugin.commands.FreezeCommand;
-import com.tyct.lifetimeserverplugin.commands.HelpCommand;
-import com.tyct.lifetimeserverplugin.commands.LifetimeServerCommand;
-import com.tyct.lifetimeserverplugin.commands.LockServerCommand;
-import com.tyct.lifetimeserverplugin.commands.LanguageCommand;
-import com.tyct.lifetimeserverplugin.commands.CustomChatCommand;
-import com.tyct.lifetimeserverplugin.commands.NoSnowCommand;
-import com.tyct.lifetimeserverplugin.commands.RestartInCommand;
-import com.tyct.lifetimeserverplugin.commands.RestrictionsCommand;
-import com.tyct.lifetimeserverplugin.commands.SilentJoinCommand;
-import com.tyct.lifetimeserverplugin.commands.SaferoomCommand;
-import com.tyct.lifetimeserverplugin.commands.ScaleCommand;
-import com.tyct.lifetimeserverplugin.commands.YeetCommand;
+import com.tyct.lifetimeserverplugin.commands.*;
 import com.tyct.lifetimeserverplugin.manager.AnvilRepairManager;
 import com.tyct.lifetimeserverplugin.manager.FreezeManager;
 import com.tyct.lifetimeserverplugin.manager.ServerLockManager;
@@ -33,15 +21,9 @@ import com.tyct.lifetimeserverplugin.audio.AudioSystemModule;
 import com.tyct.lifetimeserverplugin.customitems.CustomItemFactory;
 import com.tyct.lifetimeserverplugin.customitems.CustomItemsConfig;
 import com.tyct.lifetimeserverplugin.customitems.CustomItemsManager;
-import com.tyct.lifetimeserverplugin.commands.CustomItemsCommand;
-import com.tyct.lifetimeserverplugin.commands.WaystoneCommand;
-import com.tyct.lifetimeserverplugin.commands.FindBlockCommand;
-import com.tyct.lifetimeserverplugin.commands.DndCommand;
-import com.tyct.lifetimeserverplugin.commands.DndTestCommand;
 import com.tyct.lifetimeserverplugin.manager.FindBlockManager;
 import com.tyct.lifetimeserverplugin.manager.DndManager;
 import com.tyct.lifetimeserverplugin.orewatch.OreWatchManager;
-import com.tyct.lifetimeserverplugin.commands.OreWatchCommand;
 
 import java.io.File;
 import java.io.IOException;
@@ -207,6 +189,11 @@ public final class LifetimeServer extends JavaPlugin {
             OreWatchCommand cmd = new OreWatchCommand(this, oreWatchManager);
             getCommand("orewatch").setExecutor(cmd);
             getCommand("orewatch").setTabCompleter(cmd);
+        }
+        if (getCommand("pvp") != null) {
+            PvpCommand cmd = new PvpCommand(pvpManager);
+            getCommand("pvp").setExecutor(cmd);
+            getCommand("pvp").setTabCompleter(cmd);
         }
         getServer().getPluginManager().registerEvents(new EventHandlerLTS(
                 this, freezeManager, lockManager, jlLogger, scaleManager, anvilRepairManager,

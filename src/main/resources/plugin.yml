@@ -4,10 +4,14 @@ name: LifetimeServer
 author: TheCreateorYT
 description: All-Rounder Plugin for the LifetimeServer
 api-version: 1.21
-softdepend: [voicechat, CustomDiscs]
+softdepend: [voicechat, CustomDiscs, Vault, LuckPerms, PlaceholderAPI, WorldGuard, GriefPrevention, ProtocolLib]
 
 
 commands:
+  pinfo:
+    description: Zeigt Spieler-Informationen (Admin)
+    usage: /pinfo <player> [--watch] [--export]
+    permission: playerinfo.admin
   lts:
     description: Manage the LifetimeServer plugin
     usage: /lts [help|reload]
@@ -20,6 +24,9 @@ commands:
     aliases: [pvp-restrict]
     permission: lts.restrictions.admin
     usage: /restrictions <unrestricted|low|medium|high|isolated|emergency> [silent]
+  pvp:
+    description: Opt-in or -out of PvP
+    usage: /pvp <on|off|list|status>
   nosnow:
     description: Prevent snow from forming above selected blocks
     aliases: [snowfree]
@@ -142,4 +149,10 @@ permissions:
     default: op
   lts.dnd.test:
     description: Use the DND test entity command
+    default: op
+  lts.playerinfo.admin:
+    default: op
+  lts.playerinfo.admin.network:
+    default: op
+  lts.playerinfo.admin.chat:
     default: op
