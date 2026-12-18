@@ -19,7 +19,7 @@ public final class FindBlockManager {
     public static final int MAX_RADIUS = 64;
 
     private static final int BLOCKS_PER_TICK = 8192;
-    private static final int MAX_MARKERS = 256;
+    private static final int MAX_MARKERS = 262144; // 64^3
     private static final int MARKERS_PER_TICK = 16;
     private static final int PROGRESS_INTERVAL_TICKS = 20;
     private static final long HIGHLIGHT_DURATION_TICKS = 100L;
