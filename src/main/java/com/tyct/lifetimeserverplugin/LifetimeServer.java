@@ -58,7 +58,7 @@ public final class LifetimeServer extends JavaPlugin {
         actionbarHandler = ActionbarHandler.get(this);
         customChatManager = new CustomChatManager(this, actionbarHandler);
         dndManager = new DndManager(this, actionbarHandler);
-        pvpManager = new PvpManager(this);
+        pvpManager = new PvpManager(this, actionbarHandler);
         FreezeManager freezeManager = new FreezeManager();
         ServerLockManager lockManager = new ServerLockManager();
         ScaleManager scaleManager = new ScaleManager(this);
