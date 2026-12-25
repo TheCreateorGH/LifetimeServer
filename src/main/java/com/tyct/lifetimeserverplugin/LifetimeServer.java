@@ -4,6 +4,7 @@ package com.tyct.lifetimeserverplugin;
 import com.tyct.lifetimeserverplugin.commands.*;
 import com.tyct.lifetimeserverplugin.manager.*;
 import com.tyct.lifetimeserverplugin.utils.ActionbarHandler;
+import com.tyct.lifetimeserverplugin.utils.CommandRegistry;
 import com.tyct.lifetimeserverplugin.utils.PlayerJLLogger;
 import com.tyct.lifetimeserverplugin.utils.MessageSender;
 import com.tyct.lifetimeserverplugin.audio.AudioSystemCommand;
@@ -16,8 +17,13 @@ import com.tyct.lifetimeserverplugin.orewatch.OreWatchManager;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.logging.Level;
 import java.sql.SQLException;
+
+import com.tyct.lifetimeserverplugin.utils.LanguageMerger;
 
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
@@ -47,7 +53,7 @@ public final class LifetimeServer extends JavaPlugin {
     public void onEnable() {
         saveDefaultConfig();
         migrateLegacyLanguageFile();
-        saveResource("lang/en.yml", false);
+        migrateLanguageVersion();
         migrateLanguageStructure();
         migrateMessagesToLanguage();
         reloadConfig();
@@ -342,6 +348,51 @@ public final class LifetimeServer extends JavaPlugin {
         if (migrated) {
             saveLanguage(languageFile, language);
             getLogger().info("Migrated nested language message paths.");
+        }
+    }
+
+    private void migrateLanguageVersion() {
+        InputStream resource = getResource("lang/en.yml");
+        if (resource == null) {
+            getLogger().warning("Bundled lang/en.yml resource not found; skipping language version check.");
+            return;
+        }
+        File languageFile = new File(getDataFolder(), "lang/en.yml");
+        try {
+            String bundledText = new String(resource.readAllBytes(), StandardCharsets.UTF_8);
+            int targetVersion = LanguageMerger.version(bundledText);
+            if (targetVersion <= 0) {
+                return;
+            }
+            if (!languageFile.isFile()) {
+                File parent = languageFile.getParentFile();
+                if (parent != null && !parent.exists() && !parent.mkdirs()) {
+                    getLogger().warning("Could not create language directory.");
+                    return;
+                }
+                Files.writeString(languageFile.toPath(), bundledText, StandardCharsets.UTF_8);
+                getLogger().info("Created lang/en.yml from bundled defaults (version " + targetVersion + ").");
+                return;
+            }
+            String currentText = Files.readString(languageFile.toPath(), StandardCharsets.UTF_8);
+            if (LanguageMerger.version(currentText) >= targetVersion) {
+                return;
+            }
+            LanguageMerger.MergeResult result =
+                    LanguageMerger.merge(bundledText, currentText, targetVersion);
+            if (result == null) {
+                getLogger().warning("Language merge validation failed; leaving lang/en.yml unchanged.");
+                return;
+            }
+            Files.writeString(languageFile.toPath(), result.text(), StandardCharsets.UTF_8);
+            if (result.addedKeys() > 0) {
+                getLogger().info("Added " + result.addedKeys()
+                        + " language keys to lang/en.yml (version " + targetVersion + ").");
+            } else {
+                getLogger().info("Updated lang/en.yml to language version " + targetVersion + ".");
+            }
+        } catch (IOException exception) {
+            getLogger().log(Level.SEVERE, "Could not migrate language file version.", exception);
         }
     }
 
