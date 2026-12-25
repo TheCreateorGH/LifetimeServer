@@ -11,7 +11,7 @@ commands:
   pinfo:
     description: Zeigt Spieler-Informationen (Admin)
     usage: /pinfo <player> [--watch] [--export]
-    permission: playerinfo.admin
+    permission: lts.playerinfo.admin
   lts:
     description: Manage the LifetimeServer plugin
     usage: /lts [help|reload]

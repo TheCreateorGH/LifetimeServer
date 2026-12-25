@@ -40,7 +40,7 @@ repositories {
 
 dependencies {
     compileOnly("io.papermc.paper:paper-api:26.3.build.+")
-    compileOnly("de.maxhenkel.voicechat:voicechat-api:2.6.0")
+    compileOnly("de.maxhenkel.voicechat:voicechat-api:2.6.27")
     implementation("com.zaxxer:HikariCP:7.1.0")
     implementation("org.xerial:sqlite-jdbc:3.49.1.0")
     testImplementation("org.junit.jupiter:junit-jupiter-api:5.12.2")
@@ -61,6 +61,14 @@ tasks.processResources {
     filesMatching("plugin.yml") {
         expand(props)
     }
+}
+
+tasks.shadowJar {
+    archiveClassifier.set("")
+}
+
+tasks.jar {
+    enabled = false
 }
 
 tasks.test {

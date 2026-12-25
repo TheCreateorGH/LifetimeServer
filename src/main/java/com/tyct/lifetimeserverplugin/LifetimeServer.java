@@ -189,7 +189,7 @@ public final class LifetimeServer extends JavaPlugin {
         if (getCommand("pinfo") != null) {
             PlayerInfoCommand cmd = new PlayerInfoCommand(this, playerInfoManager);
             getCommand("pinfo").setExecutor(cmd);
-            // getCommand("pinfo").setTabCompleter(cmd);
+            getCommand("pinfo").setTabCompleter(cmd);
         }
         getServer().getPluginManager().registerEvents(new EventHandlerLTS(
                 this, freezeManager, lockManager, jlLogger, scaleManager, anvilRepairManager,

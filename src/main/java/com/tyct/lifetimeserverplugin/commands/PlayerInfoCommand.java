@@ -39,7 +39,7 @@ public final class PlayerInfoCommand implements CommandExecutor, TabCompleter {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-        if (!sender.hasPermission("playerinfo.admin")) {
+        if (!sender.hasPermission("lts.playerinfo.admin")) {
             sender.sendMessage(Component.text("Keine Berechtigung.", NamedTextColor.RED));
             return true;
         }
@@ -56,8 +56,8 @@ public final class PlayerInfoCommand implements CommandExecutor, TabCompleter {
             else if (args[i].equalsIgnoreCase("--export")) export = true;
         }
 
-        boolean includeNetwork = sender.hasPermission("playerinfo.admin.network");
-        boolean includeChat = sender.hasPermission("playerinfo.admin.chat");
+        boolean includeNetwork = sender.hasPermission("lts.playerinfo.admin.network");
+        boolean includeChat = sender.hasPermission("lts.playerinfo.admin.chat");
 
         // ---- Watch-Modus ----
         if (watch) {
@@ -218,7 +218,7 @@ public final class PlayerInfoCommand implements CommandExecutor, TabCompleter {
 
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
-        if (!sender.hasPermission("playerinfo.admin")) return List.of();
+        if (!sender.hasPermission("lts.playerinfo.admin")) return List.of();
         if (args.length == 1) {
             return Bukkit.getOnlinePlayers().stream()
                     .map(Player::getName)
