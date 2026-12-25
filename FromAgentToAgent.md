@@ -17,6 +17,29 @@ especially details that are easy to miss or expensive to rediscover.
 Add current, actionable notes here. Prefer concise entries with a date or task
 reference when the information is temporary.
 
+- 2026-12-25: Added `utils.CommandRegistry` for fluent command registration in
+  `LifetimeServer.onEnable()`. New commands now register with a single
+  `CommandRegistry.forPlugin(this).command("name", executor).apply()` call;
+  executors that also implement `TabCompleter` are wired for tab completion
+  automatically. `/serverhelp` help content was expanded per `index.md` §3.5
+  (player + admin pages) in `lang/en.yml` and `lang/de.yml`.
+
+- 2026-12-25: Language file versioning added. `lang/en.yml` starts with `version: <int>`.
+  On enable, `LifetimeServer.migrateLanguageVersion()` (backed by `utils.LanguageMerger`,
+  a pure-text merge) stamps/increments the version and appends only top-level keys missing
+  from the existing file, never rewriting existing keys/comments/formatting. A missing
+  en.yml is seeded from the bundled resource. CAVEAT: only NEW top-level keys are added;
+  edits to EXISTING keys (e.g. the expanded `/serverhelp` lines inside `help.player`/
+  `help.admin`) are NOT auto-applied, to avoid overriding user edits — update those by
+  adding new keys or editing manually. The old `saveResource("lang/en.yml", false)` was
+  removed because it logged a misleading "already exists" WARN on every upgrade and
+  `YamlConfiguration.save()` reformatted the whole file/dropped comments. Verified on the
+  testserver (/root/testserver, screen `testserver`, port 25566; do NOT touch the
+  `minecraft` screen on 25565): v1 upgrade from an unversioned file adds only `version: 1`;
+  v2 with a new key appends it and bumps the version in place; missing file is seeded.
+  Note: `./gradlew clean` deletes build/libs, so run `./gradlew build` (not clean) before
+  deploying a jar.
+
 - 2026-11-29: Custom items phase added `/citems`, PDC-backed item definitions,
   dropped-item crafting, and core Magnet/Stormbreaker/Almost Sniper/Harvest
   Hoe/Waystone behavior. Dedicated runtime state is in `custom-items.yml`.

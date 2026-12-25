@@ -91,112 +91,34 @@ public final class LifetimeServer extends JavaPlugin {
         }
         playerInfoManager = new PlayerInfoManager(this);
 
-        if (getCommand("freeze") != null) {
-            FreezeCommand cmd = new FreezeCommand(freezeManager);
-            getCommand("freeze").setExecutor(cmd);
-            getCommand("freeze").setTabCompleter(cmd);
-        }
-        if (getCommand("lockserver") != null) {
-            getCommand("lockserver").setExecutor(new LockServerCommand(lockManager));
-        }
-        if (getCommand("serverhelp") != null) {
-            getCommand("serverhelp").setExecutor(new HelpCommand());
-        }
-        if (getCommand("lts") != null) {
-            LifetimeServerCommand cmd = new LifetimeServerCommand(this);
-            getCommand("lts").setExecutor(cmd);
-            getCommand("lts").setTabCompleter(cmd);
-        }
-        if (getCommand("lts-lang") != null) {
-            LanguageCommand cmd = new LanguageCommand();
-            getCommand("lts-lang").setExecutor(cmd);
-            getCommand("lts-lang").setTabCompleter(cmd);
-        }
-        if (getCommand("restrictions") != null) {
-            RestrictionsCommand cmd = new RestrictionsCommand(restrictionsManager);
-            getCommand("restrictions").setExecutor(cmd);
-            getCommand("restrictions").setTabCompleter(cmd);
-        }
-        if (getCommand("nosnow") != null) {
-            NoSnowCommand cmd = new NoSnowCommand(noSnowManager);
-            getCommand("nosnow").setExecutor(cmd);
-            getCommand("nosnow").setTabCompleter(cmd);
-        }
-        if (getCommand("restart-server") != null) {
-            getCommand("restart-server").setExecutor(new RestartInCommand());
-        }
-        if (getCommand("silent-join") != null) {
-            SilentJoinCommand cmd = new SilentJoinCommand();
-            getCommand("silent-join").setExecutor(cmd);
-            getCommand("silent-join").setTabCompleter(cmd);
-        }
-        if (getCommand("customchat") != null) {
-            CustomChatCommand cmd = new CustomChatCommand(customChatManager);
-            getCommand("customchat").setExecutor(cmd);
-            getCommand("customchat").setTabCompleter(cmd);
-        }
-        if (getCommand("saferoom") != null
-                && getCommand("saferoomlist") != null
-                && getCommand("saferoomlistview") != null) {
-            SaferoomCommand cmd = new SaferoomCommand(saferoomManager);
-            getCommand("saferoom").setExecutor(cmd);
-            getCommand("saferoom").setTabCompleter(cmd);
-            getCommand("saferoomlist").setExecutor(cmd);
-            getCommand("saferoomlist").setTabCompleter(cmd);
-            getCommand("saferoomlistview").setExecutor(cmd);
-        }
-        if (getCommand("yeet") != null) {
-            YeetCommand cmd = new YeetCommand();
-            getCommand("yeet").setExecutor(cmd);
-            getCommand("yeet").setTabCompleter(cmd);
-        }
-        if (getCommand("scale") != null) {
-            getCommand("scale").setExecutor(new ScaleCommand(scaleManager));
-        }
-        if (getCommand("audiosystem") != null) {
-            AudioSystemCommand cmd = new AudioSystemCommand(audioSystemModule);
-            getCommand("audiosystem").setExecutor(cmd);
-            getCommand("audiosystem").setTabCompleter(cmd);
-        }
-        if (getCommand("citems") != null) {
-            getCommand("citems").setExecutor(customItemsCommand);
-            getCommand("citems").setTabCompleter(customItemsCommand);
-        }
-        if (getCommand("waystone") != null) {
-            WaystoneCommand cmd = new WaystoneCommand(customItemsManager);
-            getCommand("waystone").setExecutor(cmd);
-            getCommand("waystone").setTabCompleter(cmd);
-        }
-        if (getCommand("findblock") != null) {
-            FindBlockCommand cmd = new FindBlockCommand(findBlockManager);
-            getCommand("findblock").setExecutor(cmd);
-            getCommand("findblock").setTabCompleter(cmd);
-        }
-        if (getCommand("dnd") != null) {
-            DndCommand cmd = new DndCommand(dndManager);
-            getCommand("dnd").setExecutor(cmd);
-            getCommand("dnd").setTabCompleter(cmd);
-        }
-        if (getCommand("dnd-test") != null) {
-            DndTestCommand cmd = new DndTestCommand(dndManager);
-            getCommand("dnd-test").setExecutor(cmd);
-            getCommand("dnd-test").setTabCompleter(cmd);
-        }
-        if (getCommand("orewatch") != null) {
-            OreWatchCommand cmd = new OreWatchCommand(this, oreWatchManager);
-            getCommand("orewatch").setExecutor(cmd);
-            getCommand("orewatch").setTabCompleter(cmd);
-        }
-        if (getCommand("pvp") != null) {
-            PvpCommand cmd = new PvpCommand(pvpManager);
-            getCommand("pvp").setExecutor(cmd);
-            getCommand("pvp").setTabCompleter(cmd);
-        }
-        if (getCommand("pinfo") != null) {
-            PlayerInfoCommand cmd = new PlayerInfoCommand(this, playerInfoManager);
-            getCommand("pinfo").setExecutor(cmd);
-            getCommand("pinfo").setTabCompleter(cmd);
-        }
+        SaferoomCommand saferoomCommand = new SaferoomCommand(saferoomManager);
+
+        CommandRegistry.forPlugin(this)
+                .command("freeze", new FreezeCommand(freezeManager))
+                .command("lockserver", new LockServerCommand(lockManager))
+                .command("serverhelp", new HelpCommand(this))
+                .command("lts", new LifetimeServerCommand(this))
+                .command("lts-lang", new LanguageCommand())
+                .command("restrictions", new RestrictionsCommand(restrictionsManager))
+                .command("nosnow", new NoSnowCommand(noSnowManager))
+                .command("restart-server", new RestartInCommand())
+                .command("silent-join", new SilentJoinCommand())
+                .command("customchat", new CustomChatCommand(customChatManager))
+                .command("saferoom", saferoomCommand)
+                .command("saferoomlist", saferoomCommand)
+                .command("saferoomlistview", saferoomCommand)
+                .command("yeet", new YeetCommand())
+                .command("scale", new ScaleCommand(scaleManager))
+                .command("audiosystem", new AudioSystemCommand(audioSystemModule))
+                .command("citems", customItemsCommand)
+                .command("waystone", new WaystoneCommand(customItemsManager))
+                .command("findblock", new FindBlockCommand(findBlockManager))
+                .command("dnd", new DndCommand(dndManager))
+                .command("dnd-test", new DndTestCommand(dndManager))
+                .command("orewatch", new OreWatchCommand(this, oreWatchManager))
+                .command("pvp", new PvpCommand(pvpManager))
+                .command("pinfo", new PlayerInfoCommand(this, playerInfoManager))
+                .apply();
         getServer().getPluginManager().registerEvents(new EventHandlerLTS(
                 this, freezeManager, lockManager, jlLogger, scaleManager, anvilRepairManager,
                 customChatManager, dndManager, composterNuuhManager, actionbarHandler,
