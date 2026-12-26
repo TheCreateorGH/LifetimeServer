@@ -522,32 +522,21 @@ public final class CustomItemsManager implements AutoCloseable {
             return false;
         }
         Material seed = seedFor(block.getType());
-        if (consumeSeed && seed != null) {
-            if (player.getInventory().contains(seed)) {
-                player.getInventory().removeItem(new ItemStack(seed, 1));
-            } else {
-                block.getWorld().dropItemNaturally(block.getLocation(), dropStack(block));
-                block.setType(Material.AIR);
-                return true;
-            }
+        boolean replant = consumeSeed && seed != null
+                && player.getInventory().contains(seed);
+        for (ItemStack drop : block.getDrops()) {
+            block.getWorld().dropItemNaturally(block.getLocation(), drop);
         }
-        block.getWorld().dropItemNaturally(block.getLocation(), dropStack(block));
-        if (block.getBlockData() instanceof Ageable ageable) {
-            ageable.setAge(0);
-            block.setBlockData(ageable);
+        if (replant) {
+            player.getInventory().removeItem(new ItemStack(seed, 1));
+            if (block.getBlockData() instanceof Ageable ageable) {
+                ageable.setAge(0);
+                block.setBlockData(ageable);
+            }
+        } else {
+            block.setType(Material.AIR);
         }
         return true;
-    }
-
-    private ItemStack dropStack(Block block) {
-        return switch (block.getType()) {
-            case WHEAT -> new ItemStack(Material.WHEAT);
-            case CARROTS -> new ItemStack(Material.CARROT);
-            case POTATOES -> new ItemStack(Material.POTATO);
-            case BEETROOTS -> new ItemStack(Material.BEETROOT);
-            case NETHER_WART -> new ItemStack(Material.NETHER_WART);
-            default -> new ItemStack(Material.AIR);
-        };
     }
 
     private void useWaystone(Player player, ItemStack held, Block clicked) {

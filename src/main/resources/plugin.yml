@@ -9,7 +9,7 @@ softdepend: [voicechat, CustomDiscs, Vault, LuckPerms, PlaceholderAPI, WorldGuar
 
 commands:
   pinfo:
-    description: Zeigt Spieler-Informationen (Admin)
+    description: Shows player information (admin)
     usage: /pinfo <player> [--watch] [--export]
     permission: lts.playerinfo.admin
   lts:
@@ -62,7 +62,7 @@ commands:
     usage: /saferoom
   saferoomlist:
     description: Manage the saferoom allowlist
-    usage: /saferoomlist <add|remove> <spieler>
+    usage: /saferoomlist <add|remove> <player>
   saferoomlistview:
     description: View the saferoom allowlist
     usage: /saferoomlistview

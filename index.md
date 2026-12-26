@@ -116,21 +116,21 @@ protection or DND messages and resume when those messages expire.
 
 ### 3.4 saferoom.sk
 - `/saferoom` (players, no declared permission): teleport to **(92.99, −60.00, 249.41) world `minigames`, yaw −180, pitch 0.90** if player has `saferoom.admin` OR name is in `{erlaubte_namen::*}`. (Silent no-op otherwise.)
-- `/saferoomlist <add|remove> <offline player>` (perm `saferoom.admin`): add (dup → `&c<arg> steht bereits auf der Liste.`; ok → `&a<arg> wurde zur Saferoom-Liste hinzugefügt.`), remove (`&c<arg> wurde von der Saferoom-Liste entfernt.` / `&c<arg> steht nicht auf der Liste.`), else `&7Verwendung: /saferoomlist <add|remove> <spieler>`.
-- `/saferoomlistview` (perm `saferoom.admin`): `&6Erlaubte Spieler für /saferoom:` then `&e- <name>` per entry, or `&7Keine Spieler erlaubt.`
+- `/saferoomlist <add|remove> <offline player>` (perm `saferoom.admin`): add (dup → `&c<arg> is already on the list.`; ok → `&a<arg> was added to the saferoom list.`), remove (`&c<arg> was removed from the saferoom list.` / `&c<arg> is not on the list.`), else `&7Usage: /saferoomlist <add|remove> <player>`.
+- `/saferoomlistview` (perm `saferoom.admin`): `&6Players allowed for /saferoom:` then `&e- <name>` per entry, or `&7No players are allowed.`
 - **Data stores names (not UUIDs).** Recommend UUIDs + migrate; for 1:1 keep names.
 
 ### 3.5 help.sk — `/serverhelp [admin]` (aliases `/shelp`, `/hilfe`)
-German UI, prefix `&8[&bHelp&8]`, separator `&8&m` + 40 dashes. Default page lists the player commands (serverhelp, settings, citems, pvp on|off|status, pvp request|accept|deny, dnd, dnd alias, group, namecolor, waystone teleport, itemwish, itemwishes); `admin` page (ops only, else `&cDieser Hilfe-Bereich ist nur für Operatoren verfügbar.`) lists all admin commands. Footer differs for ops vs non-ops. Copy the exact lines from `help.sk`. Not listed in help: `/scale`, `/saferoom`, `/findblock`, `/yeet`, `/customchat`.
+English UI, prefix `&8[&bHelp&8]`, separator `&8&m` + 40 dashes. Default page lists the player commands (serverhelp, settings, citems, pvp on|off|status, pvp request|accept|deny, dnd, dnd alias, group, namecolor, waystone teleport, itemwish, itemwishes); `admin` page (ops only, else `&cThis help section is only available to operators.`) lists all admin commands. Footer differs for ops vs non-ops. Copy the exact lines from `help.sk`. Not listed in help: `/scale`, `/saferoom`, `/findblock`, `/yeet`, `/customchat`.
 
 ### 3.6 yeet.sk — `/yeet <player>`
 Players; no permission. Velocity of target = shooter's look direction, length 2.5. (No messages.) Note: no perm → any player can launch others — flag as questionable; keep 1:1 but make a permission configurable.
 
 ### 3.7 item-wishes.sk
 - File `plugins/Skript/item-whishes.yaml` (typo "whishes" retained; new plugin may use its own file). YAML structure: `wishes.<id>.{id,player,uuid,time,status,description}`; `status` initial `pending`. `next-id` held in `{itemwish::next-id}` (**bug: `next-id` is a Skript global NOT reloaded from file, reset to 1 on every restart if unset → colliding IDs**; persist it properly).
-- `/itemwish <text>`: 3–500 chars (`&8[&bItem-Wunsch&8] &cDeine Beschreibung muss mindestens 3 Zeichen lang sein.` / `…höchstens 500 Zeichen lang sein.`); success `&aDein Item-Wunsch wurde unter der ID &e#<id> &agespeichert.`
-- `/itemwishes`: lists own (match by name OR uuid): `&e#<id> &7[<status>]&f <description>`; none → `&7Du hast noch keine Item-Wünsche eingereicht.`
-- `/itemwish-delete <number>` / `/itemwish-edit <number> <text>`: perm `item-wishes.admin`; not found → `&cDer Item-Wunsch &e#<n> &cwurde nicht gefunden.`; deleted `&aDer Item-Wunsch &e#<n> &awurde gelöscht.`; edit validates 3–500 chars (`&cDie Beschreibung muss mindestens 3 Zeichen lang sein.` / `…höchstens 500…`), success `&aDer Item-Wunsch &e#<n> &awurde bearbeitet.`
+- `/itemwish <text>`: 3–500 chars (`&8[&bItem Wish&8] &cYour description must be at least 3 characters long.` / `…at most 500 characters long.`); success `&aYour item wish was saved under ID &e#<id> &a.`
+- `/itemwishes`: lists own (match by name OR uuid): `&e#<id> &7[<status>]&f <description>`; none → `&7You have not submitted any item wishes yet.`
+- `/itemwish-delete <number>` / `/itemwish-edit <number> <text>`: perm `item-wishes.admin`; not found → `&cThe item wish &e#<n> &cwas not found.`; deleted `&aThe item wish &e#<n> &awas deleted.`; edit validates 3–500 chars (`&cYour description must be at least 3 characters long.` / `…at most 500…`), success `&aThe item wish &e#<n> &awas updated.`
 
 ### 3.8 custom-items.sk — `/citems`
 - Title `&8Custom Items`, 6 rows, prefix `&8[&bItems&8]`, admin perm `custom-items.admin`.

@@ -1,95 +1,95 @@
-# Plan: Paper 26.3 Subplugin – Spieler-Informationen
+# Plan: Paper 26.3 Subplugin – Player Information
 
-Eine vollständige Übersicht aller Daten, die per Befehl über einen Spieler ausgelesen werden können.
+A complete overview of all data that can be read about a player via a command.
 
-## 1. Identität & Verbindung
+## 1. Identity & Connection
 
-* [ ] **Name & DisplayName:** Echter Minecraft-Name sowie ggf. Nickname/Prefixe aus dem Chat.
-* [ ] **UUID:** Eindeutige Kennung des Accounts.
-* [ ] **Online-Status:** Online oder Offline (bei Offline-Spielern sind nur noch gespeicherte Daten verfügbar).
-* [ ] **IP-Adresse & Port:** Aktuelle Verbindung *(Achtung: nur für Admins/Mods mit entsprechender Permission anzeigen!)*.
-* [ ] **Ping:** aktuelle Latenz in Millisekunden.
-* [ ] **Client-Infos:** Verwendete Sprache/Locale (z. B. `de_de`), Client-Brand (z. B. Vanilla, Fabric, Lunar, Badlion) und Protokollversion.
+* [ ] **Name & DisplayName:** The actual Minecraft name and any nicknames/prefixes from chat.
+* [ ] **UUID:** The account's unique identifier.
+* [ ] **Online status:** Online or offline (for offline players, only saved data is available).
+* [ ] **IP address & port:** Current connection *(warning: only show this to admins/mods with the appropriate permission!)*.
+* [ ] **Ping:** Current latency in milliseconds.
+* [ ] **Client info:** Language/locale used (e.g. `en_us`), client brand (e.g. Vanilla, Fabric, Lunar, Badlion), and protocol version.
 
-## 2. Position & Umgebung
+## 2. Position & Environment
 
-* [ ] **Welt & Dimension:** Name der aktuellen Welt (Overworld, Nether, End, Custom-Welt).
-* [ ] **Koordinaten:** Exakte Position (`X`, `Y`, `Z`) und Blickrichtung (`Yaw`, `Pitch`).
-* [ ] **Biom:** Aktuelles Biom an der Position des Spielers.
-* [ ] **Respawn-Punkt:** Koordinaten des gesetzten Betts oder Seelenankers.
-* [ ] **Umgebung:** Block direkt unter dem Spieler, aktuelles Lichtlevel, Wetter an seiner Position.
+* [ ] **World & dimension:** Name of the current world (Overworld, Nether, End, custom world).
+* [ ] **Coordinates:** Exact position (`X`, `Y`, `Z`) and look direction (`Yaw`, `Pitch`).
+* [ ] **Biome:** Current biome at the player's position.
+* [ ] **Respawn point:** Coordinates of the set bed or respawn anchor.
+* [ ] **Environment:** Block directly below the player, current light level, weather at their position.
 
-## 3. Status & Vitalwerte
+## 3. Status & Vitals
 
-* [ ] **Gesundheit:** Aktuelle Herzen / maximale Herzen.
-* [ ] **Hunger & Sättigung:** Food-Level, Saturation und Exhaustion.
-* [ ] **XP:** Aktuelles Level und Fortschrittsbalken (`0.0` bis `1.0`).
-* [ ] **Zustände:** Spielmodus (`Survival`, `Creative`, `Spectator`, etc.), Luft unter Wasser, Feuer-Ticks (brennt der Spieler?), Falldistanz.
-* [ ] **Bewegung (Basis):** Fliegt, schwimmt, schleicht, sprintet oder reitet der Spieler gerade?
-* [ ] **Aktive Effekte:** Liste aller aktiven Trankeffekte inkl. Stärke und Restdauer.
+* [ ] **Health:** Current hearts / maximum hearts.
+* [ ] **Food & saturation:** Food level, saturation, and exhaustion.
+* [ ] **XP:** Current level and progress bar (`0.0` to `1.0`).
+* [ ] **States:** Game mode (`Survival`, `Creative`, `Spectator`, etc.), air under water, fire ticks (is the player on fire?), fall distance.
+* [ ] **Movement (basic):** Is the player flying, swimming, sneaking, sprinting, or riding?
+* [ ] **Active effects:** List of all active potion effects, including strength and remaining duration.
 
-## 4. Inventar & Ausrüstung
+## 4. Inventory & Equipment
 
-* [ ] **Hände:** Item in der Haupthand und Nebenhand (inkl. Verzauberungen/Metadaten).
-* [ ] **Rüstung:** Helm, Brustplatte, Hose, Schuhe.
-* [ ] **Enderchest:** Inhalt der Endertruhe (bzw. Anzahl belegter Slots).
-* [ ] **Aktives GUI:** Welches Inventar/Menü der Spieler gerade offen hat (z. B. Kiste, Werkbank, Amboss).
+* [ ] **Hands:** Item in the main and off hand (including enchantments/metadata).
+* [ ] **Armor:** Helmet, chestplate, leggings, boots.
+* [ ] **Ender chest:** Contents of the ender chest (or number of occupied slots).
+* [ ] **Open GUI:** Which inventory/menu the player currently has open (e.g. chest, crafting table, anvil).
 
-## 5. Historie & Statistiken
+## 5. History & Statistics
 
-* [ ] **Zeitstempel:** Erster Join (`firstPlayed`), letzter Login/Logout (`lastSeen`).
-* [ ] **Spielzeit:** Gesamte Spielzeit auf dem Server (über `Statistic.PLAY_ONE_MINUTE`).
-* [ ] **Kampf & Überleben:** Anzahl der Tode, Spieler-Kills, Mob-Kills.
-* [ ] **Aktivität:** Abgebaute/platzierte Blöcke, zurückgelegte Distanz (zu Fuß, Boot, Elytra).
+* [ ] **Timestamps:** First join (`firstPlayed`), last login/logout (`lastSeen`).
+* [ ] **Play time:** Total play time on the server (via `Statistic.PLAY_ONE_MINUTE`).
+* [ ] **Combat & survival:** Number of deaths, player kills, mob kills.
+* [ ] **Activity:** Blocks broken/placed, distance traveled (walking, boat, elytra).
 
-## 6. Berechtigungen & Moderation
+## 6. Permissions & Moderation
 
-* [ ] **OP-Status:** Ob der Spieler Operator ist.
-* [ ] **Whitelist & Bann:** Ob er auf der Whitelist steht oder aktuell/früher gebannt wurde.
-* [ ] **Sichtbarkeit:** Ob der Spieler durch ein Vanish-Plugin oder den Spectator-Modus versteckt ist.
+* [ ] **OP status:** Whether the player is an operator.
+* [ ] **Whitelist & ban:** Whether they are on the whitelist or have been banned currently/in the past.
+* [ ] **Visibility:** Whether the player is hidden by a vanish plugin or spectator mode.
 
-## 7. Bewegung: WASD-Input vs. externer Schub
+## 7. Movement: WASD input vs. external knockback
 
-> **Hinweis:** In der Bukkit/Paper-API sollte dies über Events und Vektoren getrennt werden, da `PlayerMoveEvent` bei *jeder* Positionsänderung feuert.
+> **Note:** In the Bukkit/Paper API this should be separated via events and vectors, since `PlayerMoveEvent` fires on every position change.
 
-* [ ] **Aktiver Input vs. externer Schub:** Unterscheiden, ob der Spieler selbst steuert (WASD/Springen) oder passiv bewegt wird (Wasserströmung, Bubble-Column, Piston, Knockback, Fahrzeug/Mount).
-* [ ] **WASD / Steuerungs-Zustand:** Über `PlayerInputEvent` / `Input` auslesen, welche Richtungstasten (`forward`, `backward`, `left`, `right`, `jump`, `sneak`, `sprint`) aktuell gedrückt sind.
-* [ ] **Bewegungsvektor & Geschwindigkeit (`Vector`):** Aktuelle Velocity (`player.getVelocity()`) sowie horizontale und vertikale Geschwindigkeit in Blöcken/Sekunde.
-* [ ] **Letzte eigene Bewegung:** Zeitstempel der letzten *aktiven* Positionsänderung (hilfreich für AFK- oder Anti-Cheat-Checks).
-* [ ] **Wasser- & Strömungseinfluss:** Prüfen, ob der Spieler in Wasser/Lava steht, in einer Strömung treibt oder durch einen Stoß/Knockback beschleunigt wird.
+* [ ] **Active input vs. external knockback:** Distinguish whether the player controls themselves (WASD/jump) or is moved passively (water current, bubble column, piston, knockback, vehicle/mount).
+* [ ] **WASD / input state:** Read via `PlayerInputEvent` / `Input` which direction keys (`forward`, `backward`, `left`, `right`, `jump`, `sneak`, `sprint`) are currently pressed.
+* [ ] **Movement vector & speed (`Vector`):** Current velocity (`player.getVelocity()`) plus horizontal and vertical speed in blocks/second.
+* [ ] **Last own movement:** Timestamp of the last *active* position change (useful for AFK or anti-cheat checks).
+* [ ] **Water & current influence:** Check whether the player is in water/lava, being pushed by a current, or accelerated by a knockback.
 
-## 8. Aktuelle Session
+## 8. Current session
 
-> **Hinweis:** Die Daten für die aktuelle Session müssen beim `PlayerJoinEvent` im Speicher (z. B. `Map<UUID, Long>`) abgelegt werden.
+> **Note:** Data for the current session must be stored in memory (e.g. `Map<UUID, Long>`) on `PlayerJoinEvent`.
 
-* [ ] **Session-Startzeit:** Genaue Uhrzeit / Timestamp des aktuellen Logins.
-* [ ] **Aktuelle Session-Dauer:** Laufende Zeit seit dem Login (z. B. `1h 24m 10s`), live berechnet beim Ausführen des Befehls.
-* [ ] **AFK / Inaktivitätszeit in dieser Session:** Zeit seit der letzten aktiven Eingabe oder Bewegung während der laufenden Session.
-* [ ] **Session-Zähler / Historie heute:** Wie oft der Spieler heute oder in dieser Server-Laufzeit schon gejoint ist.
+* [ ] **Session start time:** Exact time/timestamp of the current login.
+* [ ] **Current session duration:** Elapsed time since login (e.g. `1h 24m 10s`), calculated live when running the command.
+* [ ] **AFK / idle time in this session:** Time since the last active input or movement during the current session.
+* [ ] **Session count / history today:** How many times the player has joined today or during this server runtime.
 
-## 9. Netzwerk & Anti-Cheat / Client-Verhalten
+## 9. Network & anti-cheat / client behavior
 
-* [ ] **TPS-Gefühl / Packet-Rate:** Wie viele Packets der Spieler pro Sekunde sendet (hilfreich gegen Spam/Lags/Crashing-Versuche).
-* [ ] **Reach / Klick-Verhalten (CPS):** Durchschnittliche Klicks pro Sekunde (Links- und Rechtsklick) über einen kurzen Zeitraum.
-* [ ] **Client-Brands & Mods:** Bekannte Plugin-Channels (`getListeningPluginChannels()`), die auf bestimmte Mods (z. B. Voice Chat, LabyMod, Replay Mod) hinweisen.
-* [ ] **Chunk-Ladestatus:** Anzahl geladener Chunks rund um den Spieler sowie persönliche View-/Simulation-Distance.
+* [ ] **TPS feel / packet rate:** How many packets the player sends per second (useful against spam/lag/crashing attempts).
+* [ ] **Reach / click behavior (CPS):** Average clicks per second (left and right) over a short period.
+* [ ] **Client brands & mods:** Known plugin channels (`getListeningPluginChannels()`), indicating certain mods (e.g. Voice Chat, LabyMod, Replay Mod).
+* [ ] **Chunk load status:** Number of chunks loaded around the player plus their personal view/simulation distance.
 
-## 10. Interaktion & Welt-Aktionen
+## 10. Interaction & world actions
 
-* [ ] **Letzte Interaktionen:** Letzter abgebauter Block, letzter platzierter Block, letzter benutzter Gegenstand (inkl. Zeitstempel).
-* [ ] **Letzter Schaden:** Von wem oder was der Spieler zuletzt Schaden bekommen hat (Spieler, Mob, Fallschaden, Lava) und wie viel.
-* [ ] **Letzte Chat-Nachricht / letzter Befehl:** *(Nur mit Admin-Permission)* die letzten Eingaben des Spielers.
-* [ ] **Aktueller Fokus (`getTargetEntity` / `getTargetBlock`):** Auf welchen Block oder welches Entity der Spieler gerade genau schaut (inkl. Entfernung).
+* [ ] **Last interactions:** Last block broken, last block placed, last item used (including timestamps).
+* [ ] **Last damage:** Who or what damaged the player last (player, mob, fall damage, lava) and how much.
+* [ ] **Last chat message / last command:** *(admin permission only)* the player's last inputs.
+* [ ] **Current focus (`getTargetEntity` / `getTargetBlock`):** Which block or entity the player is currently looking at (including distance).
 
-## 11. Economy, Plugins & Progression (Soft-Dependencies)
+## 11. Economy, plugins & progression (soft dependencies)
 
-* [ ] **Vault / Economy:** Aktueller Kontostand.
-* [ ] **LuckPerms / Permissions:** Primäre Gruppe, alle zugewiesenen Gruppen, temporäre Ränge und aktive Prefixe/Suffixe.
-* [ ] **PlaceholderAPI:** Beliebige Custom-Placeholders direkt mit anzeigen.
-* [ ] **Claims / Grundstücke:** Ob der Spieler gerade in einem fremden oder eigenen Claim steht (z. B. WorldGuard, GriefPrevention).
+* [ ] **Vault / economy:** Current balance.
+* [ ] **LuckPerms / permissions:** Primary group, all assigned groups, temporary ranks, and active prefixes/suffixes.
+* [ ] **PlaceholderAPI:** Any custom placeholders displayed directly.
+* [ ] **Claims / land:** Whether the player is currently in someone else's or their own claim (e.g. WorldGuard, GriefPrevention).
 
-## 12. Technische Ausgabe & Komfort-Features
+## 12. Technical output & comfort features
 
-* [ ] **Live-Monitor-Modus (`/pinfo <spieler> --watch`):** Wichtigste Werte (Position, Speed, WASD-Input, Ping, HP) live in der Actionbar oder BossBar aktualisieren.
-* [ ] **Export / Snapshot:** Alle aktuellen Informationen auf Knopfdruck als JSON- oder Text-Paste (oder über einen Discord-Webhook) exportieren.
-* [ ] **Offline-Fallback:** Klar getrennte Ansicht für Offline-Spieler mit gespeicherten Daten (letzte Position, IP-Historie, Spielzeit, Bans).
+* [ ] **Live monitor mode (`/pinfo <player> --watch`):** Update key values (position, speed, WASD input, ping, HP) live in the action bar or boss bar.
+* [ ] **Export / snapshot:** Export all current information on demand as JSON or text paste (or via a Discord webhook).
+* [ ] **Offline fallback:** A clearly separate view for offline players with saved data (last position, IP history, play time, bans).

@@ -18,7 +18,7 @@ public final class HelpCommand implements CommandExecutor {
         if (args.length > 0 && args[0].equalsIgnoreCase("admin")) {
             if (!sender.isOp()) {
                 messages.send(sender, "help.admin-only",
-                        "&8[&bHelp&8] &cDieser Hilfe-Bereich ist nur für Operatoren verfügbar.");
+                        "&8[&bHelp&8] &cThis help section is only available to operators.");
                 return true;
             }
             messages.send(sender, "help.admin");

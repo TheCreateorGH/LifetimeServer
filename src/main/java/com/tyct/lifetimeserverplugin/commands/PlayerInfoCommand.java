@@ -23,7 +23,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * /pinfo <player> [--watch] [--export]
- * Nur für Admins (playerinfo.admin).
+ * Only for admins (lts.playerinfo.admin).
  */
 public final class PlayerInfoCommand implements CommandExecutor, TabCompleter {
 
@@ -40,7 +40,7 @@ public final class PlayerInfoCommand implements CommandExecutor, TabCompleter {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (!sender.hasPermission("lts.playerinfo.admin")) {
-            sender.sendMessage(Component.text("Keine Berechtigung.", NamedTextColor.RED));
+            sender.sendMessage(Component.text("You do not have permission.", NamedTextColor.RED));
             return true;
         }
         if (args.length < 1) {
@@ -59,16 +59,16 @@ public final class PlayerInfoCommand implements CommandExecutor, TabCompleter {
         boolean includeNetwork = sender.hasPermission("lts.playerinfo.admin.network");
         boolean includeChat = sender.hasPermission("lts.playerinfo.admin.chat");
 
-        // ---- Watch-Modus ----
+        // ---- Watch mode ----
         if (watch) {
             if (!(sender instanceof Player admin)) {
-                sender.sendMessage(Component.text("--watch benötigt einen Spieler als Absender.",
+                sender.sendMessage(Component.text("--watch requires a player as the sender.",
                         NamedTextColor.RED));
                 return true;
             }
             Player target = Bukkit.getPlayerExact(targetName);
             if (target == null) {
-                sender.sendMessage(Component.text("Spieler ist nicht online.", NamedTextColor.RED));
+                sender.sendMessage(Component.text("Player is not online.", NamedTextColor.RED));
                 return true;
             }
             toggleWatch(admin, target);
@@ -96,7 +96,7 @@ public final class PlayerInfoCommand implements CommandExecutor, TabCompleter {
             return true;
         }
 
-        // ---- Normale Ausgabe ----
+        // ---- Normal output ----
         render(sender, snapshot);
         return true;
     }
@@ -125,7 +125,7 @@ public final class PlayerInfoCommand implements CommandExecutor, TabCompleter {
         if (existing != null) {
             existing.cancel();
             watchTargets.remove(adminId);
-            admin.sendMessage(Component.text("Watch beendet.", NamedTextColor.YELLOW));
+            admin.sendMessage(Component.text("Watch stopped.", NamedTextColor.YELLOW));
             return;
         }
 
@@ -137,7 +137,7 @@ public final class PlayerInfoCommand implements CommandExecutor, TabCompleter {
             }
             Player t = Bukkit.getPlayer(target.getUniqueId());
             if (t == null || !t.isOnline()) {
-                admin.sendActionBar(Component.text("Watch: Ziel offline", NamedTextColor.RED));
+                admin.sendActionBar(Component.text("Watch: target offline", NamedTextColor.RED));
                 stopWatch(adminId);
                 return;
             }
@@ -170,11 +170,11 @@ public final class PlayerInfoCommand implements CommandExecutor, TabCompleter {
                     t.getName(), loc.getX(), loc.getY(), loc.getZ(), speed, input,
                     t.getPing(), t.getHealth(), maxHp);
             admin.sendActionBar(Component.text(line, NamedTextColor.YELLOW));
-        }, 0L, 10L); // alle 10 Ticks
+        }, 0L, 10L); // every 10 ticks
 
         watchTasks.put(adminId, task);
-        admin.sendMessage(Component.text("Watch gestartet für " + target.getName()
-                + " – erneut /pinfo <name> --watch zum Beenden.", NamedTextColor.GREEN));
+        admin.sendMessage(Component.text("Watch started for " + target.getName()
+                + " – run /pinfo <name> --watch again to stop.", NamedTextColor.GREEN));
     }
 
     public void stopWatch(UUID adminId) {
@@ -206,9 +206,9 @@ public final class PlayerInfoCommand implements CommandExecutor, TabCompleter {
                     .POST(HttpRequest.BodyPublishers.ofString(payload))
                     .build();
             client.sendAsync(req, HttpResponse.BodyHandlers.discarding());
-            plugin.getLogger().info("Webhook-Export für " + name + " gesendet.");
+            plugin.getLogger().info("Webhook export sent for " + name + ".");
         } catch (Throwable t) {
-            plugin.getLogger().warning("Webhook fehlgeschlagen: " + t.getMessage());
+            plugin.getLogger().warning("Webhook failed: " + t.getMessage());
         }
     }
 

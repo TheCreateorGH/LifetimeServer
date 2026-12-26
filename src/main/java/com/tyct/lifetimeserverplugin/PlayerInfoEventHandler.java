@@ -15,8 +15,8 @@ import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.*;
 
 /**
- * Dünner Event-Handler: delegiert alles an den Manager.
- * Keine SQL-Zugriffe, keine schweren Berechnungen im Event-Thread.
+ * Thin event handler: delegates everything to the manager.
+ * No SQL access and no heavy calculations on the event thread.
  */
 public final class PlayerInfoEventHandler implements Listener {
 
@@ -81,11 +81,5 @@ public final class PlayerInfoEventHandler implements Listener {
     @EventHandler(priority = EventPriority.MONITOR)
     public void onCommand(PlayerCommandPreprocessEvent event) {
         manager.recordCommand(event.getPlayer(), event.getMessage());
-    }
-
-    @EventHandler(priority = EventPriority.MONITOR)
-    public void onDeath(PlayerDeathEvent event) {
-        // Tode werden über Statistic.DEATHS erfasst; hier nur Platzhalter,
-        // falls ein Live-Zähler gewünscht ist.
     }
 }

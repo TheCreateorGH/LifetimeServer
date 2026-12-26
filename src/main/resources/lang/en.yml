@@ -102,27 +102,27 @@ server-lock:
 
 help:
   separator: "&8&m----------------------------------------"
-  admin-only: "&8[&bHelp&8] &cDieser Hilfe-Bereich ist nur für Operatoren verfügbar."
+  admin-only: "&8[&bHelp&8] &cThis help section is only available to operators."
   player: |
     &8&m----------------------------------------
-    &b&lServer-Hilfe
-    &7/serverhelp &8- &fDiese Hilfe anzeigen
-    &7/citems &8- &fCustom-Item-Katalog öffnen
-    &7/pvp <on|off|status> &8- &fPvP-Status verwalten
-    &7/pvp request <spieler> &8- &fPvP-Anfrage senden
-    &7/pvp accept|deny &8- &fPvP-Anfrage annehmen oder ablehnen
-    &7/dnd <on|off|status> &8- &fBitte nicht stören verwalten
-    &7/waystone teleport &8- &fZum Wegstein-Ziel teleportieren
+    &b&lServer Help
+    &7/serverhelp &8- &fShow this help
+    &7/citems &8- &fOpen the custom item catalog
+    &7/pvp <on|off|status> &8- &fManage PvP status
+    &7/pvp request <player> &8- &fSend a PvP request
+    &7/pvp accept|deny &8- &fAccept or decline a PvP request
+    &7/dnd <on|off|status> &8- &fManage Do Not Disturb
+    &7/waystone teleport &8- &fTeleport to the waystone target
     &8&m----------------------------------------
   admin: |
     &8&m----------------------------------------
-    &c&lAdmin-/OP-Befehle
-    &7/server-lock <on|off|status> &8- &fServersperre umschalten
-    &7/restart-server <time|cancel> &8- &fServerneustart planen
-    &7/freeze <player> &8- &fSpieler einfrieren oder entsperren
+    &c&lAdmin/OP Commands
+    &7/server-lock <on|off|status> &8- &fToggle the server lock
+    &7/restart-server <time|cancel> &8- &fSchedule a server restart
+    &7/freeze <player> &8- &fFreeze or unfreeze a player
     &8&m----------------------------------------
-  admin-footer-op: "&eFür Admin-/OP-Befehle: &f/serverhelp admin"
-  admin-footer-player: "&7Weitere Admin-Hilfe ist nur für Operatoren sichtbar."
+  admin-footer-op: "&eFor admin/OP commands: &f/serverhelp admin"
+  admin-footer-player: "&7Additional admin help is only visible to operators."
 
 restart:
   usage: "&cUsage: /restart-server <time|cancel> &7(for example: 1 minute)"

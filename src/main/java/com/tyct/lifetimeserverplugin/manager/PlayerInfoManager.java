@@ -21,10 +21,10 @@ import java.util.concurrent.*;
 import java.util.logging.Level;
 
 /**
- * Zentraler Manager: HikariCP-Pool über eine lokale SQLite-Datenbank
- * (Driver: org.xerial:sqlite-jdbc:3.49.1.0), Schema-Initialisierung,
- * In-Memory-Session-Caches und Assemblierung der Snapshots für
- * Online- und Offline-Spieler.
+ * Central manager: HikariCP pool over a local SQLite database
+ * (driver: org.xerial:sqlite-jdbc:3.49.1.0), schema initialization,
+ * in-memory session caches, and snapshot assembly for
+ * online and offline players.
  */
 public final class PlayerInfoManager {
 
@@ -32,7 +32,7 @@ public final class PlayerInfoManager {
     private final HikariDataSource ds;
     private final ExecutorService async;
 
-    // ---- Live-Caches (nur für Online-Spieler) ----
+    // ---- Live caches (online players only) ----
     private final Map<UUID, Long> sessionStart = new ConcurrentHashMap<>();
     private final Map<UUID, Long> lastActive = new ConcurrentHashMap<>();
     private final Map<UUID, InputState> inputState = new ConcurrentHashMap<>();
@@ -49,14 +49,14 @@ public final class PlayerInfoManager {
         });
 
         File dbFile = resolveDbFile();
-        plugin.getLogger().info("Verwende lokale SQLite-Datenbank: " + dbFile.getAbsolutePath());
+        plugin.getLogger().info("Using local SQLite database: " + dbFile.getAbsolutePath());
 
         HikariConfig cfg = new HikariConfig();
         cfg.setDriverClassName("org.sqlite.JDBC");
-        // WAL + busy_timeout sorgen für parallele Reader und ein sauberes Retry bei Writes
+        // WAL + busy_timeout enable concurrent readers and clean retries on writes
         cfg.setJdbcUrl("jdbc:sqlite:" + dbFile.getAbsolutePath()
                 + "?journal_mode=WAL&busy_timeout=10000");
-        // SQLite hat genau einen Writer – 4 Connections reichen für Lese-/Schreibmix
+        // SQLite has exactly one writer - 4 connections are enough for a read/write mix
         cfg.setMaximumPoolSize(plugin.getConfig().getInt("sql.pool-size", 4));
         cfg.setPoolName("PlayerInfoPool");
         this.ds = new HikariDataSource(cfg);
@@ -72,7 +72,7 @@ public final class PlayerInfoManager {
         }
         File parent = f.getParentFile();
         if (parent != null && !parent.exists() && !parent.mkdirs()) {
-            plugin.getLogger().warning("Konnte Datenverzeichnis nicht anlegen: " + parent);
+            plugin.getLogger().warning("Could not create data directory: " + parent);
         }
         return f;
     }
@@ -90,7 +90,7 @@ public final class PlayerInfoManager {
     }
 
     // =====================================================================
-    // SQL-Schema (SQLite-Dialekt)
+    // SQL schema (SQLite dialect)
     // =====================================================================
 
     private void initSchema() {
@@ -133,12 +133,12 @@ public final class PlayerInfoManager {
         try (Connection c = ds.getConnection(); Statement st = c.createStatement()) {
             for (String sql : ddl) st.executeUpdate(sql);
         } catch (SQLException e) {
-            plugin.getLogger().log(Level.SEVERE, "Schema-Initialisierung fehlgeschlagen", e);
+            plugin.getLogger().log(Level.SEVERE, "Schema initialization failed", e);
         }
     }
 
     // =====================================================================
-    // Event-Recording (vom EventHandler aufgerufen)
+    // Event recording (called by the event handler)
     // =====================================================================
 
     public void recordJoin(Player player) {
@@ -175,7 +175,7 @@ public final class PlayerInfoManager {
                     ps.executeUpdate();
                 }
             } catch (SQLException e) {
-                plugin.getLogger().log(Level.WARNING, "recordJoin fehlgeschlagen", e);
+                plugin.getLogger().log(Level.WARNING, "recordJoin failed", e);
             }
         });
     }
@@ -211,7 +211,7 @@ public final class PlayerInfoManager {
                     ps.executeUpdate();
                 }
             } catch (SQLException e) {
-                plugin.getLogger().log(Level.WARNING, "recordQuit fehlgeschlagen", e);
+                plugin.getLogger().log(Level.WARNING, "recordQuit failed", e);
             }
         });
     }
@@ -225,7 +225,7 @@ public final class PlayerInfoManager {
     }
 
     public void recordMove(Player player, Location from, Location to) {
-        // Reine Rotationsänderung zählt nicht als aktive Bewegung
+        // A pure rotation change does not count as active movement
         if (from.getBlockX() == to.getBlockX()
                 && from.getBlockY() == to.getBlockY()
                 && from.getBlockZ() == to.getBlockZ()) {
@@ -305,12 +305,12 @@ public final class PlayerInfoManager {
             for (int i = 0; i < params.length; i++) ps.setObject(i + 2, params[i]);
             ps.executeUpdate();
         } catch (SQLException e) {
-            plugin.getLogger().log(Level.WARNING, "Last-Action-Upsert fehlgeschlagen", e);
+            plugin.getLogger().log(Level.WARNING, "Last-action upsert failed", e);
         }
     }
 
     // =====================================================================
-    // Zugriff für Command (Watch)
+    // Command access (watch)
     // =====================================================================
 
     public InputState getInputState(UUID uuid) { return inputState.get(uuid); }
@@ -319,71 +319,71 @@ public final class PlayerInfoManager {
     public int getSessionCount(UUID uuid) { return sessionCount.getOrDefault(uuid, 0); }
 
     // =====================================================================
-    // Snapshot – Online
+    // Snapshot - online
     // =====================================================================
 
     public Snapshot buildSnapshot(Player p, boolean includeNetwork, boolean includeChat) {
         Snapshot s = new Snapshot(p.getUniqueId(), p.getName(), true);
         long now = System.currentTimeMillis();
 
-        // 1 – Identität & Verbindung
+        // 1 - identity & connection
         List<String> identity = new ArrayList<>();
         identity.add("Name: " + p.getName());
         identity.add("DisplayName: " + plain(p.displayName()));
         identity.add("UUID: " + p.getUniqueId());
-        identity.add("Online: ja");
+        identity.add("Online: yes");
         if (includeNetwork) {
             var addr = p.getAddress();
             identity.add("IP/Port: " + (addr != null
                     ? addr.getAddress().getHostAddress() + ":" + addr.getPort() : "n/a"));
             identity.add("Ping: " + p.getPing() + " ms");
-            identity.add("Client-Brand: " + (p.getClientBrandName() != null ? p.getClientBrandName() : "unbekannt"));
+            identity.add("Client-Brand: " + (p.getClientBrandName() != null ? p.getClientBrandName() : "unknown"));
         } else {
-            identity.add("IP/Port: [fehlende Permission]");
+            identity.add("IP/Port: [permission missing]");
             identity.add("Ping: " + p.getPing() + " ms");
         }
         identity.add("Locale: " + p.locale().toString());
         identity.add("Protokollversion: " + p.getProtocolVersion());
-        s.addSection("1 – Identität & Verbindung", identity);
+        s.addSection("1 - Identity & Connection", identity);
 
-        // 2 – Position & Umgebung
+        // 2 - position & environment
         List<String> pos = new ArrayList<>();
         Location loc = p.getLocation();
         World w = p.getWorld();
-        pos.add("Welt: " + w.getName() + " (" + w.getEnvironment() + ")");
+        pos.add("World: " + w.getName() + " (" + w.getEnvironment() + ")");
         pos.add(String.format("Koordinaten: X=%.2f Y=%.2f Z=%.2f  Yaw=%.1f Pitch=%.1f",
                 loc.getX(), loc.getY(), loc.getZ(), loc.getYaw(), loc.getPitch()));
-        pos.add("Biom: " + w.getBiome(loc).name());
+        pos.add("Biome: " + w.getBiome(loc).name());
         Location bed = p.getBedSpawnLocation();
         pos.add("Respawn: " + (bed != null
                 ? String.format("%.1f/%.1f/%.1f (%s)", bed.getX(), bed.getY(), bed.getZ(),
                 bed.getWorld() != null ? bed.getWorld().getName() : "?")
-                : "nicht gesetzt"));
+                : "not set"));
         Block below = w.getBlockAt(loc.clone().subtract(0, 1, 0));
-        pos.add("Block darunter: " + below.getType().name());
-        pos.add("Wetter: " + (w.hasStorm() ? (w.isThundering() ? "Gewitter" : "Regen") : "Klar"));
-        s.addSection("2 – Position & Umgebung", pos);
+        pos.add("Block below: " + below.getType().name());
+        pos.add("Weather: " + (w.hasStorm() ? (w.isThundering() ? "Thunderstorm" : "Rain") : "Clear"));
+        s.addSection("2 - Position & Environment", pos);
 
-        // 3 – Status & Vitalwerte
+        // 3 - status & vitals
         List<String> status = new ArrayList<>();
         AttributeInstance maxHpAttr = p.getAttribute(Attribute.MAX_HEALTH);
         double maxHp = maxHpAttr != null ? maxHpAttr.getValue() : 20.0;
         status.add(String.format("Gesundheit: %.1f / %.1f", p.getHealth(), maxHp));
-        status.add(String.format("Hunger: %d  Saturation: %.2f  Exhaustion: %.2f",
+        status.add(String.format("Food: %d  Saturation: %.2f  Exhaustion: %.2f",
                 p.getFoodLevel(), p.getSaturation(), p.getExhaustion()));
-        status.add(String.format("XP: Level %d  Fortschritt %.3f", p.getLevel(), p.getExp()));
-        status.add("Spielmodus: " + p.getGameMode());
-        status.add("Luft: " + p.getRemainingAir() + " / " + p.getMaximumAir());
-        status.add("Feuer-Ticks: " + p.getFireTicks());
-        status.add(String.format("Fallhöhe: %.2f", p.getFallDistance()));
-        status.add("Bewegung: fliegt=" + p.isFlying() + " schwimmt=" + p.isSwimming()
-                + " sneakt=" + p.isSneaking() + " sprintet=" + p.isSprinting()
-                + " reitet=" + p.isInsideVehicle());
+        status.add(String.format("XP: Level %d  Progress %.3f", p.getLevel(), p.getExp()));
+        status.add("Game mode: " + p.getGameMode());
+        status.add("Air: " + p.getRemainingAir() + " / " + p.getMaximumAir());
+        status.add("Fire ticks: " + p.getFireTicks());
+        status.add(String.format("Fall distance: %.2f", p.getFallDistance()));
+        status.add("Movement: flying=" + p.isFlying() + " swimming=" + p.isSwimming()
+                + " sneaking=" + p.isSneaking() + " sprinting=" + p.isSprinting()
+                + " riding=" + p.isInsideVehicle());
         Collection<PotionEffect> effects = p.getActivePotionEffects();
         if (effects.isEmpty()) {
-            status.add("Effekte: keine");
+            status.add("Effects: none");
         } else {
-            StringBuilder sb = new StringBuilder("Effekte: ");
+            StringBuilder sb = new StringBuilder("Effects: ");
             for (PotionEffect e : effects) {
                 sb.append(e.getType().getKey().getKey()).append(" ").append(e.getAmplifier() + 1)
                         .append(" (").append(e.getDuration() / 20).append("s), ");
@@ -391,24 +391,24 @@ public final class PlayerInfoManager {
             sb.setLength(sb.length() - 2);
             status.add(sb.toString());
         }
-        s.addSection("3 – Status & Vitalwerte", status);
+        s.addSection("3 - Status & Vitals", status);
 
-        // 4 – Inventar & Ausrüstung
+        // 4 - inventory & equipment
         List<String> inv = new ArrayList<>();
-        inv.add("Haupthand: " + formatItem(p.getInventory().getItemInMainHand()));
-        inv.add("Nebenhand: " + formatItem(p.getInventory().getItemInOffHand()));
+        inv.add("Main hand: " + formatItem(p.getInventory().getItemInMainHand()));
+        inv.add("Off hand: " + formatItem(p.getInventory().getItemInOffHand()));
         ItemStack[] armor = p.getInventory().getArmorContents(); // boots, leggings, chestplate, helmet
-        inv.add("Schuhe: " + formatItem(armor.length > 0 ? armor[0] : null));
-        inv.add("Hose: " + formatItem(armor.length > 1 ? armor[1] : null));
-        inv.add("Brustplatte: " + formatItem(armor.length > 2 ? armor[2] : null));
-        inv.add("Helm: " + formatItem(armor.length > 3 ? armor[3] : null));
+        inv.add("Boots: " + formatItem(armor.length > 0 ? armor[0] : null));
+        inv.add("Leggings: " + formatItem(armor.length > 1 ? armor[1] : null));
+        inv.add("Chestplate: " + formatItem(armor.length > 2 ? armor[2] : null));
+        inv.add("Helmet: " + formatItem(armor.length > 3 ? armor[3] : null));
         int enderCount = 0;
         for (ItemStack i : p.getEnderChest().getContents()) if (i != null && !i.getType().isAir()) enderCount++;
-        inv.add("Endertruhe: " + enderCount + " belegte Slots");
-        inv.add("Offenes GUI: " + p.getOpenInventory().getType().name());
-        s.addSection("4 – Inventar & Ausrüstung", inv);
+        inv.add("Ender chest: " + enderCount + " occupied slots");
+        inv.add("Open inventory: " + p.getOpenInventory().getType().name());
+        s.addSection("4 - Inventory & Equipment", inv);
 
-        // 5 – Historie & Statistiken
+        // 5 - history & statistics
         int blocksPlaced = 0;
         for (Material m : Registry.MATERIAL) {
             if (m.isItem() && m.isBlock() && !m.isAir()) {
@@ -417,119 +417,119 @@ public final class PlayerInfoManager {
         }
 
         List<String> hist = new ArrayList<>();
-        hist.add("Erster Join: " + new java.sql.Date(p.getFirstPlayed()));
-        hist.add("Letzter Login: " + new java.sql.Date(p.getLastSeen()));
+        hist.add("First join: " + new java.sql.Date(p.getFirstPlayed()));
+        hist.add("Last login: " + new java.sql.Date(p.getLastSeen()));
         long ticks = p.getStatistic(Statistic.PLAY_ONE_MINUTE);
-        hist.add("Spielzeit: " + formatDuration(ticks * 50L));
-        hist.add("Tode: " + p.getStatistic(Statistic.DEATHS)
-                + "  Spieler-Kills: " + p.getStatistic(Statistic.PLAYER_KILLS)
-                + "  Mob-Kills: " + p.getStatistic(Statistic.MOB_KILLS));
-        hist.add("Blöcke abgebaut: " + sumBlockStat(p, Statistic.MINE_BLOCK)
-                + "  platziert: " + blocksPlaced);
-        hist.add(String.format("Distanz: %.2f Blöcke", sumDistanceCm(p) / 100.0));
-        s.addSection("5 – Historie & Statistiken", hist);
+        hist.add("Play time: " + formatDuration(ticks * 50L));
+        hist.add("Deaths: " + p.getStatistic(Statistic.DEATHS)
+                + "  Player kills: " + p.getStatistic(Statistic.PLAYER_KILLS)
+                + "  Mob kills: " + p.getStatistic(Statistic.MOB_KILLS));
+        hist.add("Blocks mined: " + sumBlockStat(p, Statistic.MINE_BLOCK)
+                + "  placed: " + blocksPlaced);
+        hist.add(String.format("Distance: %.2f blocks", sumDistanceCm(p) / 100.0));
+        s.addSection("5 - History & Statistics", hist);
 
-        // 6 – Berechtigungen & Moderation
+        // 6 - permissions & moderation
         List<String> perms = new ArrayList<>();
         perms.add("OP: " + p.isOp());
         perms.add("Whitelist: " + p.isWhitelisted());
         BanEntry ban = Bukkit.getBanList(BanList.Type.NAME).getBanEntry(p.getName());
-        perms.add("Bann: " + (ban != null ? "ja – " + ban.getReason() : "nein"));
-        perms.add("Vanish/Sichtbarkeit: " + (p.isInvisible() ? "versteckt (isInvisible)" : "sichtbar"));
-        s.addSection("6 – Berechtigungen & Moderation", perms);
+        perms.add("Ban: " + (ban != null ? "yes – " + ban.getReason() : "no"));
+        perms.add("Vanish/visibility: " + (p.isInvisible() ? "hidden (isInvisible)" : "visible"));
+        s.addSection("6 - Permissions & Moderation", perms);
 
-        // 7 – Bewegung: WASD vs. externer Schub
+        // 7 - movement: WASD input vs. external knockback
         List<String> move = new ArrayList<>();
         InputState in = inputState.get(p.getUniqueId());
         if (in != null) {
-            move.add("WASD: vorw=" + in.forward() + " rück=" + in.backward()
-                    + " links=" + in.left() + " rechts=" + in.right()
+            move.add("WASD: forward=" + in.forward() + " backward=" + in.backward()
+                    + " left=" + in.left() + " right=" + in.right()
                     + " jump=" + in.jump() + " sneak=" + in.sneak() + " sprint=" + in.sprint());
         } else {
-            move.add("WASD: noch kein InputEvent empfangen");
+            move.add("WASD: no InputEvent received yet");
         }
         var vel = p.getVelocity();
         double horiz = Math.hypot(vel.getX(), vel.getZ()) * 20.0;
         double vert = vel.getY() * 20.0;
-        move.add(String.format("Velocity: horizontal=%.2f b/s  vertikal=%.2f b/s", horiz, vert));
+        move.add(String.format("Velocity: horizontal=%.2f b/s  vertical=%.2f b/s", horiz, vert));
         long lastAct = lastActive.getOrDefault(p.getUniqueId(), 0L);
-        move.add("Letzte aktive Bewegung: " + (lastAct == 0 ? "n/a" : formatDuration(now - lastAct) + " her"));
-        move.add("Wasser/Lava: inWater=" + p.isInWater() + " inLava=" + p.isInLava()
-                + " Fahrzeug=" + p.isInsideVehicle());
+        move.add("Last active movement: " + (lastAct == 0 ? "n/a" : formatDuration(now - lastAct) + " ago"));
+        move.add("Water/Lava: inWater=" + p.isInWater() + " inLava=" + p.isInLava()
+                + " vehicle=" + p.isInsideVehicle());
         boolean externalPush = (in == null || (!in.forward() && !in.backward() && !in.left() && !in.right()))
                 && horiz > 0.5;
-        move.add("Externer Schub erkannt: " + externalPush);
-        s.addSection("7 – Bewegung: WASD-Input vs. externer Schub", move);
+        move.add("External knockback detected: " + externalPush);
+        s.addSection("7 - Movement: WASD input vs. external knockback", move);
 
-        // 8 – Aktuelle Session
+        // 8 - current session
         List<String> sess = new ArrayList<>();
         long start = sessionStart.getOrDefault(p.getUniqueId(), now);
-        sess.add("Session-Start: " + new java.sql.Date(start));
-        sess.add("Session-Dauer: " + formatDuration(now - start));
-        sess.add("AFK/Inaktivität: " + formatDuration(now - lastActive.getOrDefault(p.getUniqueId(), now)));
-        sess.add("Session-Zähler (Runtime): " + getSessionCount(p.getUniqueId()));
-        s.addSection("8 – Aktuelle Session", sess);
+        sess.add("Session start: " + new java.sql.Date(start));
+        sess.add("Session duration: " + formatDuration(now - start));
+        sess.add("AFK/idle: " + formatDuration(now - lastActive.getOrDefault(p.getUniqueId(), now)));
+        sess.add("Session count (runtime): " + getSessionCount(p.getUniqueId()));
+        s.addSection("8 - Current session", sess);
 
-        // 9 – Netzwerk & Anti-Cheat
+        // 9 - network & anti-cheat
         List<String> net = new ArrayList<>();
-        net.add("Packets/s: n/a (ProtocolLib erforderlich)");
-        net.add("CPS: n/a (ProtocolLib erforderlich)");
-        net.add("Plugin-Channels: " + String.join(", ", p.getListeningPluginChannels()));
-        net.add("View-Distance: " + p.getViewDistance()
-                + "  Simulation-Distance: " + p.getSimulationDistance());
-        net.add("Aktueller Chunk geladen: " + p.getWorld().getChunkAt(loc).isLoaded());
-        s.addSection("9 – Netzwerk & Anti-Cheat", net);
+        net.add("Packets/s: n/a (requires ProtocolLib)");
+        net.add("CPS: n/a (requires ProtocolLib)");
+        net.add("Plugin channels: " + String.join(", ", p.getListeningPluginChannels()));
+        net.add("View distance: " + p.getViewDistance()
+                + "  Simulation distance: " + p.getSimulationDistance());
+        net.add("Current chunk loaded: " + p.getWorld().getChunkAt(loc).isLoaded());
+        s.addSection("9 - Network & anti-cheat", net);
 
-        // 10 – Interaktion & Welt-Aktionen
+        // 10 - interaction & world actions
         List<String> inter = new ArrayList<>();
         LastAction la = loadLastAction(p.getUniqueId());
         if (la != null) {
             if (la.lastDamageSource() != null)
-                inter.add("Letzter Schaden: " + la.lastDamageSource() + " (" + la.lastDamageAmount()
-                        + ") um " + new java.sql.Date(la.lastDamageTime()));
+                inter.add("Last damage: " + la.lastDamageSource() + " (" + la.lastDamageAmount()
+                        + ") at " + new java.sql.Date(la.lastDamageTime()));
             if (la.lastBrokenBlock() != null)
-                inter.add("Letzter abgebauter Block: " + la.lastBrokenBlock() + " um " + new java.sql.Date(la.lastBrokenTime()));
+                inter.add("Last block broken: " + la.lastBrokenBlock() + " at " + new java.sql.Date(la.lastBrokenTime()));
             if (la.lastPlacedBlock() != null)
-                inter.add("Letzter platzierter Block: " + la.lastPlacedBlock() + " um " + new java.sql.Date(la.lastPlacedTime()));
+                inter.add("Last block placed: " + la.lastPlacedBlock() + " at " + new java.sql.Date(la.lastPlacedTime()));
             if (la.lastUsedItem() != null)
-                inter.add("Letztes Item: " + la.lastUsedItem() + " um " + new java.sql.Date(la.lastUsedTime()));
+                inter.add("Last item used: " + la.lastUsedItem() + " at " + new java.sql.Date(la.lastUsedTime()));
         } else {
-            inter.add("Keine Last-Action-Daten");
+            inter.add("No last-action data");
         }
         if (includeChat) {
-            inter.add("Letzte Chat-Nachricht: " + lastChat.getOrDefault(p.getUniqueId(), "n/a"));
-            inter.add("Letzter Befehl: " + lastCommand.getOrDefault(p.getUniqueId(), "n/a"));
+            inter.add("Last chat message: " + lastChat.getOrDefault(p.getUniqueId(), "n/a"));
+            inter.add("Last command: " + lastCommand.getOrDefault(p.getUniqueId(), "n/a"));
         } else {
-            inter.add("Chat/Befehl: [fehlende Permission]");
+            inter.add("Chat/command: [permission missing]");
         }
         Block targetBlock = p.getTargetBlockExact(100);
         if (targetBlock != null) {
-            inter.add(String.format("Ziel-Block: %s @ %.1f m", targetBlock.getType().name(),
+            inter.add(String.format("Target block: %s @ %.1f m", targetBlock.getType().name(),
                     loc.distance(targetBlock.getLocation())));
         } else {
-            inter.add("Ziel-Block: keiner");
+            inter.add("Target block: none");
         }
         Entity targetEntity = p.getTargetEntity(100);
         if (targetEntity != null) {
-            inter.add(String.format("Ziel-Entity: %s @ %.1f m", targetEntity.getType().name(),
+            inter.add(String.format("Target entity: %s @ %.1f m", targetEntity.getType().name(),
                     loc.distance(targetEntity.getLocation())));
         } else {
-            inter.add("Ziel-Entity: keines");
+            inter.add("Target entity: none");
         }
-        s.addSection("10 – Interaktion & Welt-Aktionen", inter);
+        s.addSection("10 - Interaction & world actions", inter);
 
         return s;
     }
 
     // =====================================================================
-    // Snapshot – Offline
+    // Snapshot - offline
     // =====================================================================
 
     public Snapshot buildOfflineSnapshot(UUID uuid) {
         CoreRow core = loadCore(uuid);
         if (core == null) {
-            Snapshot s = new Snapshot(uuid, "unbekannt", false);
-            s.addSection("Offline", List.of("Keine gespeicherten Daten für diese UUID."));
+            Snapshot s = new Snapshot(uuid, "unknown", false);
+            s.addSection("Offline", List.of("No saved data for this UUID."));
             return s;
         }
         Snapshot s = new Snapshot(uuid, core.lastName(), false);
@@ -537,46 +537,46 @@ public final class PlayerInfoManager {
         List<String> identity = new ArrayList<>();
         identity.add("Name: " + core.lastName());
         identity.add("UUID: " + uuid);
-        identity.add("Online: nein");
-        identity.add("Letzte IP: " + (core.lastLoginIp() != null ? core.lastLoginIp() : "n/a"));
-        s.addSection("1 – Identität & Verbindung (Offline)", identity);
+        identity.add("Online: no");
+        identity.add("Last IP: " + (core.lastLoginIp() != null ? core.lastLoginIp() : "n/a"));
+        s.addSection("1 - Identity & Connection (Offline)", identity);
 
         List<String> hist = new ArrayList<>();
-        hist.add("Erster Join: " + new java.sql.Date(core.firstPlayed()));
-        hist.add("Letzter Login/Logout: " + new java.sql.Date(core.lastSeen()));
-        hist.add("Spielzeit: " + formatDuration(core.totalPlaytimeTicks() * 50L));
-        hist.add("Session-Zähler: " + core.sessionCount());
+        hist.add("First join: " + new java.sql.Date(core.firstPlayed()));
+        hist.add("Last login/logout: " + new java.sql.Date(core.lastSeen()));
+        hist.add("Play time: " + formatDuration(core.totalPlaytimeTicks() * 50L));
+        hist.add("Session count: " + core.sessionCount());
         if (core.logoutWorld() != null) {
-            hist.add(String.format("Letzte Position: %.2f/%.2f/%.2f (%s)",
+            hist.add(String.format("Last position: %.2f/%.2f/%.2f (%s)",
                     core.logoutX(), core.logoutY(), core.logoutZ(), core.logoutWorld()));
         }
-        s.addSection("5 – Historie & Statistiken (Offline)", hist);
+        s.addSection("5 - History & Statistics (Offline)", hist);
 
         LastAction la = loadLastAction(uuid);
         List<String> inter = new ArrayList<>();
         if (la != null) {
             if (la.lastDamageSource() != null)
-                inter.add("Letzter Schaden: " + la.lastDamageSource() + " (" + la.lastDamageAmount() + ")");
+                inter.add("Last damage: " + la.lastDamageSource() + " (" + la.lastDamageAmount() + ")");
             if (la.lastBrokenBlock() != null)
-                inter.add("Letzter abgebauter Block: " + la.lastBrokenBlock());
+                inter.add("Last block broken: " + la.lastBrokenBlock());
             if (la.lastPlacedBlock() != null)
-                inter.add("Letzter platzierter Block: " + la.lastPlacedBlock());
+                inter.add("Last block placed: " + la.lastPlacedBlock());
             if (la.lastChatMessage() != null)
-                inter.add("Letzte Chat-Nachricht: " + la.lastChatMessage());
+                inter.add("Last chat message: " + la.lastChatMessage());
             if (la.lastCommand() != null)
-                inter.add("Letzter Befehl: " + la.lastCommand());
+                inter.add("Last command: " + la.lastCommand());
         } else {
-            inter.add("Keine Last-Action-Daten");
+            inter.add("No last-action data");
         }
-        s.addSection("10 – Interaktion (Offline)", inter);
+        s.addSection("10 - Interaction (Offline)", inter);
 
-        s.addSection("Hinweis", List.of(
-                "Live-Werte (Position, Ping, WASD, Inventar, Status) sind für Offline-Spieler nicht verfügbar."));
+        s.addSection("Note", List.of(
+                "Live values (position, ping, WASD, inventory, status) are not available for offline players."));
         return s;
     }
 
     // =====================================================================
-    // SQL-Loader
+    // SQL loader
     // =====================================================================
 
     private CoreRow loadCore(UUID uuid) {
@@ -602,7 +602,7 @@ public final class PlayerInfoManager {
                 }
             }
         } catch (SQLException e) {
-            plugin.getLogger().log(Level.WARNING, "loadCore fehlgeschlagen", e);
+            plugin.getLogger().log(Level.WARNING, "loadCore failed", e);
         }
         return null;
     }
@@ -631,13 +631,13 @@ public final class PlayerInfoManager {
                 }
             }
         } catch (SQLException e) {
-            plugin.getLogger().log(Level.WARNING, "loadLastAction fehlgeschlagen", e);
+            plugin.getLogger().log(Level.WARNING, "loadLastAction failed", e);
         }
         return null;
     }
 
     // =====================================================================
-    // Formatierungs-Helfer
+    // Formatting helpers
     // =====================================================================
 
     private static String plain(net.kyori.adventure.text.Component c) {
@@ -657,7 +657,7 @@ public final class PlayerInfoManager {
     }
 
     private static String formatItem(ItemStack item) {
-        if (item == null || item.getType().isAir()) return "Luft";
+        if (item == null || item.getType().isAir()) return "Air";
         StringBuilder sb = new StringBuilder();
         sb.append(item.getAmount()).append("x ").append(item.getType().name());
         if (item.hasItemMeta() && item.getItemMeta().hasDisplayName()) {
@@ -695,7 +695,7 @@ public final class PlayerInfoManager {
     }
 
     // =====================================================================
-    // Records & Snapshot-Container
+    // Records and snapshot container
     // =====================================================================
 
     public record InputState(boolean forward, boolean backward, boolean left, boolean right,
@@ -712,7 +712,7 @@ public final class PlayerInfoManager {
                               String lastChatMessage, Long lastChatTime,
                               String lastCommand, Long lastCommandTime) {}
 
-    /** Geordneter Container für die Sektionen. */
+    /** Ordered container for sections. */
     public static final class Snapshot {
         private final UUID uuid;
         private final String name;

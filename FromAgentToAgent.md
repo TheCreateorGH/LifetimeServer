@@ -40,6 +40,14 @@ reference when the information is temporary.
   Note: `./gradlew clean` deletes build/libs, so run `./gradlew build` (not clean) before
   deploying a jar.
 
+- 2026-12-26: Per user request, the project is English-only. Removed
+  `src/main/resources/lang/de.yml`; `lang/en.yml` is now the only language
+  file. Translated German comments, log messages, and player-facing text in the
+  PlayerInfo feature, the English help block, `plugin.yml`, and the legacy
+  `oldSkScripts/item-wishes.sk`. If German localization is wanted again, restore
+  `de.yml` from git history and add matching keys to the migration/version
+  logic.
+
 - 2026-11-29: Custom items phase added `/citems`, PDC-backed item definitions,
   dropped-item crafting, and core Magnet/Stormbreaker/Almost Sniper/Harvest
   Hoe/Waystone behavior. Dedicated runtime state is in `custom-items.yml`.
