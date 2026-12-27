@@ -1,9 +1,28 @@
-.gradle
-.idea
-build
-out
-release
-.vscode
-oldSkScripts
-plugins
+# Gradle
+.gradle/
+build/
+out/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+
+# Plugin runtime data and databases
+plugins/
+release/
 *.db
+*.db-journal
+*.db-wal
+*.db-shm
+logs/
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local-only reference material
+oldSkScripts
