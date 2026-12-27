@@ -23,6 +23,8 @@ import java.nio.file.Files;
 import java.util.logging.Level;
 import java.sql.SQLException;
 
+import org.bukkit.entity.Player;
+
 import com.tyct.lifetimeserverplugin.utils.LanguageMerger;
 
 import org.bukkit.configuration.ConfigurationSection;
@@ -48,6 +50,10 @@ public final class LifetimeServer extends JavaPlugin {
     private DndManager dndManager;
     private PvpManager pvpManager;
     private PlayerInfoManager playerInfoManager;
+    private NicknameManager nicknameManager;
+    private NameColorManager nameColorManager;
+    private GroupManager groupManager;
+    private NameColorMenu nameColorMenu;
 
     @Override
     public void onEnable() {
@@ -91,6 +97,13 @@ public final class LifetimeServer extends JavaPlugin {
         }
         playerInfoManager = new PlayerInfoManager(this);
 
+        nicknameManager = new NicknameManager(this);
+        nameColorManager = new NameColorManager(this);
+        groupManager = new GroupManager(this, nicknameManager, nameColorManager);
+        nicknameManager.setTabRefresher(groupManager::updateTab);
+        nameColorManager.setTabRefresher(groupManager::updateTab);
+        nameColorMenu = new NameColorMenu(nameColorManager);
+
         SaferoomCommand saferoomCommand = new SaferoomCommand(saferoomManager);
 
         CommandRegistry.forPlugin(this)
@@ -118,13 +131,20 @@ public final class LifetimeServer extends JavaPlugin {
                 .command("orewatch", new OreWatchCommand(this, oreWatchManager))
                 .command("pvp", new PvpCommand(pvpManager))
                 .command("pinfo", new PlayerInfoCommand(this, playerInfoManager))
+                .command("customize", new CustomizeCommand(nicknameManager, nameColorManager))
+                .command("setname", new SetNameCommand(nicknameManager))
+                .command("namecolor", new NameColorCommand(nameColorManager, nameColorMenu))
+                .command("group", new GroupCommand(groupManager))
+                .command("group-admin", new GroupAdminCommand(groupManager))
                 .apply();
+        getServer().getScheduler().runTask(this, this::refreshCustomizeAppearances);
         getServer().getPluginManager().registerEvents(new EventHandlerLTS(
                 this, freezeManager, lockManager, jlLogger, scaleManager, anvilRepairManager,
                 customChatManager, dndManager, composterNuuhManager, actionbarHandler,
                 new AudioSystemListener(audioSystemModule), restrictionsManager, noSnowManager,
                 customItemsManager, customItemsCommand, findBlockManager,
-                oreWatchManager, pvpManager), this);
+                oreWatchManager, pvpManager,
+                nicknameManager, nameColorManager, groupManager, nameColorMenu), this);
 
         getLogger().info("LifetimeServer has been enabled successfully!");
     }
@@ -195,6 +215,23 @@ public final class LifetimeServer extends JavaPlugin {
         }
         if (oreWatchManager != null) {
             oreWatchManager.reloadConfiguration();
+        }
+        if (nicknameManager != null) {
+            nicknameManager.reloadConfiguration();
+            nameColorManager.reloadConfiguration();
+            groupManager.reloadConfiguration();
+            refreshCustomizeAppearances();
+        }
+    }
+
+    private void refreshCustomizeAppearances() {
+        if (nicknameManager == null || nameColorManager == null || groupManager == null) {
+            return;
+        }
+        for (Player player : getServer().getOnlinePlayers()) {
+            nicknameManager.apply(player);
+            nameColorManager.applyTeam(player);
+            groupManager.updateTab(player);
         }
     }
 

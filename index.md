@@ -38,7 +38,7 @@ Original runtime: **Skript 2.17.1 + skript-yaml 1.7.2** on a Paper server (Minec
 | 15  | 3.9.5 | scripts/items/harvest_hoe.sk         | Item                           | **y** |
 | 18  | 3.12  | scripts/pvp-settings.sk              | Global protection modes        | **y** |
 | 19  | 3.14  | scripts/restart-server.sk            | Restart countdown              | **y** |
-| 20  | 3.15  | scripts/setname.sk                   | Display names                  | n     |
+| 20  | 3.15  | scripts/setname.sk                   | Nicknames (display names)      | **y** |
 | 21  | 3.16  | scripts/silent-join.sk               | Silent join                    | **y** |
 | 22  | 3.17  | scripts/settings.sk                  | `/settings` GUIs               | n     |
 | 27  | 3.20  | scripts/server-lock.sk               | Lockdown                       | **y** |
@@ -46,13 +46,13 @@ Original runtime: **Skript 2.17.1 + skript-yaml 1.7.2** on a Paper server (Minec
 | 29  | 3.22  | scripts/findblock.sk                 | `/findblock`                   | **y** |
 | 30  | 3.13  | scripts/pvp-choice.sk                | Personal PvP opt-in            | n     |
 | 31  | 3.23  | scripts/anvil-repair.sk              | Iron repairs anvil             | **y** |
-| 32  | 3.24  | scripts/groups.sk                    | Groups + tab names             | n     |
-| 33  | 3.25  | scripts/name-colors.sk               | Name colours                   | n     |
+| 32  | 3.24  | scripts/groups.sk                    | Groups + tab names             | **y** |
+| 33  | 3.25  | scripts/name-colors.sk               | Colored names                  | **y** |
 | 34  | 3.26  | scripts/composter-nuuh.sk            | "Weed" item                    | **y** |
 | 35  | 3.27  | scripts/dnd.sk                       | Do Not Disturb                 | **y** |
 | 36  | 3.28  | scripts/actionbar-manager.sk         | Action bar priority            | **y** |
 | 37  | 3.29  | scripts/front-follow.sk              | Front-follow tools             | n     |
-|     |       |                                      |                                | 22/30 |
+|     |       |                                      |                                | 25/30 |
 
 
 ---
@@ -244,6 +244,8 @@ Perm `lts.restart`. Prefix `&8[&cServer&8]`. `cancel`: `&aThe scheduled server r
 ### 3.15 setname.sk — `/setname <player> <name|reset>`
 Players; perm `setname.admin`. Sets `{setname::uuid}`, display name + tab list name; messages `&aThe display name of &e<player> &awas changed to &e<name>&a.` / `&aYour display name was changed to &e<name>&a by an admin.`; reset: `&aThe display name of &e<name> &awas reset.` / `&aYour display name was reset by an admin.` On join (+10 ticks) re-apply stored names. (Single-word names only due to `<text>`.) Note: this overrides group tab names set by groups.sk depending on timing (groups updates 2 ticks after join, setname 10 ticks) → setname wins on join.
 
+Plugin additions: `/customize nick` provides self-service and admin management ( `/customize nick <player> <name|reset>`; perm `lts.nickname.admin`), `/setname` remains compatible; nicknames persist in `config.yml` under `nicknames:` (UUID → name) and are re-applied on join.
+
 ### 3.16 silent-join.sk — `/silent-join <offline player>`
 Console only. Stores `{silent_join::uuid}`; next join message set to empty and flag deleted. Message to sender `&aThe next join message for &f<name> &awill be suppressed.`
 
@@ -287,9 +289,13 @@ Prefix `&8[&5Groups&8]`; admin perm `groups.admin`. Data: `{groups::*}` (names),
 **`/group-admin [list|info <g>|remove <player>|disband <g>]`** alias `/gadmin` (perm): list `&7Existing groups:` / `&8- &d<g> &7(<n> members, owner: <name>)`; errors `&cThat group does not exist.`, `&cThat player is not in a group.`; remove `&c<name> was removed from &d<g> &cby an administrator.` / `&cYou were removed from group &d<g> &cby an administrator.`; disband broadcast `&cGroup &d<g> &cwas disbanded by an administrator.` (does not refresh tab names of online members — original bug).
 **Tab name** (`update_group_tab`): `&d[<group>] <colour><name>` or `<colour><name>`; colour from `{pvp_name_color}` mapped: black &0, dark_blue &1, dark_green &2, dark_aqua &3, dark_red &4, dark_purple &5, gold &6, gray &7, dark_gray &8, blue &9, green &a, aqua &b, red &c, light_purple &d, yellow &e; default (white) `&f`. Applied 2 ticks after join.
 
+Plugin additions: `/group` aliases `/groups`, `/g`; `/group-admin` aliases `/gadmin` (perm `lts.groups.admin`) adds `add` and `promote` extras beyond the base spec. Group and invite data persist in `config.yml` (`groups:` and `group-invites:`). Tab names are composed by `GroupManager.updateTab` using `TabNames` and the player's name color.
+
 ### 3.25 name-colors.sk — `/namecolor` (alias `/namecolour`)
 Prefix `&8[&dName&8]`. Per player team `pvpname_<uuid>` created via console: `team add`, `team modify <team> color <color>`, `team join <team> <name>` (Paper: use `Scoreboard` API; team names have a 16-char limit in old versions — vanilla team names allow up to 16? In 1.21 limit removed. Use shorter ids if needed). Default colour `white` set at join (+5 ticks) and applied.
 GUI `&8Name Colors` (6 rows): 4 name tag `&d&lYour Name Color`; wool slots: 10 black `&0Black`, 11 blue `&1Dark Blue`, 12 green `&2Dark Green`, 13 cyan `&3Dark Aqua`, 14 red `&4Dark Red`, 15 purple `&5Dark Purple`, 16 orange `&6Gold`, 19 gray `&7Gray`, 20 gray `&8Dark Gray`, 21 blue `&9Blue`, 22 green `&aGreen`, 23 cyan `&bAqua`, 24 red `&cRed`, 25 purple `&dLight Purple`, 28 yellow `&eYellow`, 29 white `&fWhite`; 49 arrow Back (→ main settings); 53 barrier Close; filler grey pane. Click → set colour, apply team colour, `update_group_tab`, message `&8[&dName&8] &aYour name color has been updated.`, reopen.
+
+Plugin additions: `/customize color` (admin `lts.name-color.admin`) manages any player's colour, `/namecolor` opens the GUI; personal teams use `lts_pc_<8 hex>` on the main scoreboard; colours persist in `config.yml` under `name-colors:`.
 
 ### 3.26 composter-nuuh.sk — "Weed"
 Name constant `&r&lWeed`.
@@ -352,7 +358,7 @@ Option `frontfollow_distance: 3`. Commands (players; manual `op` check `&cOnly o
 - `/yeet`, `/findblock`, `/scale`, `/saferoom` etc. have no permission; `/frontfollow|spin|away` use a hard `isOp()` check.
 - Saferoom allowlist stores **names**, not UUIDs.
 - `indicator-interval-seconds` in customchat.yml is unused (indicator refreshes every 1 s).
-- `/group kick` doesn't verify same group; `/group-admin remove|disband` don't refresh tab names.
+- `/group kick` doesn't verify same group (preserved quirk); Java implementation refreshes tab names on `/group-admin remove` and `/group-admin disband`.
 - Waystone settings GUI puts Max-XP in slot 18 (first slot of row 2).
 - Almost Sniper sets health directly (bypasses other plugins, no combat tag).
 - `/pvp on <invalid duration>` leaves PvP enabled; GUI toggle ignores temp-PvP token.
@@ -382,3 +388,18 @@ use `/orewatch top [limit]`,
 `/orewatch <player>`, and `/orewatch review <player> <status> [note]` with
 `lts.orewatch.admin`. See `paper-world-defaults.yml` for a mergeable Paper
 anti-xray engine-mode-2 example; Paper configuration must be applied by staff.
+
+### Nicknames, groups, and name colors
+
+Unified, player-facing customization commands: `/customize nick` manages display
+names (self-service and admin via `lts.nickname.admin`), `/customize color`
+opens the `&8Name Colors` GUI and manages colours (admin via
+`lts.name-color.admin`), and `/group` (aliases `/groups`, `/g`) manages groups.
+Admin tooling is provided by `/group-admin` (alias `/gadmin`, perm
+`lts.groups.admin`) with `list`, `info`, `remove`, `disband`, plus `add` and
+`promote` helpers, and `/setname`/`/namecolor` remain compatible. Data
+persists in `config.yml` (`nicknames:`, `name-colors:`, `groups:`,
+`group-invites:`); tab names are composed by `GroupManager.updateTab` using
+`TabNames` and the player's colour, and name colours are applied through
+scoreboard teams named `lts_pc_<8 hex>`. Nicknames re-apply on join after 10
+ticks, colours after 5 ticks, and group tabs after 2 ticks.

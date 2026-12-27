@@ -57,6 +57,26 @@ commands:
     description: Configure custom chat areas
     aliases: [cc]
     usage: /customchat <global|reload|debug|history>
+  customize:
+    description: Customize your nickname and name color
+    usage: /customize <nick|color> [args]
+  setname:
+    description: Change a player's display name (admin)
+    permission: lts.nickname.admin
+    usage: /setname <player> <name|reset>
+  namecolor:
+    description: Open the name color menu or manage another player's color (admin)
+    aliases: [namecolour]
+    usage: /namecolor [player] [color]
+  group:
+    description: Manage your group
+    aliases: [groups, g]
+    usage: /group <create|invite|accept|leave|info|kick|disband>
+  group-admin:
+    description: Manage groups (admin)
+    aliases: [gadmin]
+    permission: lts.groups.admin
+    usage: /group-admin <list|info|remove|disband|add|promote>
   saferoom:
     description: Teleport to the saferoom
     usage: /saferoom
@@ -155,4 +175,13 @@ permissions:
   lts.playerinfo.admin.network:
     default: op
   lts.playerinfo.admin.chat:
+    default: op
+  lts.nickname.admin:
+    description: Manage player nicknames
+    default: op
+  lts.name-color.admin:
+    description: Manage player name colors
+    default: op
+  lts.groups.admin:
+    description: Manage groups
     default: op

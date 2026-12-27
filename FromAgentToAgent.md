@@ -118,3 +118,29 @@ Before handing work to another agent, update this file when applicable:
 - Record files changed and any behavior that needs special attention.
 - Include commands run, their results, and any known validation gaps.
 - Remove stale notes rather than allowing this file to become a changelog.
+
+## 2026-12-27 — Nicknames, groups, and colored names (v0.9.0)
+
+- Implemented features 20, 32, 33: `/customize nick|color`, `/setname`,
+  `/namecolor`, `/group` (aliases `/groups`, `/g`), `/group-admin`
+  (alias `/gadmin`) with `add`/`promote` extras.
+- New managers: `NicknameManager`, `NameColorManager`, `GroupManager`,
+  `NameColorMenu`; pure logic: `NameColors`, `NameRules`, `GroupNameRules`,
+  `TabNames`. Data persists in `config.yml` (`nicknames:`, `name-colors:`,
+  `groups:`, `group-invites:`). Tab names are composed in
+  `GroupManager.updateTab` using `TabNames` and the player's color; name colors
+  use scoreboard teams named `lts_pc_<8 hex>`. Nicknames re-apply on join after
+  10 ticks, colors after 5 ticks, group tabs after 2 ticks.
+- Permissions: `lts.nickname.admin`, `lts.name-color.admin`,
+  `lts.groups.admin`; `permissions.txt` and `plugin.yml` updated.
+- New language keys under top-level `customize:` and `groups:`; `lang/en.yml`
+  version bumped to 2. New config defaults added.
+- Tests: `CustomizeRulesTest` plus existing suite; `./gradlew test --no-daemon`
+  passes. `./gradlew compileJava --no-daemon` passes.
+- Validation gap: no live-server/manual GUI click test performed; the running
+  `minecraft` screen (25565) was not touched. `NameColorMenu` uses the
+  deprecated inventory API (warning only, non-blocking).
+- Unrelated working-tree changes (`CustomItemsManager`, staged deletion of
+  `palyerInfoIdea.md`) were intentionally left out of the commit.
+- Release: tagged `v0.9.0` (minor bump). Build version comes from
+  `git describe --tags`.

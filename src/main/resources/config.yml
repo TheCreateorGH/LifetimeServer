@@ -12,6 +12,11 @@ dnd:
   warning-distance: 10
   players: {}
 
+nicknames: {}
+name-colors: {}
+groups: {}
+group-invites: {}
+
 audio-system:
   default-range: 12.0
 

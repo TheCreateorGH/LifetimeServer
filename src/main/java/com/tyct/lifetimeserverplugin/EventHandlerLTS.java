@@ -18,6 +18,10 @@ import com.tyct.lifetimeserverplugin.customitems.CustomItemsManager;
 import com.tyct.lifetimeserverplugin.commands.CustomItemsCommand;
 import com.tyct.lifetimeserverplugin.manager.FindBlockManager;
 import com.tyct.lifetimeserverplugin.orewatch.OreWatchManager;
+import com.tyct.lifetimeserverplugin.manager.NicknameManager;
+import com.tyct.lifetimeserverplugin.manager.NameColorManager;
+import com.tyct.lifetimeserverplugin.manager.GroupManager;
+import com.tyct.lifetimeserverplugin.manager.NameColorMenu;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -72,6 +76,10 @@ public class EventHandlerLTS implements Listener {
     private final CustomItemsCommand customItemsCommand;
     private final FindBlockManager findBlockManager;
     private final OreWatchManager oreWatchManager;
+    private final NicknameManager nicknameManager;
+    private final NameColorManager nameColorManager;
+    private final GroupManager groupManager;
+    private final NameColorMenu nameColorMenu;
 
     public EventHandlerLTS(
             JavaPlugin plugin,
@@ -91,7 +99,11 @@ public class EventHandlerLTS implements Listener {
             CustomItemsCommand customItemsCommand,
             FindBlockManager findBlockManager,
             OreWatchManager oreWatchManager,
-            PvpManager pvpManager) {
+            PvpManager pvpManager,
+            NicknameManager nicknameManager,
+            NameColorManager nameColorManager,
+            GroupManager groupManager,
+            NameColorMenu nameColorMenu) {
         this.plugin = plugin;
         this.freezeManager = freezeManager;
         this.lockManager = lockManager;
@@ -110,6 +122,10 @@ public class EventHandlerLTS implements Listener {
         this.findBlockManager = findBlockManager;
         this.oreWatchManager = oreWatchManager;
         this.pvpManager = pvpManager;
+        this.nicknameManager = nicknameManager;
+        this.nameColorManager = nameColorManager;
+        this.groupManager = groupManager;
+        this.nameColorMenu = nameColorMenu;
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
@@ -204,11 +220,13 @@ public class EventHandlerLTS implements Listener {
 
     @EventHandler
     public void onInventoryClick(InventoryClickEvent event) {
+        nameColorMenu.onClick(event);
         customItemsCommand.onInventoryClick(event);
     }
 
     @EventHandler
     public void onInventoryDrag(InventoryDragEvent event) {
+        nameColorMenu.onDrag(event);
         customItemsCommand.onInventoryDrag(event);
     }
 
@@ -242,6 +260,9 @@ public class EventHandlerLTS implements Listener {
         customChatManager.onJoin(event);
         dndManager.onJoin(event);
         restrictionsManager.onJoin(event);
+        nicknameManager.onJoin(player);
+        nameColorManager.onJoin(player);
+        groupManager.onJoin(player);
         jlLogger.logJoin(player.getName());
 
         String silentJoinPath = "silent_join." + player.getUniqueId();

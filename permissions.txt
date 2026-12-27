@@ -18,3 +18,6 @@ lts.dnd.test
 lts.playerinfo.admin
 lts.playerinfo.admin.network
 lts.playerinfo.admin.chat
+lts.nickname.admin
+lts.name-color.admin
+lts.groups.admin
