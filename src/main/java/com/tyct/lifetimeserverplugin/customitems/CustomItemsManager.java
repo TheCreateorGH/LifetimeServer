@@ -134,7 +134,7 @@ public final class CustomItemsManager implements AutoCloseable {
         event.setCancelled(true);
         Material seed = seedFor(block.getType());
         boolean hadSeed = seed != null && player.getInventory().contains(seed);
-        harvestCrop(block, player, hadSeed);
+        harvestCrop(block, player, true);
         damageHeldHoe(player, 1);
         if (hadSeed) {
             send(player, "&8[&aHarvest Hoe&8] &7Crop harvested and replanted.");
@@ -522,13 +522,20 @@ public final class CustomItemsManager implements AutoCloseable {
             return false;
         }
         Material seed = seedFor(block.getType());
-        boolean replant = consumeSeed && seed != null
-                && player.getInventory().contains(seed);
+        boolean hasSeed = seed != null && player.getInventory().contains(seed);
+        boolean replant;
+        if (consumeSeed) {
+            replant = hasSeed;
+        } else {
+            replant = true;
+        }
         for (ItemStack drop : block.getDrops()) {
             block.getWorld().dropItemNaturally(block.getLocation(), drop);
         }
         if (replant) {
-            player.getInventory().removeItem(new ItemStack(seed, 1));
+            if (consumeSeed && hasSeed) {
+                player.getInventory().removeItem(new ItemStack(seed, 1));
+            }
             if (block.getBlockData() instanceof Ageable ageable) {
                 ageable.setAge(0);
                 block.setBlockData(ageable);
