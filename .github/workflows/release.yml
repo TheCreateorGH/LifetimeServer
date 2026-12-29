@@ -11,6 +11,8 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
+    # Only create a GitHub release for release tags ending in "r" (e.g. v1.0.0r).
+    if: endsWith(github.ref_name, 'r')
     steps:
       - uses: actions/checkout@v4
       - name: Set up JDK 25
@@ -22,6 +24,8 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
       - name: Build
         run: ./gradlew build --no-daemon
+      - name: Tag is a release
+        run: echo "Creating GitHub release for tag ${{ github.ref_name }}."
       - name: Upload release assets
         uses: softprops/action-gh-release@v2
         with:

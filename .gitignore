@@ -26,3 +26,11 @@ Thumbs.db
 
 # Local-only reference material
 oldSkScripts
+
+# Untracked local files
+ore-watch-mainserver-link.db
+ore-watch-testserver-link.db
+oreDBSchemaSuggestion.sql
+initSession.sh
+restartServer.sh
+update.sh

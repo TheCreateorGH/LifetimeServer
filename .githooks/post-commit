@@ -8,3 +8,6 @@ fi
 
 git tag "$LTS_VERSION" HEAD
 echo "Created version tag $LTS_VERSION."
+case "$LTS_VERSION" in
+    *r) echo "This is a release tag; pushing it will create a GitHub release." ;;
+esac
