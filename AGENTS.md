@@ -36,7 +36,7 @@ Before implementing or changing a feature, search `index.md` for the relevant mo
 - `EventHandlerLTS.java`: shared player event handling.
 - `src/main/resources/plugin.yml`: plugin metadata and command declarations.
 - `src/main/resources/config.yml`: configurable behavior and persisted plugin data.
-- `src/main/resources/lang.yml`: all player-facing messages.
+- `src/main/resources/lang/en.yml`: all player-facing messages.
 - `src/test/java/`: focused JUnit tests, normally organized by manager or utility.
 
 You can find the Old Scripts in `oldSkScripts/` in the project's root folder.
@@ -78,7 +78,7 @@ Never introduce feature permissions without the `lts.` prefix. Keep permission c
 
 ## Messages and localization
 
-- Every player-facing message must be added to `src/main/resources/lang.yml`.
+- Every player-facing message must be added to `src/main/resources/lang/en.yml`.
 - Commands should retrieve messages through `MessageSender` using a language path and an English fallback.
 - Use `{name}`-style placeholders with `MessageSender` rather than concatenating localized sentences in Java.
 - Do not add German or hardcoded user-facing text to command classes.
