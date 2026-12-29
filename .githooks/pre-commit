@@ -2,7 +2,7 @@
 set -eu
 
 if [ -z "${LTS_VERSION:-}" ]; then
-    echo "Commit blocked: set LTS_VERSION to the next version (for example, v0.3.2)." >&2
+    echo "Commit blocked: set LTS_VERSION to the next version (for example, v0.3.2 or v0.3.2r for a release)." >&2
     exit 1
 fi
 
@@ -12,23 +12,31 @@ import subprocess
 import sys
 
 tag = sys.argv[1]
-pattern = re.compile(r"v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\Z")
+pattern = re.compile(r"v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(r)?\Z")
+
+match = pattern.fullmatch(tag)
+if match is None:
+    raise SystemExit(f"Commit blocked: invalid version tag {tag!r}; expected vMAJOR.MINOR.PATCH or vMAJOR.MINOR.PATCHr for a release.")
+
+is_release = match.group(4) == "r"
+version_part = tag[:-1] if is_release else tag
 
 def version_tuple(value):
-    match = pattern.fullmatch(value)
-    if match is None:
+    m = re.compile(r"v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\Z").fullmatch(value)
+    if m is None:
         raise SystemExit(f"Commit blocked: invalid version tag {value!r}; expected vMAJOR.MINOR.PATCH.")
-    return tuple(map(int, match.groups()))
+    return tuple(map(int, m.groups()))
 
-candidate = version_tuple(tag)
+candidate = version_tuple(version_part)
 tags = subprocess.check_output(
     ["git", "tag", "--list"], text=True
 ).splitlines()
 
 versions = []
 for existing in tags:
+    existing_part = existing[:-1] if existing.endswith("r") else existing
     try:
-        versions.append((version_tuple(existing), existing))
+        versions.append((version_tuple(existing_part), existing))
     except SystemExit as error:
         raise SystemExit(f"Commit blocked: {error}")
 
@@ -39,5 +47,8 @@ if versions:
             f"Commit blocked: {tag} must be higher than the latest tag {highest_tag}."
         )
 
-print(f"Validated next version tag: {tag}")
+if is_release:
+    print(f"Release tag detected: {tag} — pushing this tag will create a GitHub release.")
+else:
+    print(f"Validated next version tag: {tag}")
 PY
