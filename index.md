@@ -5,7 +5,7 @@ Original runtime: **Skript 2.17.1 + skript-yaml 1.7.2** on a Paper server (Minec
 
 > Convention in this document: `&x` = legacy colour codes (use `LegacyComponentSerializer.legacyAmpersand()`), `{var}` = Skript global variable, `{_x}` = local. "Message" strings are given verbatim so the plugin can reproduce them 1:1.
 
-> **Scope of this file:** behaviour/spec per Skript module **NOT YET implemented**. Implemented modules are documented in `DOCS.md`. Where to put each piece in the plugin (classes, managers, event routing, plugin.yml, data schema, build order) is in `PLUGIN_STRUCTURE.md`. Strings not repeated here must be copied 1:1 from the original `.sk` files.
+> **Scope of this file:** behaviour/spec per Skript module **NOT YET implemented**. Implemented modules are documented in `DOCS.md`. Where to put each piece in the plugin (classes, managers, event routing, plugin.yml, data schema, build order) is in `cindex.md` (§2); conventions are in `AGENTS.md`. Strings not repeated here must be copied 1:1 from the original `.sk` files.
 
 ---
 

@@ -21,8 +21,8 @@ reference when the information is temporary.
   `LifetimeServer.onEnable()`. New commands now register with a single
   `CommandRegistry.forPlugin(this).command("name", executor).apply()` call;
   executors that also implement `TabCompleter` are wired for tab completion
-  automatically. `/serverhelp` help content was expanded per `index.md` §3.5
-  (player + admin pages) in `lang/en.yml` and `lang/de.yml`.
+  automatically.   `/serverhelp` help content was expanded per `index.md` §3.5
+  (player + admin pages) in `lang/en.yml`.
 
 - 2026-12-25: Language file versioning added. `lang/en.yml` starts with `version: <int>`.
   On enable, `LifetimeServer.migrateLanguageVersion()` (backed by `utils.LanguageMerger`,

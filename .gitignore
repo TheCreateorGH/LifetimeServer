@@ -28,6 +28,7 @@ Thumbs.db
 oldSkScripts
 
 # Untracked local files
+cindex.md
 ore-watch-mainserver-link.db
 ore-watch-testserver-link.db
 oreDBSchemaSuggestion.sql
